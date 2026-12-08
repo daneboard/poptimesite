@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>POPTime · POP Lab</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16121A}a:hover{color:#9E19A8}
+button{font:inherit;cursor:pointer;transition:transform .15s,background-color .25s}button:active:not(:disabled){transform:scale(.97)}
+button:disabled{cursor:default;opacity:.3}
+.sb{scrollbar-width:none}.sb::-webkit-scrollbar{display:none}
+.d{font-family:'Thunder','Barlow Condensed',system-ui,sans-serif;font-weight:700!important;letter-spacing:.1px!important}
+.s{font-family:'Inter',system-ui,sans-serif;font-style:normal;font-weight:500;font-size:13px!important;opacity:.8}
+.h{font-family:'Thunder','Barlow Condensed',system-ui,sans-serif;font-weight:600}
+.dots{}
+input[type=range]{accent-color:#16121A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F3F1F5; color: #16121A; font-family: 'Inter', system-ui, sans-serif; display: flex; flex-direction: column">
+
+  <header style="height: 64px; flex: none; box-sizing: border-box; padding: 0 16px 0 10px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(22,18,26,.08)">
+    <sc-if value="{{ inMenu }}" hint-placeholder-val="{{ true }}">
+      <a href="Main.dc.html" aria-label="Voltar ao app" style="width: 44px; height: 44px; box-sizing: border-box; border: 1px solid rgba(22,18,26,.08); border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+      </a>
+    </sc-if>
+    <sc-if value="{{ inGame }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ toMenu }}" aria-label="Voltar ao POP Lab" style="width: 44px; height: 44px; border: 1px solid rgba(22,18,26,.08); border-radius: 22px; background: #FFFFFF; color: #16121A; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+      </button>
+    </sc-if>
+    <div style="text-align: right">
+      <div class="d" style="font-size: 22px; font-weight: 800; letter-spacing: -0.8px; line-height: 1">POP Lab<span style="color: #FF21ED">.</span></div>
+      <div class="s" style="font-size: 14px; color: #6A6372">{{ headerSub }}</div>
+    </div>
+  </header>
+
+  <div class="sb" style="flex: 1; min-height: 0; overflow-y: auto; box-sizing: border-box; padding: 16px 20px 28px 16px; display: flex; flex-direction: column; gap: 14px">
+
+    <!-- MENU -->
+    <sc-if value="{{ inMenu }}" hint-placeholder-val="{{ true }}">
+      <h1 class="d" style="margin: 0; font-size: 44px; line-height: 0.94; font-weight: 800; letter-spacing: -1.8px">Brinque, compartilhe, volte amanhã.</h1>
+      <p class="s" style="margin: 0; font-size: 19px; color: #6A6372">Tudo sem cadastro. O resultado vira card.</p>
+      <sc-for list="{{ games }}" as="g" hint-placeholder-count="7">
+        <button onClick="{{ g.open }}" style="display: flex; align-items: center; gap: 14px; text-align: left; border: 1px solid rgba(22,18,26,.08); border-radius: 20px; background: {{ g.bg }}; color: #16121A; padding: 14px; box-shadow: 0 12px 30px rgba(60,20,70,.10)">
+          <span class="d" style="width: 48px; height: 48px; flex: none; border-radius: 14px; border: 1px solid rgba(22,18,26,.08); background: #FFFFFF; font-size: 20px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{ g.num }}</span>
+          <span style="flex: 1; min-width: 0"><span class="d" style="display: block; font-size: 20px; font-weight: 800; line-height: 1.05">{{ g.label }}</span><span style="display: block; font-size: 13px; margin-top: 3px">{{ g.desc }}</span></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+        </button>
+      </sc-for>
+    </sc-if>
+
+    <!-- BATALHA -->
+    <sc-if value="{{ is.batalha }}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{ bt.playing }}" hint-placeholder-val="{{ true }}">
+        <span class="s" style="font-size: 18px">{{ bt.roundLabel }}</span>
+        <h1 class="d" style="margin: 0; font-size: 36px; line-height: 0.96; font-weight: 800; letter-spacing: -1.4px">Qual álbum fica?</h1>
+        <button onClick="{{ bt.pickA }}" style="display: flex; align-items: center; gap: 14px; text-align: left; border: 1px solid rgba(22,18,26,.08); border-radius: 22px; background: #FCE6FB; color: #16121A; padding: 14px; box-shadow: 0 12px 30px rgba(60,20,70,.10); ">
+          <span class="d" style="width: 96px; height: 96px; flex: none; border-radius: 14px; border: 1px solid rgba(22,18,26,.08); background: {{ bt.a.color }}; color: #FFFFFF; font-size: 44px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{ bt.a.initial }}</span>
+          <span><span class="d" style="display: block; font-size: 24px; font-weight: 800; line-height: 1">{{ bt.a.title }}</span><span class="h" style="display: block; font-size: 22px; margin-top: 4px">{{ bt.a.artist }}</span></span>
+        </button>
+        <div class="d" style="align-self: center; font-size: 18px; font-weight: 800; background: #16121A; color: #FFFFFF; border-radius: 16px; padding: 4px 14px">VS</div>
+        <button onClick="{{ bt.pickB }}" style="display: flex; align-items: center; gap: 14px; text-align: left; border: 1px solid rgba(22,18,26,.08); border-radius: 22px; background: #FF21ED; color: #16121A; padding: 14px; box-shadow: 0 12px 30px rgba(60,20,70,.10); ">
+          <span class="d" style="width: 96px; height: 96px; flex: none; border-radius: 14px; border: 1px solid rgba(22,18,26,.08); background: {{ bt.b.color }}; color: #FFFFFF; font-size: 44px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{ bt.b.initial }}</span>
+          <span><span class="d" style="display: block; font-size: 24px; font-weight: 800; line-height: 1">{{ bt.b.title }}</span><span class="h" style="display: block; font-size: 22px; margin-top: 4px">{{ bt.b.artist }}</span></span>
+        </button>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px">
+          <span style="font-size: 12px; font-weight: 700; width: 100%">Já passaram:</span>
+          <sc-for list="{{ bt.passed }}" as="p" hint-placeholder-count="0"><span style="height: 28px; display: inline-flex; align-items: center; padding: 0 10px; border: 1px solid rgba(22,18,26,.08); border-radius: 14px; background: #FFFFFF; font-size: 12px; font-weight: 600">{{ p }}</span></sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ bt.done }}" hint-placeholder-val="{{ false }}">
+        <div class="dots" style="background-color: #FCE6FB; border: 1px solid rgba(22,18,26,.08); border-radius: 24px; padding: 22px; box-shadow: 0 12px 30px rgba(60,20,70,.10); display: flex; flex-direction: column; gap: 6px">
+          <span class="d" style="font-size: 14px; font-weight: 800">poptime<span style="color: #FF21ED">.</span> batalha de álbuns</span>
+          <span class="s" style="font-size: 20px">meu campeão é</span>
+          <span class="d" style="font-size: 46px; font-weight: 800; line-height: 0.92; letter-spacing: -1.6px">{{ bt.champ.title }}</span>
+          <span class="h" style="font-size: 30px">{{ bt.champ.artist }}</span>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <button onClick="{{ share }}" class="d" style="flex: 1; height: 50px; border: 1px solid rgba(22,18,26,.08); border-radius: 25px; background: #16121A; color: #FFFFFF; font-size: 15px; font-weight: 800">Compartilhar card</button>
+          <button onClick="{{ bt.reset }}" style="flex: 1; height: 50px; border: 1px solid rgba(22,18,26,.08); border-radius: 25px; background: #FFFFFF; font-size: 15px; font-weight: 700">Nova batalha</button>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    <!-- RANKING -->
+    <sc-if value="{{ is.ranking }}" hint-placeholder-val="{{ false }}">
+      <h1 class="d" style="margin: 0; font-size: 36px; line-height: 0.96; font-weight: 800; letter-spacing: -1.4px">Ranking das divas do pop</h1>
+      <p class="s" style="margin: 0; font-size: 18px; color: #6A6372">Use as setas para montar a sua ordem.</p>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <sc-for list="{{ rk.items }}" as="r" hint-placeholder-count="7">
+          <div style="display: flex; align-items: center; gap: 10px; border: 1px solid rgba(22,18,26,.08); border-radius: 14px; background: {{ r.bg }}; padding: 6px 6px 6px 12px">
+            <span class="d" style="width: 30px; font-size: 22px; font-weight: 800">{{ r.pos }}</span>
+            <span class="d" style="flex: 1; font-size: 17px; font-weight: 700">{{ r.name }}</span>
+            <button onClick="{{ r.up }}" disabled="{{ r.first }}" aria-label="{{ r.upLabel }}" style="width: 44px; height: 44px; border: 1px solid rgba(22,18,26,.08); border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"></path></svg></button>
+            <button onClick="{{ r.down }}" disabled="{{ r.last }}" aria-label="{{ r.downLabel }}" style="width: 44px; height: 44px; border: 1px solid rgba(22,18,26,.08); border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></button>
+          </div>
+        </sc-for>
+      </div>
+      <div style="background: #16121A; color: #FFFFFF; border-radius: 22px; padding: 18px; box-shadow: 0 12px 30px rgba(60,20,70,.10); display: flex; flex-direction: column; gap: 4px">
+        <span class="d" style="font-size: 13px; font-weight: 800">poptime<span style="color: #FF21ED">.</span> · meu top 3</span>
+        <sc-for list="{{ rk.top }}" as="t" hint-placeholder-count="3"><span class="d" style="font-size: 26px; font-weight: 800; line-height: 1.1">{{ t }}</span></sc-for>
+      </div>
+      <button onClick="{{ share }}" class="d" style="height: 50px; flex: none; border: 1px solid rgba(22,18,26,.08); border-radius: 25px; background: #16121A; color: #FFFFFF; font-size: 15px; font-weight: 800">Exportar card</button>
+    </sc-if>
+
+    <!-- FESTIVAL -->
+    <sc-if value="{{ is.festival }}" hint-placeholder-val="{{ false }}">
+      <div style="background: #16121A; color: #FFFFFF; border-radius: 24px; padding: 20px; box-shadow: 0 12px 30px rgba(60,20,70,.10); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; min-height: 230px; box-sizing: border-box">
+        <span class="h" style="font-size: 22px; color: #F0ECF2">o festival de</span>
+        <span class="d" style="font-size: 34px; font-weight: 800; letter-spacing: -1px; line-height: 1">POPTIME FEST</span>
+        <sc-if value="{{ fe.empty }}" hint-placeholder-val="{{ true }}"><span class="s" style="font-size: 18px; color: #CFC9D9; margin-top: 30px">escale até 9 atrações abaixo</span></sc-if>
+        <span class="d" style="font-size: 34px; font-weight: 800; color: #FCE6FB; line-height: 1.05; margin-top: 8px">{{ fe.head }}</span>
+        <span class="d" style="font-size: 20px; font-weight: 700; line-height: 1.2">{{ fe.mid }}</span>
+        <span style="font-size: 14px; color: #CFC9D9; line-height: 1.4">{{ fe.rest }}</span>
+      </div>
+      <p class="s" style="margin: 0; font-size: 17px">A primeira escolha vira atração principal. {{ fe.count }}/9</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <sc-for list="{{ fe.pool }}" as="a" hint-placeholder-count="12">
+          <button onClick="{{ a.pick }}" aria-pressed="{{ a.on }}" style="height: 40px; padding: 0 12px; border: 1px solid rgba(22,18,26,.08); border-radius: 20px; background: {{ a.bg }}; color: #16121A; font-size: 14px; font-weight: 600">{{ a.name }}</button>
+        </sc-for>
+      </div>
+      <button onClick="{{ share }}" disabled="{{ fe.empty }}" class="d" style="height: 50px; flex: none; border: 1px solid rgba(22,18,26,.08); border-radius: 25px; background: #16121A; color: #FFFFFF; font-size: 15px; font-weight: 800">Compartilhar pôster</button>
+    </sc-if>
+
+    <!-- CÁPSULA -->
+    <sc-if value="{{ is.capsula }}" hint-placeholder-val="{{ false }}">
+      <h1 class="d" style="margin: 0; font-size: 36px; line-height: 0.96; font-weight: 800; letter-spacing: -1.4px">Cápsula do tempo · [Premiação]</h1>
+      <sc-if value="{{ cp.open }}" hint-placeholder-val="{{ true }}">
+        <p class="s" style="margin: 0; font-size: 18px; color: #6A6372">Escreva seus palpites. A gente abre no dia do resultado.</p>
+        <sc-for list="{{ cp.fields }}" as="f" hint-placeholder-count="3">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700">{{ f.label }}
+            <input type="text" value="{{ f.value }}" onChange="{{ f.change }}" placeholder="Seu palpite" style="height: 48px; box-sizing: border-box; border: 1px solid rgba(22,18,26,.08); border-radius: 14px; background: #FFFFFF; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400">
+          </label>
+        </sc-for>
+        <button onClick="{{ cp.seal }}" disabled="{{ cp.empty }}" class="d" style="height: 52px; flex: none; border: 1px solid rgba(22,18,26,.08); border-radius: 26px; background: #16121A; color: #FFFFFF; font-size: 16px; font-weight: 800">Lacrar cápsula</button>
+      </sc-if>
+      <sc-if value="{{ cp.sealed }}" hint-placeholder-val="{{ false }}">
+        <div style="position: relative; background: #EFE4F6; border: 1px solid rgba(22,18,26,.08); border-radius: 22px; padding: 20px; box-shadow: 0 12px 30px rgba(60,20,70,.10); display: flex; flex-direction: column; gap: 8px">
+          <span class="d" style="position: absolute; right: 14px; top: -14px; font-size: 13px; font-weight: 800; background: #FF21ED; border: 1px solid rgba(22,18,26,.08); border-radius: 8px; padding: 4px 8px; ">LACRADA</span>
+          <span class="s" style="font-size: 18px">abre em [data do resultado]</span>
+          <sc-for list="{{ cp.fields }}" as="f" hint-placeholder-count="3">
+            <div style="border-top: 1px solid rgba(22,18,26,.08); padding-top: 8px"><div style="font-size: 12px; font-weight: 700">{{ f.label }}</div><div class="h" style="font-size: 26px; line-height: 1.05">{{ f.shown }}</div></div>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <button onClick="{{ share }}" class="d" style="flex: 1; height: 50px; border: 1px solid rgba(22,18,26,.08); border-radius: 25px; background: #16121A; color: #FFFFFF; font-size: 15px; font-weight: 800">Compartilhar</button>
+          <button onClick="{{ cp.reopen }}" style="flex: 1; height: 50px; border: 1px solid rgba(22,18,26,.08); border-radius: 25px; background: #FFFFFF; font-size: 15px; font-weight: 700">Reabrir</button>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    <!-- ANTES E DEPOIS -->
+    <sc-if value="{{ is.antes }}" hint-placeholder-val="{{ false }}">
+      <h1 class="d" style="margin: 0; font-size: 36px; line-height: 0.96; font-weight: 800; letter-spacing: -1.4px">[Artista]: a era de estreia vs. hoje</h1>
+      <div style="position: relative; width: 100%; height: 380px; border: 1px solid rgba(22,18,26,.08); border-radius: 22px; overflow: hidden; box-shadow: 0 12px 30px rgba(60,20,70,.10)">
+        <div data-picture-slot style="position: absolute; inset: 0; background: #EDE7F6; display: flex; align-items: center; justify-content: flex-end; padding-right: 24px; font-size: 14px; font-weight: 700">Foto · depois</div>
+        <div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ ad.pos }}%; overflow: hidden; border-right: 3px solid #FFFFFF">
+          <div data-picture-slot style="width: 352px; height: 100%; background: #F0ECF2; display: flex; align-items: center; padding-left: 24px; box-sizing: border-box; font-size: 14px; font-weight: 700">Foto · antes</div>
+        </div>
+        <span class="d" style="position: absolute; left: 12px; bottom: 12px; font-size: 12px; font-weight: 800; background: #FFFFFF; border: 1px solid rgba(22,18,26,.08); border-radius: 8px; padding: 3px 8px">ANTES</span>
+        <span class="d" style="position: absolute; right: 12px; bottom: 12px; font-size: 12px; font-weight: 800; background: #FFFFFF; border: 1px solid rgba(22,18,26,.08); border-radius: 8px; padding: 3px 8px">DEPOIS</span>
+      </div>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700">Arraste para comparar
+        <input type="range" min="0" max="100" value="{{ ad.pos }}" onChange="{{ ad.change }}" style="width: 100%; height: 32px">
+      </label>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{ ad.facts }}" as="f" hint-placeholder-count="3">
+          <button onClick="{{ f.toggle }}" style="text-align: left; border: 1px solid rgba(22,18,26,.08); border-radius: 14px; background: {{ f.bg }}; padding: 12px 14px; font-size: 15px; font-weight: 600; color: #16121A">{{ f.text }}</button>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <!-- ÁLBUM DA SEMANA -->
+    <sc-if value="{{ is.album }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; gap: 14px; align-items: flex-end">
+        <div data-picture-slot style="width: 140px; height: 140px; flex: none; border: 1px solid rgba(22,18,26,.08); border-radius: 16px; background: #EFE4F6; font-size: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(60,20,70,.10)">Capa</div>
+        <div><span class="s" style="font-size: 17px">álbum da semana</span><h1 class="d" style="margin: 2px 0 0; font-size: 28px; line-height: 0.98; font-weight: 800">[Álbum]</h1><div class="h" style="font-size: 24px">[Artista]</div></div>
+      </div>
+      <div class="h" style="background: #FCE6FB; border: 1px solid rgba(22,18,26,.08); padding: 14px 16px; font-size: 22px; line-height: 1.15; box-shadow: 0 12px 30px rgba(60,20,70,.10)">Crítica do Luiz: [resumo em duas linhas] · nota [x]/5</div>
+      <div class="d" style="font-size: 18px; font-weight: 800; margin-top: 4px">Sua nota</div>
+      <div role="radiogroup" aria-label="Sua nota de 1 a 5" style="display: flex; gap: 6px">
+        <sc-for list="{{ al.stars }}" as="st" hint-placeholder-count="5">
+          <button onClick="{{ st.pick }}" role="radio" aria-checked="{{ st.on }}" aria-label="{{ st.aria }}" style="flex: 1; height: 56px; border: 1px solid rgba(22,18,26,.08); border-radius: 14px; background: {{ st.bg }}; color: #16121A; display: flex; align-items: center; justify-content: center">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="{{ st.fill }}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg>
+          </button>
+        </sc-for>
+      </div>
+      <div style="border: 1px solid rgba(22,18,26,.08); border-radius: 18px; background: #FFFFFF; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><span class="d" style="font-size: 16px; font-weight: 800">Comunidade</span><span class="d" style="font-size: 26px; font-weight: 800">{{ al.avg }}</span></div>
+        <sc-for list="{{ al.dist }}" as="r" hint-placeholder-count="5">
+          <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600"><span style="width: 16px">{{ r.n }}</span><div style="flex: 1; height: 10px; border-radius: 5px; background: #F0ECF2; overflow: hidden"><div style="height: 100%; width: {{ r.w }}%; background: #EFE4F6"></div></div><span style="width: 34px; text-align: right">{{ r.pct }}%</span></div>
+        </sc-for>
+        <span style="font-size: 11px; color: #6A6372">{{ al.total }} notas fictícias · escuta coletiva domingo, 20h</span>
+      </div>
+    </sc-if>
+
+    <!-- POP AWARDS -->
+    <sc-if value="{{ is.awards }}" hint-placeholder-val="{{ false }}">
+      <h1 class="d" style="margin: 0; font-size: 40px; line-height: 0.94; font-weight: 800; letter-spacing: -1.6px">POP Awards · [ano]</h1>
+      <p class="s" style="margin: 0; font-size: 18px; color: #6A6372">Votação anual da comunidade. {{ aw.progress }}</p>
+      <sc-for list="{{ aw.cats }}" as="c" hint-placeholder-count="3">
+        <section style="border: 1px solid rgba(22,18,26,.08); border-radius: 22px; background: {{ c.bg }}; padding: 16px; box-shadow: 0 12px 30px rgba(60,20,70,.10); display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><span class="d" style="font-size: 20px; font-weight: 800">{{ c.label }}</span><span style="font-size: 11px; font-weight: 600">{{ c.sponsor }}</span></div>
+          <sc-for list="{{ c.opts }}" as="o" hint-placeholder-count="4">
+            <button onClick="{{ o.pick }}" style="position: relative; height: 44px; border: 1px solid rgba(22,18,26,.08); border-radius: 12px; background: #FFFFFF; overflow: hidden; padding: 0; color: #16121A; text-align: left">
+              <span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ o.w }}%; background: {{ o.fill }}"></span>
+              <span style="position: relative; height: 100%; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 700"><span>{{ o.label }}{{ o.mark }}</span><span>{{ o.pctLabel }}</span></span>
+            </button>
+          </sc-for>
+        </section>
+      </sc-for>
+      <p style="margin: 0; font-size: 11px; color: #6A6372">Resultados mostram a opinião de quem votou na POPTime, não uma pesquisa representativa. Números fictícios.</p>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: absolute; left: 24px; right: 24px; bottom: 24px; z-index: 60; background: #FCE6FB; color: #16121A; border: 1px solid rgba(22,18,26,.08); border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 700; text-align: center; box-shadow: 0 12px 30px rgba(60,20,70,.10)">{{ toast }}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      game: 'menu', toast: '',
+      round: null, pair: 0, winners: [], champ: null, passed: [],
+      rank: ['Madonna', 'Beyoncé', 'Lady Gaga', 'Rihanna', 'Taylor Swift', 'Anitta', 'Britney Spears'],
+      lineup: [],
+      caps: ['', '', ''], sealed: false,
+      adPos: 50, facts: {},
+      stars: 0,
+      aw: {}
+    };
+  }
+  componentWillUnmount() { clearTimeout(this._t); }
+  say(m) { this.setState({ toast: m }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2400); }
+  albums() {
+    return [
+      { title: 'Thriller', artist: 'Michael Jackson', color: '#16121A' },
+      { title: 'Like a Prayer', artist: 'Madonna', color: '#9E19A8' },
+      { title: '...Baby One More Time', artist: 'Britney Spears', color: '#FF21ED' },
+      { title: 'The Fame Monster', artist: 'Lady Gaga', color: '#16121A' },
+      { title: '1989', artist: 'Taylor Swift', color: '#9E19A8' },
+      { title: 'Lemonade', artist: 'Beyoncé', color: '#F0ECF2' },
+      { title: 'Future Nostalgia', artist: 'Dua Lipa', color: '#FF21ED' },
+      { title: 'Brat', artist: 'Charli xcx', color: '#5A3A68' }
+    ].map((a) => Object.assign(a, { initial: a.title.replace(/[^A-Za-z0-9]/g, '').charAt(0) }));
+  }
+  pickBattle(side) {
+    const s = this.state;
+    const round = s.round || this.albums();
+    const w = round[s.pair * 2 + side];
+    const winners = s.winners.concat([w]);
+    const passed = s.passed.concat([w.title]);
+    if (s.pair * 2 + 2 >= round.length) {
+      if (winners.length === 1) { this.setState({ champ: winners[0], passed: passed }); return; }
+      this.setState({ round: winners, pair: 0, winners: [], passed: passed });
+    } else {
+      this.setState({ round: round, pair: s.pair + 1, winners: winners, passed: passed });
+    }
+  }
+  moveRank(i, dir) {
+    const r = this.state.rank.slice();
+    const j = i + dir;
+    if (j < 0 || j >= r.length) return;
+    const t = r[i]; r[i] = r[j]; r[j] = t;
+    this.setState({ rank: r });
+  }
+  renderVals() {
+    const s = this.state;
+    const g = s.game;
+    const gameDefs = [
+      ['batalha', 'Batalha de álbuns', 'Duelos em mata-mata até sobrar um.', '#FCE6FB'],
+      ['ranking', 'Meu ranking', 'Ordene as divas e exporte um card.', '#EDE7F6'],
+      ['festival', 'Meu festival', 'Monte um line-up e gere o pôster.', '#F0ECF2'],
+      ['capsula', 'Cápsula do tempo', 'Palpites lacrados até o resultado.', '#EFE4F6'],
+      ['antes', 'Antes e depois', 'Arraste para comparar e revelar fatos.', '#FFFFFF'],
+      ['album', 'Álbum da semana', 'Crítica autoral + nota da comunidade.', '#FF21ED'],
+      ['awards', 'POP Awards', 'A comunidade escolhe os vencedores.', '#FCE6FB']
+    ];
+    const titles = {}; gameDefs.forEach((d) => { titles[d[0]] = d[1]; });
+
+    // batalha
+    const round = s.round || this.albums();
+    const size = round.length;
+    const roundName = size === 8 ? 'Quartas' : size === 4 ? 'Semifinal' : 'Final';
+    const a = round[s.pair * 2], b = round[s.pair * 2 + 1];
+
+    // festival
+    const pool = ['Anitta', 'Dua Lipa', 'Pabllo Vittar', 'Ludmilla', 'The Weeknd', 'Charli xcx', 'Rosalía', 'Liniker', 'Olivia Rodrigo', 'Bad Bunny', 'Kali Uchis', 'Pedro Sampaio'];
+    const lu = s.lineup;
+
+    // capsula
+    const capLabels = ['Álbum do ano', 'Revelação', 'Música do ano'];
+
+    // album
+    const base = [6, 11, 38, 71, 44];
+    const counts = base.map((c, i) => c + (s.stars === i + 1 ? 1 : 0));
+    const total = counts.reduce((x, y) => x + y, 0);
+    const avg = counts.reduce((acc, c, i) => acc + c * (i + 1), 0) / total;
+    const maxC = Math.max.apply(null, counts);
+
+    // awards
+    const awDefs = [
+      { key: 'album', label: 'Álbum do ano', sponsor: 'apresentado por [marca]', bg: '#FCE6FB', base: [120, 98, 143, 77] },
+      { key: 'rev', label: 'Revelação', sponsor: '', bg: '#EDE7F6', base: [88, 132, 61, 95] },
+      { key: 'momento', label: 'Momento pop do ano', sponsor: 'apresentado por [marca]', bg: '#FF21ED', base: [150, 72, 110, 64] }
+    ];
+    const votedCount = Object.keys(s.aw).length;
+
+    return {
+      inMenu: g === 'menu', inGame: g !== 'menu',
+      headerSub: g === 'menu' ? 'experiências da comunidade' : titles[g],
+      toMenu: () => this.setState({ game: 'menu' }),
+      is: { batalha: g === 'batalha', ranking: g === 'ranking', festival: g === 'festival', capsula: g === 'capsula', antes: g === 'antes', album: g === 'album', awards: g === 'awards' },
+      games: gameDefs.map((d, i) => ({ num: String(i + 1).padStart(2, '0'), label: d[1], desc: d[2], bg: d[3], open: () => this.setState({ game: d[0] }) })),
+      share: () => this.say('Card gerado para stories e WhatsApp'),
+
+      bt: {
+        playing: !s.champ, done: !!s.champ,
+        roundLabel: roundName + ' · duelo ' + (s.pair + 1) + ' de ' + (size / 2),
+        a: a || { title: '', artist: '', color: '#16121A', initial: '' },
+        b: b || { title: '', artist: '', color: '#16121A', initial: '' },
+        pickA: () => this.pickBattle(0), pickB: () => this.pickBattle(1),
+        passed: s.passed,
+        champ: s.champ || { title: '', artist: '' },
+        reset: () => this.setState({ round: null, pair: 0, winners: [], champ: null, passed: [] })
+      },
+
+      rk: {
+        items: s.rank.map((n, i) => ({
+          name: n, pos: i + 1, first: i === 0, last: i === s.rank.length - 1,
+          bg: i < 3 ? '#FCE6FB' : '#FFFFFF',
+          upLabel: 'Subir ' + n, downLabel: 'Descer ' + n,
+          up: () => this.moveRank(i, -1), down: () => this.moveRank(i, 1)
+        })),
+        top: s.rank.slice(0, 3).map((n, i) => (i + 1) + '. ' + n)
+      },
+
+      fe: {
+        empty: lu.length === 0, count: lu.length,
+        head: lu[0] || '',
+        mid: lu.slice(1, 4).join(' · '),
+        rest: lu.slice(4).join(' · '),
+        pool: pool.map((n) => {
+          const on = lu.indexOf(n) >= 0;
+          return { name: n, on: on, bg: on ? '#FCE6FB' : '#FFFFFF', pick: () => {
+            const cur = this.state.lineup.slice();
+            const k = cur.indexOf(n);
+            if (k >= 0) cur.splice(k, 1); else if (cur.length < 9) cur.push(n); else { this.say('Line-up cheio: 9 atrações'); return; }
+            this.setState({ lineup: cur });
+          } };
+        })
+      },
+
+      cp: {
+        open: !s.sealed, sealed: s.sealed,
+        empty: s.caps.every((c) => !c.trim()),
+        fields: capLabels.map((l, i) => ({
+          label: l, value: s.caps[i], shown: s.caps[i].trim() || '—',
+          change: (e) => { const c = this.state.caps.slice(); c[i] = e.target.value; this.setState({ caps: c }); }
+        })),
+        seal: () => { this.setState({ sealed: true }); this.say('Cápsula lacrada. A gente te lembra no resultado.'); },
+        reopen: () => this.setState({ sealed: false })
+      },
+
+      ad: {
+        pos: s.adPos,
+        change: (e) => this.setState({ adPos: Number(e.target.value) }),
+        facts: [0, 1, 2].map((i) => ({
+          text: s.facts[i] ? '[Fato ' + (i + 1) + ': o que mudou entre as duas eras]' : 'Revelar fato ' + (i + 1),
+          bg: s.facts[i] ? '#FCE6FB' : '#FFFFFF',
+          toggle: () => this.setState({ facts: Object.assign({}, this.state.facts, { [i]: !this.state.facts[i] }) })
+        }))
+      },
+
+      al: {
+        stars: [1, 2, 3, 4, 5].map((n) => ({
+          on: s.stars === n, aria: n + (n === 1 ? ' estrela' : ' estrelas'),
+          bg: n <= s.stars ? '#FCE6FB' : '#FFFFFF', fill: n <= s.stars ? '#16121A' : 'none',
+          pick: () => { this.setState({ stars: n }); this.say('Nota ' + n + ' registrada'); }
+        })),
+        avg: avg.toFixed(1).replace('.', ',') + '/5',
+        total: total,
+        dist: [5, 4, 3, 2, 1].map((n) => ({ n: n, w: Math.round(counts[n - 1] * 100 / maxC), pct: Math.round(counts[n - 1] * 100 / total) }))
+      },
+
+      aw: {
+        progress: votedCount + ' de ' + awDefs.length + ' categorias votadas.',
+        cats: awDefs.map((c) => {
+          const v = s.aw[c.key];
+          const voted = v !== undefined;
+          const cc = c.base.map((x, i) => x + (v === i ? 1 : 0));
+          const tt = cc.reduce((x, y) => x + y, 0);
+          return {
+            label: c.label, sponsor: c.sponsor, bg: c.bg,
+            opts: ['A', 'B', 'C', 'D'].map((L, i) => {
+              const pct = Math.round(cc[i] * 100 / tt);
+              return {
+                label: '[Indicado ' + L + ']', mark: v === i ? ' ✓' : '',
+                w: voted ? pct : 0, pctLabel: voted ? pct + '%' : '',
+                fill: v === i ? 'rgba(255,33,237,0.45)' : 'rgba(22,18,26,0.1)',
+                pick: () => this.setState({ aw: Object.assign({}, this.state.aw, { [c.key]: i }) })
+              };
+            })
+          };
+        })
+      },
+
+      hasToast: !!s.toast, toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

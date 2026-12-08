@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>POPTime · Central BBB</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FF6AF3}a:hover{color:#FFFFFF}
+button{font:inherit;cursor:pointer;transition:transform .15s,background-color .25s}button:active:not(:disabled){transform:scale(.97)}
+button:disabled{cursor:default;opacity:.35}
+.sb{scrollbar-width:none}.sb::-webkit-scrollbar{display:none}
+.d{font-family:'Thunder','Barlow Condensed',system-ui,sans-serif;font-weight:700!important;letter-spacing:.1px!important}
+.s{font-family:'Inter',system-ui,sans-serif;font-style:normal;font-weight:500;font-size:13px!important;opacity:.8}
+.h{font-family:'Thunder','Barlow Condensed',system-ui,sans-serif;font-weight:600}
+.dots{background-image:linear-gradient(135deg,rgba(255,33,237,.25),rgba(158,25,168,.25))}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #0D0A10; color: #FFFFFF; font-family: 'Inter', system-ui, sans-serif; display: flex; flex-direction: column">
+
+  <header style="height: 60px; flex: none; box-sizing: border-box; padding: 0 16px 0 10px; display: flex; align-items: center; justify-content: space-between">
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 6px; min-height: 44px; text-decoration: none; color: #FFFFFF">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+      <span class="d" style="font-size: 22px; font-weight: 800; letter-spacing: -0.8px">poptime<span style="color: #FF21ED">.</span></span>
+    </a>
+    <span class="d" style="font-size: 12px; font-weight: 800; letter-spacing: 1px; background: #FF21ED; color: #0D0A10; border-radius: 8px; padding: 5px 9px; ">POP REALITY</span>
+  </header>
+
+  <div class="dots" style="flex: none; margin: 0 16px; border: 2px solid #FF21ED; border-radius: 22px; padding: 14px 16px">
+    <div class="s" style="font-size: 16px; color: #F3C9F0">central bbb · [temporada]</div>
+    <h1 class="d" style="margin: 2px 0 0; font-size: 34px; line-height: 0.94; font-weight: 800; letter-spacing: -1.4px">O reality, com contexto e com o seu voto.</h1>
+  </div>
+
+  <div class="sb" role="tablist" style="flex: none; display: flex; gap: 6px; overflow-x: auto; padding: 12px 16px">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="7">
+      <button role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="flex: none; height: 38px; padding: 0 14px; border: 2px solid #FF21ED; border-radius: 19px; font-size: 13px; font-weight: 700; background: {{ t.bg }}; color: {{ t.fg }}">{{ t.label }}</button>
+    </sc-for>
+  </div>
+
+  <div class="sb" style="flex: 1; min-height: 0; overflow-y: auto; box-sizing: border-box; padding: 2px 20px 28px 16px; display: flex; flex-direction: column; gap: 14px">
+
+    <!-- RADAR -->
+    <sc-if value="{{ is.radar }}" hint-placeholder-val="{{ false }}">
+      <span class="s" style="font-size: 18px; color: #F3C9F0">o que rolou, em ordem</span>
+      <div style="display: flex; flex-direction: column">
+        <sc-for list="{{ radar }}" as="r" hint-placeholder-count="5">
+          <div style="display: flex; gap: 12px">
+            <div class="d" style="width: 54px; flex: none; font-size: 13px; font-weight: 800; color: #FF6AF3; padding-top: 2px">{{ r.time }}</div>
+            <div style="flex: 1; border-left: 1px solid rgba(255,255,255,.08); padding: 0 0 18px 14px">
+              <span class="d" style="font-size: 11px; font-weight: 800; letter-spacing: 0.8px; color: #0D0A10; background: {{ r.tagBg }}; border-radius: 6px; padding: 3px 7px">{{ r.tag }}</span>
+              <div style="font-size: 16px; font-weight: 600; line-height: 1.3; margin-top: 6px">{{ r.text }}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <!-- PAREDÃO -->
+    <sc-if value="{{ is.paredao }}" hint-placeholder-val="{{ true }}">
+      <section style="background: #FF21ED; color: #0D0A10; border: 1px solid rgba(255,255,255,.1); border-radius: 24px; padding: 18px; box-shadow: 0 12px 30px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; align-items: center"><span class="d" style="font-size: 12px; font-weight: 800; letter-spacing: 1px">CENTRAL DO PAREDÃO</span><span class="s" style="font-size: 16px">enquete aberta</span></div>
+        <h2 class="d" style="margin: 0; font-size: 30px; line-height: 0.96; font-weight: 800; letter-spacing: -1px">Quem você quer que saia?</h2>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <button onClick="{{ pickA }}" aria-pressed="{{ onA }}" style="border: 1px solid rgba(255,255,255,.1); background: {{ bgA }}; border-radius: 16px; padding: 10px 4px; color: #0D0A10; display: flex; flex-direction: column; align-items: center; gap: 8px">
+            <div data-picture-slot style="width: 72px; height: 72px; border-radius: 36px; border: 1px solid rgba(255,255,255,.1); background: #F3C9F0; font-size: 10px; display: flex; align-items: center; justify-content: center">Foto</div>
+            <span style="font-size: 12px; font-weight: 700">Participante A</span>
+          </button>
+          <button onClick="{{ pickB }}" aria-pressed="{{ onB }}" style="border: 1px solid rgba(255,255,255,.1); background: {{ bgB }}; border-radius: 16px; padding: 10px 4px; color: #0D0A10; display: flex; flex-direction: column; align-items: center; gap: 8px">
+            <div data-picture-slot style="width: 72px; height: 72px; border-radius: 36px; border: 1px solid rgba(255,255,255,.1); background: #F3C9F0; font-size: 10px; display: flex; align-items: center; justify-content: center">Foto</div>
+            <span style="font-size: 12px; font-weight: 700">Participante B</span>
+          </button>
+          <button onClick="{{ pickC }}" aria-pressed="{{ onC }}" style="border: 1px solid rgba(255,255,255,.1); background: {{ bgC }}; border-radius: 16px; padding: 10px 4px; color: #0D0A10; display: flex; flex-direction: column; align-items: center; gap: 8px">
+            <div data-picture-slot style="width: 72px; height: 72px; border-radius: 36px; border: 1px solid rgba(255,255,255,.1); background: #F3C9F0; font-size: 10px; display: flex; align-items: center; justify-content: center">Foto</div>
+            <span style="font-size: 12px; font-weight: 700">Participante C</span>
+          </button>
+        </div>
+        <sc-if value="{{ paredao.voted }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <sc-for list="{{ paredao.options }}" as="o" hint-placeholder-count="3">
+              <div style="position: relative; height: 40px; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; overflow: hidden; background: #FFFFFF">
+                <div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ o.pct }}%; background: {{ o.fill }}"></div>
+                <div style="position: relative; height: 100%; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 700"><span>{{ o.label }}{{ o.mark }}</span><span>{{ o.pct }}%</span></div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ paredao.open }}" hint-placeholder-val="{{ true }}">
+          <p style="margin: 0; font-size: 13px; font-weight: 500">Toque em quem você quer eliminar. O parcial aparece depois do voto.</p>
+        </sc-if>
+        <p style="margin: 0; font-size: 11px; line-height: 1.45; font-weight: 500">Opinião de quem votou na enquete da POPTime. Não é pesquisa representativa nem o voto oficial. {{ paredao.totalLabel }} · período: [início] a [fim].</p>
+      </section>
+      <section style="background: #FFFFFF; color: #0D0A10; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 6px; ">
+        <span class="s" style="font-size: 16px; color: #9E19A8">análise pós-paredão</span>
+        <strong class="d" style="font-size: 20px; line-height: 1.05; font-weight: 800">[O que a votação diz sobre o jogo]</strong>
+        <span class="h" style="font-size: 22px">por Daniel, terça</span>
+      </section>
+    </sc-if>
+
+    <!-- QUERIDÔMETRO -->
+    <sc-if value="{{ is.queri }}" hint-placeholder-val="{{ false }}">
+      <h2 class="d" style="margin: 0; font-size: 28px; line-height: 1; font-weight: 800">Queridômetro POP</h2>
+      <p class="s" style="margin: 0; font-size: 17px; color: #F3C9F0">Sua reação para cada participante hoje.</p>
+      <sc-for list="{{ queri }}" as="p" hint-placeholder-count="6">
+        <div style="border: 1px solid rgba(255,255,255,.08); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span class="d" style="width: 40px; height: 40px; flex: none; border-radius: 20px; background: {{ p.color }}; color: #0D0A10; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{ p.initial }}</span>
+            <span style="flex: 1; font-size: 15px; font-weight: 700">{{ p.name }}</span>
+            <span class="s" style="font-size: 15px; color: #F3C9F0">{{ p.top }}</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+            <sc-for list="{{ p.reacts }}" as="r" hint-placeholder-count="4">
+              <button onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" style="height: 36px; border: 2px solid {{ r.bd }}; border-radius: 12px; background: {{ r.bg }}; color: {{ r.fg }}; font-size: 12px; font-weight: 700">{{ r.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+      <p style="margin: 0; font-size: 11px; color: #CFC9D9">Resultados agregados e fictícios. 1 reação por participante por aparelho.</p>
+    </sc-if>
+
+    <!-- ÍNDICE POP -->
+    <sc-if value="{{ is.indice }}" hint-placeholder-val="{{ false }}">
+      <section style="background: #FFFFFF; color: #0D0A10; border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.45)">
+        <span class="s" style="font-size: 16px; color: #9E19A8">índice pop · semana [n]</span>
+        <h2 class="d" style="margin: 0; font-size: 26px; line-height: 1; font-weight: 800">Quem está em alta na comunidade</h2>
+        <sc-for list="{{ indice }}" as="p" hint-placeholder-count="5">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span style="width: 104px; flex: none; font-size: 13px; font-weight: 700">{{ p.name }}</span>
+            <div style="flex: 1; height: 16px; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; background: #F3F1F5; overflow: hidden"><div style="height: 100%; width: {{ p.w }}%; background: #FF21ED"></div></div>
+            <span class="d" style="width: 34px; flex: none; text-align: right; font-size: 14px; font-weight: 800">{{ p.trend }}</span>
+          </div>
+        </sc-for>
+        <p style="margin: 0; font-size: 11px; line-height: 1.45; color: #3B3644">Valores ilustrativos. Metodologia pública e série histórica abaixo.</p>
+      </section>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <div style="background: #FCE6FB; color: #0D0A10; border-radius: 18px; padding: 14px; "><div class="d" style="font-size: 11px; font-weight: 800; letter-spacing: 0.8px">FAVORITÔMETRO</div><div class="d" style="font-size: 20px; font-weight: 800; margin-top: 6px; line-height: 1">Participante B</div><div class="h" style="font-size: 18px; margin-top: 4px">mais escolhido</div></div>
+        <div style="background: #FF21ED; color: #0D0A10; border-radius: 18px; padding: 14px; "><div class="d" style="font-size: 11px; font-weight: 800; letter-spacing: 0.8px">REJEITÔMETRO</div><div class="d" style="font-size: 20px; font-weight: 800; margin-top: 6px; line-height: 1">Participante D</div><div class="h" style="font-size: 18px; margin-top: 4px">menos querido</div></div>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <button onClick="{{ voteFav }}" class="d" style="flex: 1; height: 46px; border: 2px solid #FCE6FB; border-radius: 23px; background: transparent; color: #FCE6FB; font-size: 14px; font-weight: 800">Escolher favorito</button>
+        <button onClick="{{ voteRej }}" class="d" style="flex: 1; height: 46px; border: 2px solid #FF21ED; border-radius: 23px; background: transparent; color: #FF6AF3; font-size: 14px; font-weight: 800">Escolher rejeitado</button>
+      </div>
+    </sc-if>
+
+    <!-- PERFIS -->
+    <sc-if value="{{ is.perfis }}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{ noProfile }}" hint-placeholder-val="{{ true }}">
+        <h2 class="d" style="margin: 0; font-size: 28px; line-height: 1; font-weight: 800">Participantes</h2>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+          <sc-for list="{{ people }}" as="p" hint-placeholder-count="6">
+            <button onClick="{{ p.open }}" style="border: 1px solid rgba(255,255,255,.08); border-radius: 16px; background: transparent; color: #FFFFFF; padding: 12px 4px; display: flex; flex-direction: column; align-items: center; gap: 8px">
+              <span class="d" style="width: 60px; height: 60px; border-radius: 30px; background: {{ p.color }}; color: #0D0A10; font-size: 24px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{ p.initial }}</span>
+              <span style="font-size: 12px; font-weight: 700">{{ p.name }}</span>
+              <span style="font-size: 11px; color: {{ p.statusColor }}">{{ p.status }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ hasProfile }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ closeProfile }}" style="align-self: flex-start; height: 40px; padding: 0 14px; border: 1px solid rgba(255,255,255,.1); border-radius: 20px; background: transparent; color: #FFFFFF; font-size: 13px; font-weight: 700">← Todos os participantes</button>
+        <div style="display: flex; align-items: center; gap: 14px">
+          <span class="d" style="width: 88px; height: 88px; flex: none; border-radius: 44px; border: 1px solid rgba(255,255,255,.1); background: {{ profile.color }}; color: #0D0A10; font-size: 36px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{ profile.initial }}</span>
+          <div><h2 class="d" style="margin: 0; font-size: 30px; line-height: 1; font-weight: 800">{{ profile.name }}</h2><div class="s" style="font-size: 17px; color: #F3C9F0">[profissão · cidade]</div></div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <div style="background: #FFFFFF; color: #0D0A10; border-radius: 14px; padding: 10px"><div class="d" style="font-size: 22px; font-weight: 800">[n]</div><div style="font-size: 11px">paredões</div></div>
+          <div style="background: #FFFFFF; color: #0D0A10; border-radius: 14px; padding: 10px"><div class="d" style="font-size: 22px; font-weight: 800">[n]</div><div style="font-size: 11px">lideranças</div></div>
+          <div style="background: #FFFFFF; color: #0D0A10; border-radius: 14px; padding: 10px"><div class="d" style="font-size: 22px; font-weight: 800">{{ profile.trend }}</div><div style="font-size: 11px">Índice POP</div></div>
+        </div>
+        <h3 class="d" style="margin: 4px 0 0; font-size: 20px; font-weight: 800">Linha do tempo</h3>
+        <div style="display: flex; flex-direction: column; border-left: 2px solid #FF21ED; margin-left: 6px">
+          <sc-for list="{{ profile.timeline }}" as="e" hint-placeholder-count="4">
+            <div style="position: relative; padding: 0 0 14px 16px">
+              <div style="position: absolute; left: -7px; top: 3px; width: 12px; height: 12px; border-radius: 6px; background: #FF21ED"></div>
+              <div class="d" style="font-size: 13px; font-weight: 800; color: #FF6AF3">{{ e.week }}</div>
+              <div style="font-size: 15px; line-height: 1.35">{{ e.text }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    <!-- BOLÃO -->
+    <sc-if value="{{ is.bolao }}" hint-placeholder-val="{{ false }}">
+      <section style="background: #FCE6FB; color: #0D0A10; border: 1px solid rgba(255,255,255,.1); border-radius: 24px; padding: 18px; box-shadow: 0 12px 30px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 12px">
+        <span class="d" style="font-size: 12px; font-weight: 800; letter-spacing: 1px">BOLÃO DE PREVISÕES · SEM APOSTA</span>
+        <h2 class="d" style="margin: 0; font-size: 28px; line-height: 0.98; font-weight: 800">Quem chega à final?</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{ finalists }}" as="f" hint-placeholder-count="6">
+            <button onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="height: 46px; border-radius: 14px; border: 1px solid rgba(255,255,255,.1); background: {{ f.bg }}; color: {{ f.fg }}; font-size: 14px; font-weight: 700">{{ f.label }}</button>
+          </sc-for>
+        </div>
+        <p class="s" style="margin: 0; font-size: 17px">{{ bolaoStatus }}</p>
+        <button onClick="{{ saveBolao }}" class="d" style="height: 48px; border: 1px solid rgba(255,255,255,.1); border-radius: 24px; background: #0D0A10; color: #FFFFFF; font-size: 15px; font-weight: 800">Guardar na cápsula do tempo</button>
+      </section>
+      <p style="margin: 0; font-size: 12px; line-height: 1.45; color: #CFC9D9">Seus palpites ficam neste aparelho e voltam com o resultado na Retrospectiva.</p>
+    </sc-if>
+
+    <!-- RETROSPECTIVA -->
+    <sc-if value="{{ is.retro }}" hint-placeholder-val="{{ false }}">
+      <div style="background: #9E19A8; border: 1px solid rgba(255,255,255,.1); border-radius: 24px; padding: 20px; box-shadow: 0 12px 30px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 8px">
+        <span class="d" style="align-self: flex-start; font-size: 12px; font-weight: 800; letter-spacing: 1px; background: #FCE6FB; color: #0D0A10; border-radius: 8px; padding: 4px 8px; ">LIBERA APÓS A FINAL</span>
+        <h2 class="d" style="margin: 0; font-size: 34px; line-height: 0.94; font-weight: 800; letter-spacing: -1.2px">Retrospectiva da temporada</h2>
+        <p class="s" style="margin: 0; font-size: 18px; color: #E8E1FF">Dados, momentos e análises autorais. E os seus palpites de volta.</p>
+      </div>
+      <sc-for list="{{ retro }}" as="r" hint-placeholder-count="4">
+        <div style="display: flex; gap: 12px; align-items: center; border-bottom: 1px solid rgba(255,255,255,.08); padding: 12px 0">
+          <span class="s" style="width: 40px; flex: none; font-size: 32px; color: #FF21ED; line-height: 1">{{ r.n }}</span>
+          <div><div class="d" style="font-size: 17px; font-weight: 800">{{ r.label }}</div><div style="font-size: 13px; color: #CFC9D9; margin-top: 2px">{{ r.desc }}</div></div>
+        </div>
+      </sc-for>
+    </sc-if>
+
+    <div style="margin-top: 4px; border: 1px dashed rgba(255,255,255,.2); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: #CFC9D9">PATROCÍNIO DA CENTRAL</span>
+      <div data-picture-slot style="width: 100%; height: 64px; border-radius: 10px; background: #19151E; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #CFC9D9">Marca patrocinadora</div>
+    </div>
+  </div>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: absolute; left: 24px; right: 24px; bottom: 24px; z-index: 40; background: #FCE6FB; color: #0D0A10; border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 700; text-align: center">{{ toast }}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'paredao', vote: null, picks: {}, reacts: {}, profile: null, toast: '' };
+  }
+  componentWillUnmount() { clearTimeout(this._t); }
+  say(m) { this.setState({ toast: m }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2400); }
+  renderVals() {
+    const s = this.state;
+    const ppl = [
+      { id: 'A', name: 'Participante A', color: '#FF21ED', status: 'no paredão', trend: '−3' },
+      { id: 'B', name: 'Participante B', color: '#FCE6FB', status: 'no paredão', trend: '+4' },
+      { id: 'C', name: 'Participante C', color: '#E9D7F2', status: 'no paredão', trend: '+1' },
+      { id: 'D', name: 'Participante D', color: '#F6C9F2', status: 'imune', trend: '−6' },
+      { id: 'E', name: 'Participante E', color: '#E9D7F2', status: 'líder', trend: '+2' },
+      { id: 'F', name: 'Participante F', color: '#D9B8E0', status: 'na casa', trend: '0' }
+    ];
+    const names = ['Participante A', 'Participante B', 'Participante C'];
+    const base = [1840, 1215, 2390];
+    const counts = base.map((c, i) => c + (s.vote === i ? 1 : 0));
+    const total = counts.reduce((a, b) => a + b, 0);
+    const voted = s.vote !== null;
+    const pick = (i) => () => this.setState({ vote: i });
+    const tabDefs = [['radar', 'Radar'], ['paredao', 'Paredão'], ['queri', 'Queridômetro'], ['indice', 'Índice POP'], ['perfis', 'Perfis'], ['bolao', 'Bolão'], ['retro', 'Retrospectiva']];
+    const rLabels = ['Coração', 'Planta', 'Cobra', 'Biscoito'];
+    const nPicks = Object.keys(s.picks).length;
+    const prof = ppl.find((p) => p.id === s.profile);
+    const isT = {}; tabDefs.forEach((t) => { isT[t[0]] = s.tab === t[0]; });
+    return {
+      tabs: tabDefs.map((t) => ({ label: t[1], on: s.tab === t[0], bg: s.tab === t[0] ? '#FF21ED' : 'transparent', fg: s.tab === t[0] ? '#0D0A10' : '#FFFFFF', pick: () => this.setState({ tab: t[0], profile: null }) })),
+      is: isT,
+      pickA: pick(0), pickB: pick(1), pickC: pick(2),
+      onA: s.vote === 0, onB: s.vote === 1, onC: s.vote === 2,
+      bgA: s.vote === 0 ? '#FCE6FB' : '#FFFFFF', bgB: s.vote === 1 ? '#FCE6FB' : '#FFFFFF', bgC: s.vote === 2 ? '#FCE6FB' : '#FFFFFF',
+      paredao: {
+        voted: voted, open: !voted,
+        totalLabel: total.toLocaleString('pt-BR') + ' votos (fictícios)',
+        options: names.map((n, i) => ({ label: n, pct: Math.round(counts[i] * 100 / total), mark: s.vote === i ? ' ✓' : '', fill: s.vote === i ? '#FCE6FB' : 'rgba(15,13,19,0.14)' }))
+      },
+      radar: [
+        { time: '[hora]', tag: 'PROVA DO LÍDER', tagBg: '#FCE6FB', text: '[Resumo da prova e de quem venceu]' },
+        { time: '[hora]', tag: 'JOGO DA DISCÓRDIA', tagBg: '#FF6AF3', text: '[O momento que mais repercutiu]' },
+        { time: '[hora]', tag: 'FESTA', tagBg: '#D9B8E0', text: '[Destaque da festa]' },
+        { time: '[hora]', tag: 'PAREDÃO', tagBg: '#FF21ED', text: '[Formação do paredão] · vote na central' },
+        { time: '[hora]', tag: 'REDES', tagBg: '#E9D7F2', text: '[O que a internet está falando]' }
+      ],
+      queri: ppl.map((p) => {
+        const mine = s.reacts[p.id];
+        const seed = p.id.charCodeAt(0);
+        const rc = rLabels.map((l, j) => 20 + ((seed * 7 + j * 13) % 40) + (mine === j ? 1 : 0));
+        const tot = rc.reduce((a, b) => a + b, 0);
+        const topI = rc.indexOf(Math.max.apply(null, rc));
+        return {
+          name: p.name, color: p.color, initial: p.id,
+          top: 'mais: ' + rLabels[topI].toLowerCase() + ' ' + Math.round(rc[topI] * 100 / tot) + '%',
+          reacts: rLabels.map((l, j) => ({
+            label: l, on: mine === j,
+            bg: mine === j ? '#FF21ED' : 'transparent', fg: mine === j ? '#0D0A10' : '#FFFFFF', bd: mine === j ? '#FF21ED' : '#2A2232',
+            pick: () => this.setState({ reacts: Object.assign({}, this.state.reacts, { [p.id]: j }) })
+          }))
+        };
+      }),
+      indice: [
+        { name: 'Participante B', w: 86, trend: '+4' }, { name: 'Participante E', w: 71, trend: '+2' },
+        { name: 'Participante A', w: 58, trend: '−3' }, { name: 'Participante F', w: 44, trend: '0' },
+        { name: 'Participante D', w: 27, trend: '−6' }
+      ],
+      voteFav: () => this.say('Favoritômetro: escolha registrada (protótipo)'),
+      voteRej: () => this.say('Rejeitômetro: escolha registrada (protótipo)'),
+      people: ppl.map((p) => ({ name: p.name, color: p.color, initial: p.id, status: p.status, statusColor: p.status === 'no paredão' ? '#FF6AF3' : '#CFC9D9', open: () => this.setState({ profile: p.id }) })),
+      noProfile: !prof, hasProfile: !!prof,
+      closeProfile: () => this.setState({ profile: null }),
+      profile: prof ? {
+        name: prof.name, color: prof.color, initial: prof.id, trend: prof.trend,
+        timeline: [
+          { week: 'Semana 1', text: '[Entrada na casa e primeira impressão]' },
+          { week: 'Semana 2', text: '[Primeira treta ou aliança]' },
+          { week: 'Semana 3', text: '[Desempenho em prova ou paredão]' },
+          { week: 'Agora', text: '[Situação atual no jogo]' }
+        ]
+      } : { name: '', color: '#FFFFFF', initial: '', trend: '', timeline: [] },
+      finalists: ppl.map((p) => ({
+        label: p.name, on: !!s.picks[p.id],
+        bg: s.picks[p.id] ? '#0D0A10' : '#FFFFFF', fg: s.picks[p.id] ? '#FFFFFF' : '#0D0A10',
+        pick: () => {
+          const c = Object.assign({}, this.state.picks);
+          if (c[p.id]) delete c[p.id]; else if (Object.keys(c).length < 3) c[p.id] = true;
+          this.setState({ picks: c });
+        }
+      })),
+      bolaoStatus: nPicks + ' de 3 finalistas escolhidos',
+      saveBolao: () => this.say(nPicks === 3 ? 'Palpite guardado. A gente te lembra na final.' : 'Escolha 3 finalistas primeiro'),
+      retro: [
+        { n: '01', label: 'Os momentos', desc: '[Linha do tempo da temporada em um guide]' },
+        { n: '02', label: 'Os dados', desc: '[Evolução do Índice POP e dos paredões]' },
+        { n: '03', label: 'As análises', desc: '[Textos de Daniel e Luiz]' },
+        { n: '04', label: 'Seus palpites', desc: 'Quanto você acertou no bolão' }
+      ],
+      hasToast: !!s.toast, toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

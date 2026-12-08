@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>POPTime · painel admin</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,a,input,select{font:inherit}
+button,a{cursor:pointer}
+button:disabled{cursor:default;opacity:.3}
+.d{font-family:'Thunder','Barlow Condensed',system-ui,sans-serif;font-weight:700}
+.muted{color:#5F5A63}
+.panel{background:#FFFFFF;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.btn{height:40px;border:0;border-radius:20px;padding:0 16px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
+.ink{background:#121014;color:#FFFFFF}
+.brand{background:#121014;color:#FFFFFF}
+.soft{background:#ECE9E6;color:#121014}
+.chip{height:32px;padding:0 12px;border-radius:16px;border:2px solid #121014;background:transparent;color:#121014;font-size:13px;font-weight:600}
+.chip.on{background:#121014;color:#FFFFFF}
+.tag{height:24px;padding:0 9px;border-radius:12px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;white-space:nowrap}
+.navi{width:100%;height:40px;border:0;border-radius:12px;background:transparent;color:#121014;text-align:left;padding:0 12px;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:space-between}
+.navi.on{background:#121014;color:#FFFFFF}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:12px;font-weight:700;color:#5F5A63;padding:8px 10px;border-bottom:1px solid #DEDAD6}
+.tbl td{padding:10px;border-bottom:1px solid #ECE9E6;vertical-align:middle}
+.sw{width:44px;height:26px;flex:none;border:0;border-radius:13px;background:#DEDAD6;display:flex;align-items:center;padding:0 3px;box-sizing:border-box}
+.sw.on{background:#121014;justify-content:flex-end}
+.sw i{width:20px;height:20px;border-radius:10px;background:#FFFFFF}
+.kpi{background:#FFFFFF;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.ic{width:34px;height:34px;border:0;border-radius:10px;background:#ECE9E6;display:inline-flex;align-items:center;justify-content:center;color:#121014}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rise{animation:rise .35s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="min-height: 1000px; box-sizing: border-box; background: #F4F3F1; color: #121014; font-family: 'Inter', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+
+  <!-- MENU -->
+  <aside style="flex: 1 1 230px; max-width: 260px; box-sizing: border-box; padding: 22px 14px; background: #FFFFFF; display: flex; flex-direction: column; gap: 18px">
+    <div style="padding: 0 8px"><div class="d" style="font-size: 32px; line-height: 1; font-weight: 800">poptime<span style="color: #FF21ED">.</span></div><div class="muted" style="font-size: 12px; font-weight: 600; margin-top: 2px">painel admin · esboço</div></div>
+    <nav aria-label="Seções do painel" style="display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{ nav }}" as="n" hint-placeholder-count="10">
+        <button onClick="{{ n.go }}" aria-current="{{ n.current }}" class="navi {{ n.cls }}"><span>{{ n.label }}</span><span class="tag" style="background: {{ n.badgeBg }}; color: #121014">{{ n.badge }}</span></button>
+      </sc-for>
+    </nav>
+    <div style="flex: 1"></div>
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px">
+      <div data-picture-slot style="width: 36px; height: 36px; flex: none; border-radius: 18px; background: #4A4250; color: #FFFFFF; font-size: 8px; display: flex; align-items: center; justify-content: center">Foto</div>
+      <div><div style="font-size: 13px; font-weight: 700">Daniel</div><div class="muted" style="font-size: 12px">Editor · admin</div></div>
+    </div>
+  </aside>
+
+  <!-- ÁREA -->
+  <main style="flex: 999 1 640px; min-width: 0; box-sizing: border-box; padding: 22px 28px 40px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+      <div style="flex: 1; min-width: 220px"><div class="muted" style="font-size: 13px; font-weight: 600">{{ crumb }}</div><h1 class="d" style="margin: 0; font-size: 44px; line-height: 1">{{ title }}</h1></div>
+      <label style="height: 40px; width: 260px; max-width: 100%; box-sizing: border-box; border-radius: 20px; background: #FFFFFF; padding: 0 14px; display: flex; align-items: center; gap: 8px; position: relative">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Buscar no painel</span>
+        <input type="search" placeholder="Buscar conteúdo, enquete, autor…" style="flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-size: 14px">
+      </label>
+      <a href="Studio.dc.html" class="btn brand">+ Novo conteúdo</a>
+    </div>
+
+    <!-- VISÃO GERAL -->
+    <sc-if value="{{ is.home }}" hint-placeholder-val="{{ true }}">
+      <div class="rise" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px">
+        <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="6">
+          <div class="kpi"><span class="muted" style="font-size: 12px; font-weight: 600">{{ k.label }}</span><span class="d" style="font-size: 38px; line-height: 1">—</span><span class="muted" style="font-size: 11px">aguardando baseline</span></div>
+        </sc-for>
+      </div>
+      <div class="rise" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+        <section class="panel" style="flex: 2 1 380px; min-width: 0">
+          <div style="display: flex; justify-content: space-between; align-items: center"><h2 class="d" style="margin: 0; font-size: 24px">Home de hoje</h2><button onClick="{{ goFeed }}" class="btn soft">Ordenar feed</button></div>
+          <sc-for list="{{ feedPreview }}" as="f" hint-placeholder-count="6">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid #ECE9E6"><span class="d" style="width: 24px; font-size: 20px">{{ f.n }}</span><span class="tag" style="background: {{ f.bg }}; color: {{ f.fg }}">{{ f.format }}</span><span style="flex: 1; font-size: 14px; font-weight: 600">{{ f.title }}</span></div>
+          </sc-for>
+        </section>
+        <section class="panel" style="flex: 1 1 260px; min-width: 0">
+          <h2 class="d" style="margin: 0; font-size: 24px">Pendências</h2>
+          <sc-for list="{{ todo }}" as="t" hint-placeholder-count="4">
+            <button onClick="{{ t.go }}" style="border: 0; background: #F4F3F1; border-radius: 14px; padding: 12px; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #121014"><span style="font-size: 14px; font-weight: 600">{{ t.label }}</span><span class="tag brand">{{ t.n }}</span></button>
+          </sc-for>
+          <h3 style="margin: 6px 0 0; font-size: 14px">Rituais desta semana</h3>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="tag soft">SEG pauta</span><span class="tag soft">QUA opinião</span><span class="tag soft">SEX versus</span><span class="tag soft">DOM carta</span></div>
+        </section>
+      </div>
+    </sc-if>
+
+    <!-- CONTEÚDOS -->
+    <sc-if value="{{ is.content }}" hint-placeholder-val="{{ false }}">
+      <section class="panel rise">
+        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+          <sc-for list="{{ fmtFilters }}" as="f" hint-placeholder-count="8"><button onClick="{{ f.pick }}" class="chip {{ f.cls }}">{{ f.label }}</button></sc-for>
+        </div>
+        <div style="overflow-x: auto">
+          <table class="tbl">
+            <thead><tr><th>Título</th><th>Formato</th><th>Autor</th><th>Status</th><th>Atualizado</th><th></th></tr></thead>
+            <tbody>
+              <sc-for list="{{ contents }}" as="c" hint-placeholder-count="8">
+                <tr>
+                  <td style="font-weight: 600">{{ c.title }}</td>
+                  <td><span class="tag soft">{{ c.format }}</span></td>
+                  <td>{{ c.author }}</td>
+                  <td><span class="tag" style="background: {{ c.stBg }}; color: {{ c.stFg }}">{{ c.status }}</span></td>
+                  <td class="muted">{{ c.when }}</td>
+                  <td style="text-align: right"><a href="Studio.dc.html" class="btn soft" style="height: 32px; font-size: 12px">Editar</a></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted" style="margin: 0; font-size: 12px">Cada formato abre no Studio com o mesmo modelo de blocos (card de feed, guide ou matéria).</p>
+      </section>
+      <section class="panel rise" style="margin-top: 16px">
+        <div><h2 class="d" style="margin: 0; font-size: 24px">Créditos de foto e vídeo</h2><p class="muted" style="margin: 4px 0 0; font-size: 13px">O crédito aparece pequeno sobre a mídia, no feed e na matéria completa. Campo vazio = nada aparece.</p></div>
+        <sc-for list="{{ credits }}" as="c" hint-placeholder-count="6">
+          <div style="display: grid; grid-template-columns: 28px minmax(0, 1.2fr) minmax(0, 1.4fr) 90px; gap: 12px; align-items: center; padding: 6px 0; border-top: 1px solid #ECE9E6">
+            <span style="width: 28px; height: 28px; border-radius: 8px; background: #ECE9E6; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800">{{ c.icon }}</span>
+            <span><span style="display: block; font-size: 14px; font-weight: 600">{{ c.media }}</span><span class="muted" style="display: block; font-size: 12px">{{ c.where }}</span></span>
+            <input value="{{ c.val }}" onChange="{{ c.set }}" placeholder="Ex.: Foto: Agência / Fotógrafo" aria-label="{{ c.aria }}" style="height: 36px; border: 0; border-radius: 10px; background: #F4F3F1; padding: 0 12px; font-size: 13px; color: #121014; outline: none">
+            <span class="tag" style="background: {{ c.stBg }}; color: #121014; justify-self: end">{{ c.state }}</span>
+          </div>
+        </sc-for>
+      </section>
+    </sc-if>
+
+    <!-- HOME E FEED -->
+    <sc-if value="{{ is.feed }}" hint-placeholder-val="{{ false }}">
+      <div class="rise" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+        <section class="panel" style="flex: 2 1 420px; min-width: 0">
+          <h2 class="d" style="margin: 0; font-size: 24px">Ordem do feed · edição de hoje</h2>
+          <sc-for list="{{ feed }}" as="f" hint-placeholder-count="10">
+            <div style="display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 12px; background: {{ f.rowBg }}">
+              <span class="d" style="width: 24px; font-size: 20px">{{ f.n }}</span>
+              <span class="tag" style="background: {{ f.bg }}; color: {{ f.fg }}">{{ f.format }}</span>
+              <span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 600; opacity: {{ f.op }}">{{ f.title }}</span>
+              <button onClick="{{ f.cycle }}" aria-label="{{ f.toneAria }}" title="{{ f.toneName }}" style="width: 30px; height: 30px; flex: none; border: 0; border-radius: 15px; background: {{ f.tone }}"></button>
+              <button onClick="{{ f.toggle }}" class="btn soft" style="height: 30px; font-size: 12px; padding: 0 10px">{{ f.visLabel }}</button>
+              <button onClick="{{ f.up }}" disabled="{{ f.first }}" class="ic" aria-label="Subir"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"></path></svg></button>
+              <button onClick="{{ f.down }}" disabled="{{ f.last }}" class="ic" aria-label="Descer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></button>
+            </div>
+          </sc-for>
+        </section>
+        <section class="panel" style="flex: 1 1 260px; min-width: 0">
+          <h2 class="d" style="margin: 0; font-size: 24px">Regras do feed</h2>
+          <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 14px; font-weight: 600">Anúncio a cada</span>
+            <div style="display: flex; align-items: center; gap: 6px"><button onClick="{{ adLess }}" class="ic" aria-label="Menos">−</button><span class="d" style="font-size: 22px; width: 64px; text-align: center">{{ adEvery }} cards</span><button onClick="{{ adMore }}" class="ic" aria-label="Mais">+</button></div>
+          </div>
+          <sc-for list="{{ feedRules }}" as="r" hint-placeholder-count="3">
+            <button onClick="{{ r.toggle }}" role="switch" aria-checked="{{ r.on }}" style="border: 0; background: transparent; padding: 6px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; color: #121014"><span><span style="display: block; font-size: 14px; font-weight: 600">{{ r.label }}</span><span class="muted" style="display: block; font-size: 12px">{{ r.desc }}</span></span><span class="sw {{ r.cls }}"><i></i></span></button>
+          </sc-for>
+        </section>
+        <section class="panel" style="flex: 1 1 100%; min-width: 0">
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+            <div><h2 class="d" style="margin: 0; font-size: 24px">Cores dos blocos</h2><p class="muted" style="margin: 4px 0 0; font-size: 13px">Preto e magenta ficam no topo e na busca. Cada bloco ganha a própria cor: clique na bolinha de cada card na lista acima para trocar.</p></div>
+            <div role="radiogroup" aria-label="Modo de cor" style="display: flex; gap: 6px">
+              <sc-for list="{{ colorModes }}" as="m" hint-placeholder-count="3"><button onClick="{{ m.pick }}" role="radio" aria-checked="{{ m.on }}" class="btn {{ m.cls }}" style="height: 36px; font-size: 13px">{{ m.label }}</button></sc-for>
+            </div>
+          </div>
+          <p style="margin: 0; font-size: 13px; font-weight: 600">{{ colorModeDesc }}</p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px">
+            <sc-for list="{{ presets }}" as="p" hint-placeholder-count="10">
+              <div style="border-radius: 16px; background: {{ p.bg }}; color: {{ p.fg }}; height: 110px; display: flex; flex-direction: column; justify-content: flex-end; padding: 12px; box-sizing: border-box; opacity: {{ p.op }}">
+                <div class="d" style="font-size: 22px">{{ p.name }}</div>
+                <div style="font-size: 11px; opacity: .8">{{ p.hex }} · {{ p.uses }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <p class="muted" style="margin: 0; font-size: 12px">No modo automático, a cor vem da foto de destaque e o texto fica preto ou branco conforme o contraste. Os presets entram quando o bloco não tem foto.</p>
+        </section>
+        <section class="panel" style="flex: 1 1 380px; min-width: 0">
+          <h2 class="d" style="margin: 0; font-size: 24px">Experiência do app</h2>
+          <p class="muted" style="margin: 0; font-size: 12px">Vale para o app e para o desktop, que é a mesma tela mais larga.</p>
+          <div style="display: flex; justify-content: space-between; align-items: center"><span><span style="display: block; font-size: 14px; font-weight: 600">Cor do card no fundo</span><span class="muted" style="display: block; font-size: 12px">Quanto da cor do card tinge o fundo escuro</span></span>
+            <div style="display: flex; align-items: center; gap: 6px"><button onClick="{{ tintLess }}" class="ic" aria-label="Menos">−</button><span class="d" style="font-size: 22px; width: 56px; text-align: center">{{ tint }}%</span><button onClick="{{ tintMore }}" class="ic" aria-label="Mais">+</button></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center"><span><span style="display: block; font-size: 14px; font-weight: 600">Dica “arraste pra cima”</span><span class="muted" style="display: block; font-size: 12px">O card dá um puxão pra cima após esse tempo parado</span></span>
+            <div style="display: flex; align-items: center; gap: 6px"><button onClick="{{ hintLess }}" class="ic" aria-label="Menos">−</button><span class="d" style="font-size: 22px; width: 56px; text-align: center">{{ hintSec }} s</span><button onClick="{{ hintMore }}" class="ic" aria-label="Mais">+</button></div>
+          </div>
+          <sc-for list="{{ uxRules }}" as="r" hint-placeholder-count="4">
+            <button onClick="{{ r.toggle }}" role="switch" aria-checked="{{ r.on }}" style="border: 0; background: transparent; padding: 6px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; color: #121014"><span><span style="display: block; font-size: 14px; font-weight: 600">{{ r.label }}</span><span class="muted" style="display: block; font-size: 12px">{{ r.desc }}</span></span><span class="sw {{ r.cls }}"><i></i></span></button>
+          </sc-for>
+        </section>
+        <section class="panel" style="flex: 1 1 380px; min-width: 0">
+          <h2 class="d" style="margin: 0; font-size: 24px">Pílulas de editoria</h2>
+          <p class="muted" style="margin: 0; font-size: 12px">Aparecem acima da busca, na ordem abaixo. Escondidas não somem do conteúdo, só do atalho.</p>
+          <sc-for list="{{ pills }}" as="c" hint-placeholder-count="6">
+            <div style="display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 12px; background: {{ c.rowBg }}">
+              <span class="chip" style="opacity: {{ c.op }}">{{ c.label }}</span>
+              <span class="muted" style="flex: 1; font-size: 12px">{{ c.count }}</span>
+              <button onClick="{{ c.toggle }}" class="btn soft" style="height: 30px; font-size: 12px; padding: 0 10px">{{ c.visLabel }}</button>
+              <button onClick="{{ c.up }}" disabled="{{ c.first }}" class="ic" aria-label="Subir"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"></path></svg></button>
+              <button onClick="{{ c.down }}" disabled="{{ c.last }}" class="ic" aria-label="Descer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></button>
+            </div>
+          </sc-for>
+          <div style="font-size: 14px; font-weight: 700; margin-top: 6px">Desktop · coluna da direita</div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><span style="font-size: 13px">Populares agora</span><div style="display: flex; gap: 6px"><sc-for list="{{ popModes }}" as="m" hint-placeholder-count="2"><button onClick="{{ m.pick }}" class="chip {{ m.cls }}">{{ m.label }}</button></sc-for></div></div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><span style="font-size: 13px">Enquete fixada</span><button onClick="{{ pinNext }}" class="btn soft" style="height: 32px; font-size: 12px">{{ pinLabel }} ↻</button></div>
+          <div style="font-size: 14px; font-weight: 700; margin-top: 6px">Sugestões quando a busca não acha nada</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ noHits }}" as="n" hint-placeholder-count="5"><span class="chip">{{ n }}</span></sc-for></div>
+        </section>
+      </div>
+    </sc-if>
+
+    <!-- ENQUETES -->
+    <sc-if value="{{ is.polls }}" hint-placeholder-val="{{ false }}">
+      <div class="rise" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+        <section class="panel" style="flex: 2 1 420px; min-width: 0; overflow-x: auto">
+          <h2 class="d" style="margin: 0; font-size: 24px">Enquetes e votações</h2>
+          <table class="tbl">
+            <thead><tr><th>Pergunta</th><th>Onde aparece</th><th>Votos</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <sc-for list="{{ polls }}" as="p" hint-placeholder-count="6">
+                <tr><td style="font-weight: 600">{{ p.q }}</td><td class="muted">{{ p.where }}</td><td>{{ p.votes }}</td><td><span class="tag" style="background: {{ p.stBg }}">{{ p.status }}</span></td><td style="text-align: right"><button onClick="{{ p.toggle }}" class="btn soft" style="height: 30px; font-size: 12px">{{ p.action }}</button></td></tr>
+              </sc-for>
+            </tbody>
+          </table>
+          <p class="muted" style="margin: 0; font-size: 12px">Números fictícios. Resultados publicados como opinião de quem votou, com período e total.</p>
+        </section>
+        <section class="panel" style="flex: 1 1 260px; min-width: 0">
+          <h2 class="d" style="margin: 0; font-size: 24px">Proteção contra abuso</h2>
+          <sc-for list="{{ abuse }}" as="r" hint-placeholder-count="4">
+            <button onClick="{{ r.toggle }}" role="switch" aria-checked="{{ r.on }}" style="border: 0; background: transparent; padding: 6px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; color: #121014"><span><span style="display: block; font-size: 14px; font-weight: 600">{{ r.label }}</span><span class="muted" style="display: block; font-size: 12px">{{ r.desc }}</span></span><span class="sw {{ r.cls }}"><i></i></span></button>
+          </sc-for>
+        </section>
+      </div>
+    </sc-if>
+
+    <!-- BBB -->
+    <sc-if value="{{ is.bbb }}" hint-placeholder-val="{{ false }}">
+      <div class="rise" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+        <section class="panel" style="flex: 2 1 420px; min-width: 0">
+          <div style="display: flex; justify-content: space-between; align-items: center"><h2 class="d" style="margin: 0; font-size: 24px">Participantes · [temporada]</h2><button class="btn soft">+ Participante</button></div>
+          <p class="muted" style="margin: 0; font-size: 12px">Clique no status para alternar. Quem está “no paredão” entra automaticamente na enquete da Central.</p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px">
+            <sc-for list="{{ people }}" as="p" hint-placeholder-count="6">
+              <div style="background: #F4F3F1; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+                <div style="display: flex; align-items: center; gap: 10px"><span class="d" style="width: 40px; height: 40px; border-radius: 20px; background: #4A4250; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px">{{ p.initial }}</span><span style="font-size: 14px; font-weight: 700">{{ p.name }}</span></div>
+                <button onClick="{{ p.cycle }}" class="tag" style="border: 0; height: 30px; background: {{ p.stBg }}; color: {{ p.stFg }}">{{ p.status }} ↻</button>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+        <section class="panel" style="flex: 1 1 260px; min-width: 0">
+          <h2 class="d" style="margin: 0; font-size: 24px">Paredão atual</h2>
+          <div style="font-size: 14px"><strong>{{ paredaoCount }}</strong> no paredão</div>
+          <div class="muted" style="font-size: 13px">Enquete: abre na formação, fecha 1 h antes do resultado oficial.</div>
+          <h3 style="margin: 6px 0 0; font-size: 14px">Radar BBB</h3>
+          <div style="background: #F4F3F1; border-radius: 12px; padding: 10px; font-size: 13px">[hora] · [acontecimento] <span class="tag soft">Prova do Líder</span></div>
+          <button class="btn soft">+ Postar no Radar</button>
+          <a href="BBB.dc.html" class="btn ink">Ver Central BBB</a>
+        </section>
+      </div>
+    </sc-if>
+
+    <!-- PUBLICIDADE -->
+    <sc-if value="{{ is.ads }}" hint-placeholder-val="{{ false }}">
+      <section class="panel rise" style="overflow-x: auto">
+        <h2 class="d" style="margin: 0; font-size: 24px">Espaços publicitários</h2>
+        <table class="tbl">
+          <thead><tr><th>Espaço</th><th>Formato</th><th>Onde</th><th>Fonte</th><th>Ativo</th></tr></thead>
+          <tbody>
+            <sc-for list="{{ ads }}" as="a" hint-placeholder-count="6">
+              <tr><td style="font-weight: 600">{{ a.name }}</td><td class="muted">{{ a.size }}</td><td class="muted">{{ a.where }}</td><td><span class="tag soft">{{ a.src }}</span></td><td><button onClick="{{ a.toggle }}" role="switch" aria-checked="{{ a.on }}" aria-label="{{ a.aria }}" class="sw {{ a.cls }}"><i></i></button></td></tr>
+            </sc-for>
+          </tbody>
+        </table>
+        <p class="muted" style="margin: 0; font-size: 12px">Formatos, refresh, viewability e divisão de receita a validar com o UOL. Capítulos do guide não contam como nova pageview.</p>
+      </section>
+    </sc-if>
+
+    <!-- COMUNIDADE -->
+    <sc-if value="{{ is.community }}" hint-placeholder-val="{{ false }}">
+      <section class="panel rise">
+        <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{ modTabs }}" as="t" hint-placeholder-count="3"><button onClick="{{ t.pick }}" class="chip {{ t.cls }}">{{ t.label }}</button></sc-for></div>
+        <sc-if value="{{ modEmpty }}" hint-placeholder-val="{{ false }}"><div class="muted" style="padding: 20px; text-align: center; font-size: 14px">Tudo moderado por aqui.</div></sc-if>
+        <sc-for list="{{ modItems }}" as="m" hint-placeholder-count="3">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #F4F3F1; border-radius: 14px; padding: 12px 14px">
+            <div style="flex: 1; min-width: 220px"><div style="font-size: 14px; font-weight: 600">{{ m.text }}</div><div class="muted" style="font-size: 12px; margin-top: 2px">{{ m.meta }}</div></div>
+            <button onClick="{{ m.approve }}" class="btn ink" style="height: 34px; font-size: 13px">{{ m.okLabel }}</button>
+            <button onClick="{{ m.reject }}" class="btn soft" style="height: 34px; font-size: 13px">Recusar</button>
+          </div>
+        </sc-for>
+      </section>
+    </sc-if>
+
+    <!-- AUTORES -->
+    <sc-if value="{{ is.authors }}" hint-placeholder-val="{{ false }}">
+      <div class="rise" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px">
+        <sc-for list="{{ team }}" as="t" hint-placeholder-count="3">
+          <section class="panel">
+            <div style="display: flex; align-items: center; gap: 12px"><span class="d" style="width: 52px; height: 52px; border-radius: 26px; background: {{ t.bg }}; color: {{ t.fg }}; display: flex; align-items: center; justify-content: center; font-size: 22px">{{ t.initial }}</span><div><div class="d" style="font-size: 26px; line-height: 1">{{ t.name }}</div><div class="muted" style="font-size: 12px">{{ t.role }}</div></div></div>
+            <div class="muted" style="font-size: 13px">{{ t.desc }}</div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{ t.perms }}" as="p" hint-placeholder-count="3"><span class="tag soft">{{ p }}</span></sc-for></div>
+          </section>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <!-- BUSCA E SEO -->
+    <sc-if value="{{ is.seo }}" hint-placeholder-val="{{ false }}">
+      <div class="rise" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+        <section class="panel" style="flex: 1 1 320px; min-width: 0">
+          <h2 class="d" style="margin: 0; font-size: 24px">Sinônimos da busca</h2>
+          <p class="muted" style="margin: 0; font-size: 12px">O que o leitor digita na barra de baixo e o que deve aparecer.</p>
+          <sc-for list="{{ synonyms }}" as="s" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 8px; font-size: 14px"><span class="tag soft">{{ s.from }}</span>→<span class="tag brand">{{ s.to }}</span></div></sc-for>
+          <button class="btn soft" style="align-self: flex-start">+ Adicionar sinônimo</button>
+        </section>
+        <section class="panel" style="flex: 1 1 320px; min-width: 0">
+          <h2 class="d" style="margin: 0; font-size: 24px">Mais buscados</h2>
+          <div class="muted" style="font-size: 13px">— aguardando dados de busca</div>
+          <h2 class="d" style="margin: 8px 0 0; font-size: 24px">Metadados padrão</h2>
+          <div style="font-size: 13px; line-height: 1.6">Título: <strong>{título} | POPTime</strong><br>URL: <strong>poptime.com.br/{formato}/{slug}</strong><br>Capítulos: <strong>#cap-{n}</strong> · UTM em todo compartilhamento</div>
+        </section>
+      </div>
+    </sc-if>
+
+    <!-- CONFIGURAÇÕES -->
+    <sc-if value="{{ is.settings }}" hint-placeholder-val="{{ false }}">
+      <div class="rise" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+        <section class="panel" style="flex: 1 1 320px; min-width: 0">
+          <h2 class="d" style="margin: 0; font-size: 24px">Marca</h2>
+          <div style="display: flex; align-items: center; gap: 10px"><span style="width: 40px; height: 40px; border-radius: 10px; background: #FF21ED"></span><div><div style="font-size: 14px; font-weight: 700">Cor da marca</div><div class="muted" style="font-size: 12px">#FF21ED + preto · só no topo, nas pílulas e na busca</div></div></div>
+          <div style="display: flex; align-items: center; gap: 10px"><span class="d" style="width: 40px; height: 40px; border-radius: 10px; background: #121014; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 22px">Aa</span><div><div style="font-size: 14px; font-weight: 700">Fonte de títulos</div><div class="muted" style="font-size: 12px">Thunder · negrito e seminegrito (substituta: Barlow Condensed)</div></div></div>
+          <div style="display: flex; align-items: center; gap: 10px"><span style="width: 40px; height: 40px; border-radius: 10px; background: #0B0B0B"></span><div><div style="font-size: 14px; font-weight: 700">Modo único</div><div class="muted" style="font-size: 12px">Sem claro/escuro: fundo escuro tingido pela cor do card na tela. Ajustes em Home e feed.</div></div></div>
+        </section>
+        <section class="panel" style="flex: 1 1 320px; min-width: 0">
+          <h2 class="d" style="margin: 0; font-size: 24px">Integrações e privacidade</h2>
+          <sc-for list="{{ integrations }}" as="r" hint-placeholder-count="4">
+            <button onClick="{{ r.toggle }}" role="switch" aria-checked="{{ r.on }}" style="border: 0; background: transparent; padding: 6px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; color: #121014"><span><span style="display: block; font-size: 14px; font-weight: 600">{{ r.label }}</span><span class="muted" style="display: block; font-size: 12px">{{ r.desc }}</span></span><span class="sw {{ r.cls }}"><i></i></span></button>
+          </sc-for>
+        </section>
+      </div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      sec: 'home', fmt: 'Todos', adEvery: 4, modTab: 'pautas', theme: 'claro',
+      sw: { glass: true, photoBlend: true, toss: true, keys: true, pinGuide: true, mixFormats: true, reactivate: false, oneVote: true, rate: true, captcha: false, bbbLock: true, ga: true, lgpd: true, uol: true, push: false },
+      adsOn: { a1: true, a2: true, a3: true, a4: true, a5: true, a6: false },
+      feed: [
+        ['guide', 'GUIDE', 'A ascensão e queda dos fandoms'], ['decada', 'ENQUETE', 'Qual foi a melhor década do pop?'],
+        ['divas', 'MATÉRIA', 'O pop perdeu suas grandes divas?'], ['flash', 'FLASH', '[Artista] confirma turnê no Brasil'],
+        ['ad', 'ANÚNCIO', 'Card identificado'], ['vs', 'VERSUS', 'Remake é falta de ideia ou homenagem?'],
+        ['quiz', 'QUIZ', 'POP Quiz diário'], ['ranking', 'RANKING', 'Top 5 do pop da comunidade'],
+        ['album', 'ÁLBUM', 'Álbum da semana'], ['bbb', 'BBB', 'Paredão da semana'], ['radar', 'RADAR', '3 coisas para esta semana']
+      ],
+      hidden: {},
+      popMode: 'auto', pinIdx: 0,
+      credits: { c1: 'Vídeo: [crédito]', c2: 'Foto: [agência / fotógrafo]', c3: '', c4: 'Foto: [agência / fotógrafo]', c5: 'GIF: [fonte]', c6: '' },
+      colorMode: 'auto', tint: 30, hintSec: 4, hiddenPills: {},
+      pillOrder: ['Para você', 'Em alta', 'Música', 'Realities', 'Cinema', 'Internet'],
+      tones: { guide: 'lilac', decada: 'sunset', divas: 'wine', flash: 'graphite', ad: 'sand', vs: 'sky', quiz: 'lemon', ranking: 'mint', album: 'coral', bbb: 'ocean', radar: 'sand' },
+      pollOpen: { p1: true, p2: true, p3: true, p4: true, p5: false, p6: true },
+      people: { A: 1, B: 1, C: 1, D: 3, E: 2, F: 0 },
+      mod: {
+        pautas: [{ id: 'm1', text: 'Por que todo mundo voltou a ouvir pagode dos anos 90?', meta: 'Sugestão de pauta · Música · há 1 h' }, { id: 'm2', text: '[Sugestão de leitor sobre reality]', meta: 'Sugestão de pauta · Realities · há 3 h' }],
+        comentarios: [{ id: 'm3', text: '[Comentário no guide dos fandoms]', meta: 'Comentário · capítulo 7 · há 20 min' }, { id: 'm4', text: '[Comentário na opinião do Luiz]', meta: 'Comentário · matéria · há 2 h' }],
+        denuncias: [{ id: 'm5', text: '[Voto suspeito em massa na enquete do paredão]', meta: 'Alerta automático · 312 votos em 2 min' }]
+      }
+    };
+  }
+  sw(k) { this.setState({ sw: Object.assign({}, this.state.sw, { [k]: !this.state.sw[k] }) }); }
+  renderVals() {
+    const s = this.state;
+    const fmtColor = { GUIDE: ['#B9A6FF', '#121014'], ENQUETE: ['#FF7A45', '#121014'], MATÉRIA: ['#6E1A36', '#FFFFFF'], FLASH: ['#24212A', '#FFFFFF'], ANÚNCIO: ['#DEDAD6', '#121014'], VERSUS: ['#3B63F5', '#FFFFFF'], QUIZ: ['#E6F04D', '#121014'], RANKING: ['#34D399', '#121014'], 'ÁLBUM': ['#FF8FA3', '#121014'], BBB: ['#0E5E6F', '#FFFFFF'], RADAR: ['#EEE2CC', '#121014'] };
+    const modCount = s.mod.pautas.length + s.mod.comentarios.length + s.mod.denuncias.length;
+    const secs = [
+      ['home', 'Visão geral', ''], ['content', 'Conteúdos', '24'], ['feed', 'Home e feed', ''], ['polls', 'Enquetes e votos', ''],
+      ['bbb', 'Central BBB', ''], ['ads', 'Publicidade', ''], ['community', 'Comunidade', modCount ? String(modCount) : ''],
+      ['authors', 'Autores e equipe', ''], ['seo', 'Busca e SEO', ''], ['settings', 'Configurações', '']
+    ];
+    const cur = secs.filter((x) => x[0] === s.sec)[0];
+    const is = {}; secs.forEach((x) => { is[x[0]] = s.sec === x[0]; });
+    const sw = (k, label, desc) => ({ label: label, desc: desc, on: !!s.sw[k], cls: s.sw[k] ? 'on' : '', toggle: () => this.sw(k) });
+
+    const contentRows = [
+      ['A ascensão e queda dos fandoms', 'Guide', 'Daniel e Luiz', 'Publicado', 'hoje 09:00'],
+      ['O pop perdeu suas grandes divas?', 'Matéria', 'Luiz', 'Publicado', 'hoje 09:00'],
+      ['[Artista] confirma turnê no Brasil', 'Flash', 'Daniel', 'Publicado', 'hoje 11:20'],
+      ['Qual foi a melhor década do pop?', 'Enquete', 'Comunidade', 'Publicado', 'ontem'],
+      ['Remake é falta de ideia ou homenagem?', 'Versus', 'Daniel e Luiz', 'Agendado', 'sex 09:00'],
+      ['Top 5 do pop da comunidade', 'Ranking', 'Comunidade', 'Publicado', 'seg'],
+      ['[Álbum da semana]', 'Álbum', 'Luiz', 'Rascunho', 'há 2 h'],
+      ['Carta de domingo · [título]', 'Matéria', 'Daniel e Luiz', 'Rascunho', 'há 1 dia'],
+      ['Replay: [aniversário de uma era]', 'Guide', 'Daniel', 'Arquivado', 'out']
+    ];
+    const stColor = { Publicado: ['#DCF2E6', '#0E5232'], Agendado: ['#121014', '#FFFFFF'], Rascunho: ['#ECE9E6', '#121014'], Arquivado: ['#DEDAD6', '#5F5A63'] };
+    const fmts = ['Todos', 'Guide', 'Matéria', 'Flash', 'Enquete', 'Versus', 'Ranking', 'Álbum'];
+
+    const statuses = [['na casa', '#ECE9E6', '#121014'], ['no paredão', '#121014', '#FFFFFF'], ['líder', '#121014', '#FFFFFF'], ['imune', '#DEDAD6', '#121014'], ['eliminado', '#5F5A63', '#FFFFFF']];
+    const pollsDef = [
+      ['p1', 'Qual foi a melhor década do pop?', 'Feed · card', '1.247'], ['p2', 'Você já brigou na internet por um artista?', 'Guide · cap. 4', '792'],
+      ['p3', 'Termômetro · O pop perdeu suas grandes divas?', 'Matéria', '750'], ['p4', 'Paredão · quem sai?', 'Feed + Central BBB', '5.445'],
+      ['p5', 'Pauta aberta · próxima discussão', 'Clube', '314'], ['p6', 'Daniel vs. Luiz · remake', 'Feed · versus', '577']
+    ];
+    const adsDef = [
+      ['a1', 'Card do feed', '1080×1920 / nativo', 'Entre cards da home', 'UOL'], ['a2', 'Entre capítulos', 'Página inteira', 'Guide, entre cap. 3 e 5', 'UOL'],
+      ['a3', 'Meio da matéria', '300×250', 'Matéria completa', 'UOL'], ['a4', 'Fim da matéria', '320×100', 'Matéria completa', 'UOL'],
+      ['a5', 'Lateral desktop', '300×600', 'Desktop', 'UOL'], ['a6', 'Patrocínio Central BBB', 'Marca + selo', 'Central BBB', 'Direto']
+    ];
+    const items = s.mod[s.modTab];
+    const PR = [['sunset', 'Pôr do sol', '#FF7A45', '#121014'], ['sky', 'Céu', '#3B63F5', '#FFFFFF'], ['mint', 'Menta', '#34D399', '#121014'], ['lilac', 'Lilás', '#B9A6FF', '#121014'], ['wine', 'Vinho', '#6E1A36', '#FFFFFF'], ['sand', 'Areia', '#EEE2CC', '#121014'], ['graphite', 'Grafite', '#1E1C22', '#FFFFFF'], ['lemon', 'Limão', '#E6F04D', '#121014'], ['coral', 'Coral', '#FF8FA3', '#121014'], ['ocean', 'Oceano', '#0E5E6F', '#FFFFFF']];
+    const prBy = {}; PR.forEach((p) => { prBy[p[0]] = p; });
+    const usesOf = (k) => Object.keys(s.tones).filter((c) => s.tones[c] === k && !s.hidden[c]).length;
+    const modeDesc = { auto: 'Automática: cada bloco pega a cor da foto de destaque.', preset: 'Presets: cada bloco usa a cor escolhida aqui.', neutro: 'Neutro: todos os blocos em grafite, sem cor.' };
+
+    return {
+      nav: secs.map((x) => ({ label: x[1], badge: x[2], badgeBg: x[2] ? '#E2DFDB' : 'transparent', cls: s.sec === x[0] ? 'on' : '', current: s.sec === x[0] ? 'page' : 'false', go: () => this.setState({ sec: x[0] }) })),
+      is: is, title: cur[1], crumb: 'Painel · ' + cur[1],
+      goFeed: () => this.setState({ sec: 'feed' }),
+
+      kpis: [{ label: 'Sessões vindas das redes' }, { label: 'Conclusão de guides' }, { label: 'Votos e participações' }, { label: 'Páginas por sessão' }, { label: 'Retenção D7' }, { label: 'RPM / receita por sessão' }],
+      feedPreview: s.feed.filter((f) => !s.hidden[f[0]]).slice(0, 6).map((f, i) => ({ n: i + 1, format: f[1], title: f[2], bg: fmtColor[f[1]][0], fg: fmtColor[f[1]][1] })),
+      todo: [
+        { label: 'Itens para moderar', n: String(modCount), go: () => this.setState({ sec: 'community' }) },
+        { label: 'Rascunhos para revisar', n: '2', go: () => this.setState({ sec: 'content', fmt: 'Todos' }) },
+        { label: 'Paredão: enquete aberta', n: '1', go: () => this.setState({ sec: 'bbb' }) },
+        { label: 'Espaço publicitário inativo', n: '1', go: () => this.setState({ sec: 'ads' }) }
+      ],
+
+      fmtFilters: fmts.map((f) => ({ label: f, cls: s.fmt === f ? 'on' : '', pick: () => this.setState({ fmt: f }) })),
+      contents: contentRows.filter((r) => s.fmt === 'Todos' || r[1] === s.fmt).map((r) => ({ title: r[0], format: r[1], author: r[2], status: r[3], when: r[4], stBg: stColor[r[3]][0], stFg: stColor[r[3]][1] })),
+
+      feed: s.feed.map((f, i) => {
+        const hid = !!s.hidden[f[0]];
+        return {
+          n: i + 1, format: f[1], title: f[2], bg: fmtColor[f[1]][0], fg: fmtColor[f[1]][1],
+          op: hid ? 0.4 : 1, rowBg: hid ? '#F4F3F1' : 'transparent', visLabel: hid ? 'Mostrar' : 'Ocultar',
+          first: i === 0, last: i === s.feed.length - 1,
+          tone: s.colorMode === 'neutro' ? '#FFFFFF' : prBy[s.tones[f[0]]][2], toneName: prBy[s.tones[f[0]]][1],
+          toneAria: 'Cor do card: ' + prBy[s.tones[f[0]]][1] + '. Clique para trocar',
+          cycle: () => { const cur = this.state.tones[f[0]]; const ix = PR.findIndex((p) => p[0] === cur); this.setState({ tones: Object.assign({}, this.state.tones, { [f[0]]: PR[(ix + 1) % PR.length][0] }) }); },
+          toggle: () => this.setState({ hidden: Object.assign({}, this.state.hidden, { [f[0]]: !hid }) }),
+          up: () => { const a = this.state.feed.slice(); const t = a[i]; a[i] = a[i - 1]; a[i - 1] = t; this.setState({ feed: a }); },
+          down: () => { const a = this.state.feed.slice(); const t = a[i]; a[i] = a[i + 1]; a[i + 1] = t; this.setState({ feed: a }); }
+        };
+      }),
+      colorModes: [['auto', 'Automática pela foto'], ['preset', 'Presets'], ['neutro', 'Neutro']].map((m) => ({ label: m[1], on: s.colorMode === m[0], cls: s.colorMode === m[0] ? 'ink' : 'soft', pick: () => this.setState({ colorMode: m[0] }) })),
+      colorModeDesc: modeDesc[s.colorMode],
+      presets: PR.map((p) => { const n = usesOf(p[0]); return { name: p[1], hex: p[2], bg: p[2], fg: p[3], uses: n ? n + (n === 1 ? ' bloco' : ' blocos') : 'reserva', op: s.colorMode === 'neutro' ? 0.35 : 1 }; }),
+      tint: s.tint, hintSec: s.hintSec,
+      tintLess: () => this.setState({ tint: Math.max(10, this.state.tint - 5) }), tintMore: () => this.setState({ tint: Math.min(60, this.state.tint + 5) }),
+      hintLess: () => this.setState({ hintSec: Math.max(2, this.state.hintSec - 1) }), hintMore: () => this.setState({ hintSec: Math.min(15, this.state.hintSec + 1) }),
+      uxRules: [
+        sw('glass', 'Borda de vidro', 'Contorno branco translúcido nos cards, fotos e vídeos'),
+        sw('photoBlend', 'Fotos mescladas', 'Base da foto se desfaz na cor do bloco, sem corte reto'),
+        sw('toss', 'Troca de card “jogada”', 'Card sai girando pra cima e o próximo entra de baixo'),
+        sw('keys', 'Setas do teclado no desktop', '↑ ↓ trocam de card, Esc fecha a matéria')
+      ],
+      pills: s.pillOrder.map((l, i) => { const hid = !!s.hiddenPills[l]; const cnt = { 'Para você': 'todos os cards', 'Em alta': '6 cards', 'Música': '7 cards', 'Realities': '2 cards', 'Cinema': '3 cards', 'Internet': '2 cards' }[l]; return { label: l, count: cnt, op: hid ? 0.4 : 1, rowBg: hid ? '#F4F3F1' : 'transparent', visLabel: hid ? 'Mostrar' : 'Esconder', first: i === 0, last: i === s.pillOrder.length - 1,
+        toggle: () => this.setState({ hiddenPills: Object.assign({}, this.state.hiddenPills, { [l]: !hid }) }),
+        up: () => { const a = this.state.pillOrder.slice(); const t = a[i]; a[i] = a[i - 1]; a[i - 1] = t; this.setState({ pillOrder: a }); },
+        down: () => { const a = this.state.pillOrder.slice(); const t = a[i]; a[i] = a[i + 1]; a[i + 1] = t; this.setState({ pillOrder: a }); } }; }),
+      noHits: ['BBB', 'divas', 'remake', 'quiz', 'turnê'],
+      credits: [['c1', 'V', 'Capa do guide', 'Guide · A ascensão e queda dos fandoms'], ['c2', 'F', 'Foto do card', 'Matéria · O pop perdeu suas grandes divas?'], ['c3', 'V', 'Vídeo do card', 'Flash · [Artista] confirma turnê'], ['c4', 'F', 'Foto de abertura', 'Matéria completa · divas'], ['c5', 'G', 'GIF no texto', 'Matéria completa · divas'], ['c6', 'V', 'Vídeo incorporado', 'Matéria completa · divas']].map((c) => { const v = s.credits[c[0]] || ''; return { icon: c[1], media: c[2], where: c[3], val: v, aria: 'Crédito: ' + c[2], state: v.trim() ? 'aparece' : 'oculto', stBg: v.trim() ? '#DCF2E6' : '#ECE9E6', set: (e) => this.setState({ credits: Object.assign({}, this.state.credits, { [c[0]]: e.target.value }) }) }; }),
+      popModes: [['auto', 'Por acessos'], ['manual', 'Manual']].map((m) => ({ label: m[1], cls: s.popMode === m[0] ? 'on' : '', pick: () => this.setState({ popMode: m[0] }) })),
+      pinLabel: ['BBB ainda é o maior reality?', 'Melhor década do pop', 'Paredão · quem sai?'][s.pinIdx],
+      pinNext: () => this.setState({ pinIdx: (this.state.pinIdx + 1) % 3 }),
+      adEvery: s.adEvery,
+      adLess: () => this.setState({ adEvery: Math.max(2, this.state.adEvery - 1) }),
+      adMore: () => this.setState({ adEvery: Math.min(10, this.state.adEvery + 1) }),
+      feedRules: [
+        sw('pinGuide', 'Fixar guide do dia no topo', 'O guide principal abre a edição'),
+        sw('mixFormats', 'Alternar leitura e interação', 'Evita dois cards do mesmo tipo seguidos'),
+        sw('reactivate', 'Reativar acervo automaticamente', 'Sugere replays em datas de aniversário')
+      ],
+
+      polls: pollsDef.map((p) => {
+        const open = !!s.pollOpen[p[0]];
+        return { q: p[1], where: p[2], votes: p[3], status: open ? 'aberta' : 'encerrada', stBg: open ? '#DCF2E6' : '#ECE9E6', action: open ? 'Encerrar' : 'Reabrir', toggle: () => this.setState({ pollOpen: Object.assign({}, this.state.pollOpen, { [p[0]]: !open }) }) };
+      }),
+      abuse: [
+        sw('oneVote', '1 voto por aparelho', 'Bloqueia voto repetido no mesmo navegador'),
+        sw('rate', 'Limite por rede', 'Freia picos de votos do mesmo IP'),
+        sw('captcha', 'Desafio invisível', 'Só aparece em comportamento suspeito'),
+        sw('bbbLock', 'Fechar paredão antes do resultado', '1 h antes do resultado oficial')
+      ],
+
+      people: ['A', 'B', 'C', 'D', 'E', 'F'].map((id) => {
+        const st = statuses[s.people[id]];
+        return { initial: id, name: 'Participante ' + id, status: st[0], stBg: st[1], stFg: st[2], cycle: () => this.setState({ people: Object.assign({}, this.state.people, { [id]: (this.state.people[id] + 1) % statuses.length }) }) };
+      }),
+      paredaoCount: Object.keys(s.people).filter((k) => s.people[k] === 1).length,
+
+      ads: adsDef.map((a) => ({ name: a[1], size: a[2], where: a[3], src: a[4], on: !!s.adsOn[a[0]], cls: s.adsOn[a[0]] ? 'on' : '', aria: 'Ativar ' + a[1], toggle: () => this.setState({ adsOn: Object.assign({}, this.state.adsOn, { [a[0]]: !this.state.adsOn[a[0]] }) }) })),
+
+      modTabs: [['pautas', 'Sugestões de pauta'], ['comentarios', 'Comentários'], ['denuncias', 'Denúncias e alertas']].map((t) => ({ label: t[1] + ' · ' + s.mod[t[0]].length, cls: s.modTab === t[0] ? 'on' : '', pick: () => this.setState({ modTab: t[0] }) })),
+      modEmpty: items.length === 0,
+      modItems: items.map((m) => {
+        const remove = () => { const mod = Object.assign({}, this.state.mod); mod[this.state.modTab] = mod[this.state.modTab].filter((x) => x.id !== m.id); this.setState({ mod: mod }); };
+        return { text: m.text, meta: m.meta, okLabel: s.modTab === 'pautas' ? 'Levar para votação' : (s.modTab === 'comentarios' ? 'Destacar' : 'Anular votos'), approve: remove, reject: remove };
+      }),
+
+      team: [
+        { name: 'Daniel', initial: 'D', role: 'Cofundador · editor · admin', desc: '[Bio curta que aparece na página do autor]', perms: ['Publicar', 'Moderar', 'Admin'], bg: '#121014', fg: '#FFFFFF' },
+        { name: 'Luiz', initial: 'L', role: 'Cofundador · editor', desc: '[Bio curta que aparece na página do autor]', perms: ['Publicar', 'Moderar'], bg: '#121014', fg: '#FFFFFF' },
+        { name: 'Convidado', initial: '+', role: 'Colunista convidado (fase 3)', desc: 'Escreve rascunhos; publicação passa por um editor.', perms: ['Rascunho'], bg: '#ECE9E6', fg: '#121014' }
+      ],
+      synonyms: [{ from: 'big brother', to: 'bbb' }, { from: 'diva', to: 'divas' }, { from: 'show', to: 'turnê' }, { from: 'fandom', to: 'fãs' }],
+      integrations: [
+        sw('uol', 'Anúncios UOL', 'Inventário e relatórios de receita'),
+        sw('ga', 'Analytics de eventos', 'Só com consentimento do leitor'),
+        sw('lgpd', 'Aviso de privacidade (LGPD)', 'Banner na primeira visita'),
+        sw('push', 'Notificações (PWA)', 'Fase 3 · só rituais')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

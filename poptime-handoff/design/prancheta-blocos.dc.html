@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>POPTime · prancheta de blocos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.H{font-family:'Thunder','Barlow Condensed',system-ui,sans-serif;font-weight:800;text-transform:uppercase;line-height:.9;letter-spacing:.2px;margin:0}
+.H6{font-family:'Thunder','Barlow Condensed',system-ui,sans-serif;font-weight:700;line-height:.92;margin:0}
+.S{font-family:'Mona Sans','Inter',system-ui,sans-serif}
+.y{color:#FFE600}.m{color:#FF21ED}.k{color:#0B0B0B}
+.cd{width:300px;height:533px;flex:none;border-radius:22px;overflow:hidden;position:relative;background:#0B0B0B;color:#FFFFFF;box-sizing:border-box}
+.ph{background:#3A3540;color:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Mona Sans','Inter',sans-serif;font-size:11px}
+.tabT{position:absolute;top:0;left:50%;margin-left:-48px;width:96px;height:9px;border-radius:0 0 6px 6px;background:#FF21ED;z-index:2}
+.tabL{position:absolute;top:0;left:24px;width:84px;height:9px;border-radius:0 0 6px 6px;background:#FF21ED;z-index:2}
+.barB{position:absolute;left:10px;right:10px;bottom:10px;height:8px;border-radius:4px;background:#FF21ED;z-index:2}
+.logo{height:20px;width:auto;display:block}
+.pill{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;font-family:'Mona Sans','Inter',sans-serif;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;white-space:nowrap}
+.sec{width:948px;display:flex;flex-direction:column;gap:18px}
+.sech{display:flex;align-items:baseline;gap:16px;border-bottom:2px solid #0B0B0B;padding-bottom:12px}
+.row3{display:flex;gap:24px}
+.cap{font-family:'Mona Sans','Inter',sans-serif;font-size:13px;font-weight:600;color:#3D3A40;margin-top:10px}
+.opt{height:40px;border-radius:12px;background:#FFFFFF;color:#0B0B0B;display:flex;align-items:center;padding:0 14px;font-family:'Mona Sans','Inter',sans-serif;font-size:14px;font-weight:600}
+.bar{position:relative;height:40px;border-radius:12px;background:#1E1D21;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:#FF21ED}
+.bar span{position:relative;height:100%;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-family:'Mona Sans','Inter',sans-serif;font-size:13px;font-weight:700}
+.dark-tint{position:absolute;inset:0;background:rgba(11,11,11,.38)}
+</style>
+</helmet>
+<div style="width: 2160px; height: 6000px; box-sizing: border-box; background: #F2F0EC; color: #0B0B0B; padding: 80px; display: flex; flex-direction: column; gap: 90px; font-family: 'Mona Sans', 'Inter', system-ui, sans-serif">
+
+  <!-- ===== CABEÇALHO + FUNDAMENTOS ===== -->
+  <section style="display: flex; flex-direction: column; gap: 32px">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 40px">
+      <div>
+        <div class="S" style="font-size: 16px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase">POPTime · sistema de blocos do app · v1</div>
+        <h1 class="H" style="font-size: 150px; margin-top: 8px">Prancheta de <span class="m">blocos</span></h1>
+      </div>
+      <p class="S" style="margin: 0; max-width: 520px; font-size: 18px; line-height: 1.5; color: #3D3A40">Calibrado pelos posts da POPTime: fundo preto, manchete condensada em caixa alta, palavra-chave em amarelo, magenta como assinatura (aba, barra e aspas). Subtextos em Mona Sans.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1.1fr 1.2fr 1.4fr 1.3fr; gap: 24px">
+      <div style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <div class="S" style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px">Logo</div>
+        <div style="height: 110px; border-radius: 16px; background: #0B0B0B; display: flex; align-items: center; justify-content: center"><img src="/_blob/9fe17d0ca2e0ab1f3909c41f5c97f484" alt="poptime" style="height: 40px"></div>
+        <div style="height: 110px; border-radius: 16px; background: #FF21ED; display: flex; align-items: center; justify-content: center"><img src="/_blob/9fe17d0ca2e0ab1f3909c41f5c97f484" alt="poptime" style="height: 40px; filter: brightness(0)"></div>
+        <div style="height: 110px; border-radius: 16px; background: #FFFFFF; border: 2px solid #E4E0DA; display: flex; align-items: center; justify-content: center"><img src="/_blob/9fe17d0ca2e0ab1f3909c41f5c97f484" alt="poptime" style="height: 40px; filter: brightness(0)"></div>
+      </div>
+      <div style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+        <div class="S" style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px">Cores</div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; flex: 1">
+          <div style="border-radius: 16px; background: #0B0B0B; color: #FFFFFF; padding: 14px; display: flex; flex-direction: column; justify-content: flex-end"><div class="H" style="font-size: 30px">Preto</div><div class="S" style="font-size: 13px">#0B0B0B · fundo principal</div></div>
+          <div style="border-radius: 16px; background: #FF21ED; color: #0B0B0B; padding: 14px; display: flex; flex-direction: column; justify-content: flex-end"><div class="H" style="font-size: 30px">Magenta</div><div class="S" style="font-size: 13px">#FF21ED · assinatura</div></div>
+          <div style="border-radius: 16px; background: #FFE600; color: #0B0B0B; padding: 14px; display: flex; flex-direction: column; justify-content: flex-end"><div class="H" style="font-size: 30px">Amarelo</div><div class="S" style="font-size: 13px">#FFE600 · destaque</div></div>
+          <div style="border-radius: 16px; background: #FFFFFF; border: 2px solid #E4E0DA; color: #0B0B0B; padding: 14px; display: flex; flex-direction: column; justify-content: flex-end"><div class="H" style="font-size: 30px">Branco</div><div class="S" style="font-size: 13px">#FFFFFF · texto e cards claros</div></div>
+        </div>
+        <div class="S" style="font-size: 12px; color: #3D3A40">Amarelo só em texto sobre preto ou foto escura. Texto sobre magenta sempre preto.</div>
+      </div>
+      <div style="background: #0B0B0B; color: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <div class="S" style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px">Tipografia</div>
+        <div class="H" style="font-size: 64px">Manchete em <span class="y">Thunder</span> negrito</div>
+        <div class="H6" style="font-size: 40px">Citação em Thunder <span class="y">seminegrito</span>, caixa normal</div>
+        <div class="S" style="font-size: 17px; line-height: 1.5; color: #E8E6EA">Subtexto, legenda, botão e meta em Mona Sans. Regular para leitura, semibold para rótulos.</div>
+        <div class="S" style="font-size: 12px; color: #A9A5AD">Thunder fora do Google Fonts: aqui aparece Barlow Condensed até subirmos o arquivo.</div>
+      </div>
+      <div style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <div class="S" style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px">Elementos de assinatura</div>
+        <div style="display: flex; align-items: center; gap: 14px"><span style="width: 96px; height: 9px; border-radius: 0 0 6px 6px; background: #FF21ED"></span><span class="S" style="font-size: 14px">Aba magenta no topo (centro ou esquerda)</span></div>
+        <div style="display: flex; align-items: center; gap: 14px"><span style="width: 96px; height: 8px; border-radius: 4px; background: #FF21ED"></span><span class="S" style="font-size: 14px">Barra magenta na base da manchete</span></div>
+        <div style="display: flex; align-items: center; gap: 14px"><span class="H6 m" style="font-size: 64px; line-height: .6; height: 34px; width: 96px">“</span><span class="S" style="font-size: 14px">Aspas magenta em toda citação</span></div>
+        <div style="display: flex; align-items: center; gap: 14px"><span class="H" style="font-size: 24px; background: #0B0B0B; color: #FFFFFF; padding: 6px 10px; border-radius: 8px; width: 96px; box-sizing: border-box; text-align: center"><span class="y">Nome</span> fez</span><span class="S" style="font-size: 14px">Amarelo em nomes, verbos de impacto e o “gancho”</span></div>
+        <div style="display: flex; align-items: center; gap: 14px"><span class="pill" style="background: #FF21ED; color: #0B0B0B; width: 96px; justify-content: center">Chapéu</span><span class="S" style="font-size: 14px">Pílula de formato em Mona Sans</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== BLOCOS ===== -->
+  <div style="display: grid; grid-template-columns: repeat(2, 948px); column-gap: 104px; row-gap: 90px">
+
+    <!-- 01 NOTÍCIA -->
+    <section class="sec">
+      <div class="sech"><span class="H m" style="font-size: 48px">01</span><span class="H" style="font-size: 48px">Notícia · manchete</span><span class="S" style="font-size: 14px; color: #3D3A40">O post da POPTime virando card do feed</span></div>
+      <div class="row3">
+        <div><div class="cd">
+          <div class="tabT"></div>
+          <div style="position: absolute; left: 0; right: 0; top: 0; height: 300px; display: flex"><div data-picture-slot class="ph" style="flex: 1">Foto 1</div><div data-picture-slot class="ph" style="flex: 1; background: #4A4350">Foto 2</div></div>
+          <img src="/_blob/9fe17d0ca2e0ab1f3909c41f5c97f484" alt="poptime" class="logo" style="position: absolute; top: 26px; left: 50%; margin-left: -37px">
+          <div style="position: absolute; left: 0; right: 0; bottom: 0; top: 280px; background: #0B0B0B; padding: 22px 18px 30px; box-sizing: border-box; display: flex; align-items: center"><h3 class="H" style="font-size: 37px; text-align: center"><span class="y">Nome</span> se sentiu <span class="y">traído</span> por <span class="y">Nome</span> ao desistir de <span class="y">papel</span></h3></div>
+          <div class="barB"></div>
+        </div><div class="cap">A · Split com 2 fotos (post padrão)</div></div>
+        <div><div class="cd">
+          <div class="tabT"></div>
+          <div data-picture-slot class="ph" style="position: absolute; inset: 0">Foto cheia</div>
+          <img src="/_blob/9fe17d0ca2e0ab1f3909c41f5c97f484" alt="poptime" class="logo" style="position: absolute; top: 26px; left: 50%; margin-left: -37px">
+          <div style="position: absolute; left: 0; right: 0; bottom: 0; background: #0B0B0B; padding: 20px 18px 30px">
+            <span class="pill" style="background: #FF21ED; color: #0B0B0B">Novelas · há 2 h</span>
+            <h3 class="H" style="font-size: 36px; margin-top: 10px"><span class="y">Nome</span> revela o que <span class="y">mudou</span> nos bastidores</h3>
+          </div>
+          <div class="barB"></div>
+        </div><div class="cap">B · Foto cheia + faixa preta</div></div>
+        <div><div class="cd" style="background: #FFFFFF; color: #0B0B0B">
+          <div class="tabL"></div>
+          <div style="padding: 28px 20px 20px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+            <img src="/_blob/9fe17d0ca2e0ab1f3909c41f5c97f484" alt="poptime" class="logo" style="filter: brightness(0)">
+            <div data-picture-slot class="ph" style="height: 190px; border-radius: 16px">Foto</div>
+            <span class="pill" style="background: #0B0B0B; color: #FFFFFF; align-self: flex-start">Música</span>
+            <h3 class="H" style="font-size: 38px"><span class="m">Nome</span> anuncia álbum novo para <span class="m">março</span></h3>
+            <p class="S" style="margin: 0; font-size: 13px; line-height: 1.45; color: #3D3A40">Linha fina em Mona Sans com o contexto em uma frase.</p>
+          </div>
+        </div><div class="cap">C · Versão clara (destaque em magenta)</div></div>
+      </div>
+    </section>
+
+    <!-- 02 CITAÇÃO -->
+    <section class="sec">
+      <div class="sech"><span class="H m" style="font-size: 48px">02</span><span class="H" style="font-size: 48px">Citação</span><span class="S" style="font-size: 14px; color: #3D3A40">Frase de artista, entrevista ou bastidor</span></div>
+      <div class="row3">
+        <div><div class="cd">
+          <div class="tabL"></div>
+          <div data-picture-slot class="ph" style="position: absolute; inset: 0">Foto</div>
+          <div class="dark-tint"></div>
+          <img src="/_blob/9fe17d0ca2e0ab1f3909c41f5c97f484" alt="poptime" class="logo" style="position: absolute; top: 26px; left: 22px">
+          <div style="position: absolute; left: 22px; right: 22px; bottom: 26px">
+            <div class="H6 m" style="font-size: 90px; line-height: .6; height: 40px">“</div>
+            <h3 class="H6" style="font-size: 44px">Eu quero interpretar <span class="y">alguém normal</span>. Eu quero fazer uma <span class="y">comédia romântica</span>.</h3>
+            <div class="S" style="font-size: 14px; margin-top: 14px; text-align: right">— Nome do artista</div>
+          </div>
+        </div><div class="cap">A · Sobre foto (post padrão)</div></div>
+        <div><div class="cd" style="background: #FF21ED; color: #0B0B0B">
+          <div style="padding: 28px 22px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column">
+            <img src="/_blob/9fe17d0ca2e0ab1f3909c41f5c97f484" alt="poptime" class="logo" style="filter: brightness(0)">
+            <div style="flex: 1"></div>
+            <div class="H6" style="font-size: 110px; line-height: .6; height: 50px">“</div>
+            <h3 class="H6" style="font-size: 50px">A diva não sumiu. O que sumiu foi o <span style="background: #0B0B0B; color: #FFFFFF; padding: 0 6px">horário nobre</span>.</h3>
+            <div style="display: flex; align-items: center; gap: 10px; margin-top: 18px"><div data-picture-slot class="ph" style="width: 36px; height: 36px; border-radius: 18px">Foto</div><div class="S" style="font-size: 14px; font-weight: 700">Luiz · opinião</div></div>
+          </div>
+        </div><div class="cap">B · Fundo magenta (opinião da casa)</div></div>
+        <div><div class="cd" style="background: #FFFFFF; color: #0B0B0B">
+          <div class="tabL"></div>
+          <div style="padding: 28px 22px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; gap: 12px; align-items: center"><div data-picture-slot class="ph" style="width: 64px; height: 64px; border-radius: 32px">Foto</div><div><div class="H" style="font-size: 26px">Nome</div><div class="S" style="font-size: 12px; color: #3D3A40">em entrevista ao [veículo]</div></div></div>
+            <div style="flex: 1"></div>
+            <div class="H6 m" style="font-size: 110px; line-height: .6; height: 50px">“</div>
+            <h3 class="H6" style="font-size: 42px">Frase curta que <span class="m">vira manchete</span> sozinha.</h3>
+            <div class="S" style="font-size: 12px; color: #3D3A40">Toque para ler a entrevista</div>
+          </div>
+        </div><div class="cap">C · Clara com retrato</div></div>
+      </div>
+    </section>
+
+    <!-- 03 GUIDE -->
+    <section class="sec">
+      <div class="sech"><span class="H m" style="font-size: 48px">03</span><span class="H" style="font-size: 48px">Guide · carrossel</span><span class="S" style="font-size: 14px; color: #3D3A40">Arrasta para o lado; cada página muda de fundo</span></div>
+      <div class="row3">
+        <div><div class="cd">
+          <div style="position: absolute; top: 14px; left: 14px; right: 14px; display: flex; gap: 3px; z-index: 2"><span style="flex: 1; height: 4px; border-radius: 2px; background: #FFFFFF"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.3)"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.3)"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.3)"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.3)"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.3)"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.3)"></span></div>
+          <div data-picture-slot class="ph" style="position: absolute; left: 0; right: 0; top: 0; height: 290px">Foto de capa</div>
+          <div style="position: absolute; left: 0; right: 0; bottom: 0; top: 290px; padding: 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+            <span class="pill" style="background: #FF21ED; color: #0B0B0B; align-self: flex-start">Guide · 7 capítulos</span>
+            <h3 class="H" style="font-size: 40px">A ascensão e <span class="y">queda</span> dos fandoms</h3>
+            <div style="display: flex; justify-content: space-between" class="S"><span style="font-size: 12px">Daniel e Luiz</span><span style="font-size: 12px; font-weight: 700" class="m">arraste →</span></div>
+          </div>
+        </div><div class="cap">A · Capa</div></div>
+        <div><div class="cd">
+          <div style="position: absolute; top: 14px; left: 14px; right: 14px; display: flex; gap: 3px"><span style="flex: 1; height: 4px; border-radius: 2px; background: #FFFFFF"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: #FFFFFF"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.3)"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.3)"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.3)"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.3)"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.3)"></span></div>
+          <div style="padding: 40px 20px 20px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+            <div class="H m" style="font-size: 110px">02</div>
+            <h3 class="H" style="font-size: 40px">Quando ser fã era <span class="y">divertido</span></h3>
+            <p class="S" style="margin: 0; font-size: 14px; line-height: 1.55; color: #E8E6EA">Fã-clube com carteirinha, fórum de madrugada, pôster de revista na parede. Coleção e encontro, não placar.</p>
+            <div style="flex: 1"></div>
+            <div style="display: flex; gap: 6px"><span class="pill" style="border: 1.5px solid #FFFFFF">Real demais · 128</span><span class="pill" style="border: 1.5px solid #FFFFFF">Hmm · 64</span></div>
+          </div>
+        </div><div class="cap">B · Capítulo de texto</div></div>
+        <div><div class="cd" style="background: #FFFFFF; color: #0B0B0B">
+          <div style="padding: 40px 20px 20px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+            <div class="H m" style="font-size: 110px">03</div>
+            <h3 class="H" style="font-size: 38px">A popularidade virou <span class="m">competição</span></h3>
+            <div style="flex: 1; display: flex; align-items: flex-end; gap: 10px; border-bottom: 2px solid #0B0B0B">
+              <span style="flex: 1; height: 30%; background: #E4E0DA; border-radius: 8px 8px 0 0"></span><span style="flex: 1; height: 48%; background: #E4E0DA; border-radius: 8px 8px 0 0"></span><span style="flex: 1; height: 72%; background: #0B0B0B; border-radius: 8px 8px 0 0"></span><span style="flex: 1; height: 96%; background: #FF21ED; border-radius: 8px 8px 0 0"></span>
+            </div>
+            <div class="S" style="font-size: 11px; color: #3D3A40">Gráfico · fonte: [a definir]</div>
+          </div>
+        </div><div class="cap">C · Capítulo de dados</div></div>
+      </div>
+    </section>
+
+    <!-- 04 ENQUETE -->
+    <section class="sec">
+      <div class="sech"><span class="H m" style="font-size: 48px">04</span><span class="H" style="font-size: 48px">Enquete</span><span class="S" style="font-size: 14px; color: #3D3A40">Vota no card, resultado na hora</span></div>
+      <div class="row3">
+        <div><div class="cd" style="background: #FF21ED; color: #0B0B0B">
+          <div style="padding: 22px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; justify-content: space-between; align-items: center"><span class="pill" style="background: #0B0B0B; color: #FFFFFF">Enquete</span><img src="/_blob/9fe17d0ca2e0ab1f3909c41f5c97f484" alt="poptime" class="logo" style="height: 16px; filter: brightness(0)"></div>
+            <div style="flex: 1"></div>
+            <h3 class="H" style="font-size: 54px">Qual foi a melhor década do pop?</h3>
+            <div class="opt">Anos 2000</div><div class="opt">Anos 2010</div><div class="opt">Anos 2020</div>
+          </div>
+        </div><div class="cap">A · Aberta (magenta)</div></div>
+        <div><div class="cd">
+          <div style="padding: 22px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+            <span class="pill" style="background: #FF21ED; color: #0B0B0B; align-self: flex-start">O povo decidiu</span>
+            <div style="flex: 1"></div>
+            <h3 class="H" style="font-size: 46px">Qual foi a melhor década do <span class="y">pop</span>?</h3>
+            <div class="bar"><i style="width: 33%"></i><span>Anos 2000<b class="y">33%</b></span></div>
+            <div class="bar"><i style="width: 43%"></i><span>Anos 2010 ✓<b class="y">43%</b></span></div>
+            <div class="bar"><i style="width: 24%; background: #3A3540"></i><span>Anos 2020<b class="y">24%</b></span></div>
+            <div class="S" style="font-size: 11px; color: #A9A5AD">1.247 votos · 1 por aparelho</div>
+          </div>
+        </div><div class="cap">B · Resultado (preto)</div></div>
+        <div><div class="cd">
+          <div style="position: absolute; left: 0; right: 0; top: 0; height: 330px; display: flex"><div data-picture-slot class="ph" style="flex: 1">Opção A</div><div data-picture-slot class="ph" style="flex: 1; background: #4A4350">Opção B</div></div>
+          <div style="position: absolute; top: 140px; left: 50%; margin-left: -28px; width: 56px; height: 56px; border-radius: 28px; background: #FF21ED; color: #0B0B0B; display: flex; align-items: center; justify-content: center" class="H"><span style="font-size: 24px">OU</span></div>
+          <div style="position: absolute; left: 0; right: 0; bottom: 0; top: 330px; padding: 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+            <h3 class="H" style="font-size: 34px">Qual <span class="y">era</span> foi melhor?</h3>
+            <div style="display: flex; gap: 8px"><div class="opt" style="flex: 1; justify-content: center">Era A</div><div class="opt" style="flex: 1; justify-content: center">Era B</div></div>
+          </div>
+        </div><div class="cap">C · Com fotos (A ou B)</div></div>
+      </div>
+    </section>
+
+    <!-- 05 VERSUS -->
+    <section class="sec">
+      <div class="sech"><span class="H m" style="font-size: 48px">05</span><span class="H" style="font-size: 48px">Daniel vs. Luiz</span><span class="S" style="font-size: 14px; color: #3D3A40">Duas opiniões, voto em um toque</span></div>
+      <div class="row3">
+        <div><div class="cd">
+          <div class="tabT"></div>
+          <div style="position: absolute; left: 0; right: 0; top: 0; height: 300px; display: flex"><div data-picture-slot class="ph" style="flex: 1">Daniel</div><div data-picture-slot class="ph" style="flex: 1; background: #4A4350">Luiz</div></div>
+          <div style="position: absolute; top: 272px; left: 50%; margin-left: -30px; width: 60px; height: 60px; border-radius: 30px; background: #FF21ED; color: #0B0B0B; display: flex; align-items: center; justify-content: center; z-index: 2" class="H"><span style="font-size: 26px">VS</span></div>
+          <div style="position: absolute; left: 0; right: 0; bottom: 0; top: 300px; padding: 40px 18px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+            <h3 class="H" style="font-size: 36px; text-align: center">Remake é <span class="y">falta de ideia</span> ou <span class="y">homenagem</span>?</h3>
+            <div style="display: flex; gap: 8px"><div class="opt" style="flex: 1; justify-content: center">Daniel</div><div class="opt" style="flex: 1; justify-content: center">Luiz</div></div>
+          </div>
+        </div><div class="cap">A · Split de fotos</div></div>
+        <div><div class="cd" style="display: flex; flex-direction: column">
+          <div style="background: #FF21ED; color: #0B0B0B; flex: 1; padding: 22px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px"><span class="H" style="font-size: 34px">Daniel</span><span class="S" style="font-size: 14px; line-height: 1.45">Quando a indústria só recicla, o novo nunca ganha espaço.</span></div>
+          <div style="flex: 1; padding: 22px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px"><span class="H" style="font-size: 34px">Luiz</span><span class="S" style="font-size: 14px; line-height: 1.45; color: #E8E6EA">Bem feito, um remake apresenta um clássico a outra geração.</span></div>
+          <div class="H" style="position: absolute; right: 22px; top: 50%; margin-top: -30px; width: 60px; height: 60px; border-radius: 30px; background: #FFFFFF; color: #0B0B0B; display: flex; align-items: center; justify-content: center"><span style="font-size: 26px">VS</span></div>
+        </div><div class="cap">B · Tela dividida (toque no lado)</div></div>
+        <div><div class="cd">
+          <div style="padding: 22px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+            <span class="pill" style="background: #FF21ED; color: #0B0B0B; align-self: flex-start">Resultado</span>
+            <div style="flex: 1"></div>
+            <div class="H y" style="font-size: 120px">52%</div>
+            <h3 class="H" style="font-size: 38px">ficou com <span class="m">Luiz</span></h3>
+            <div style="height: 14px; border-radius: 7px; background: #3A3540; overflow: hidden; display: flex"><span style="width: 48%; background: #FFFFFF"></span><span style="flex: 1; background: #FF21ED"></span></div>
+            <div class="S" style="display: flex; justify-content: space-between; font-size: 12px"><span>Daniel 48%</span><span>Luiz 52%</span></div>
+          </div>
+        </div><div class="cap">C · Placar final</div></div>
+      </div>
+    </section>
+
+    <!-- 06 FLASH -->
+    <section class="sec">
+      <div class="sech"><span class="H m" style="font-size: 48px">06</span><span class="H" style="font-size: 48px">Flash</span><span class="S" style="font-size: 14px; color: #3D3A40">Notícia rápida que se lê sem clicar</span></div>
+      <div class="row3">
+        <div><div class="cd">
+          <div class="tabL"></div>
+          <div style="padding: 30px 22px 22px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; justify-content: space-between; align-items: center"><span class="pill" style="background: #FF21ED; color: #0B0B0B">Flash</span><span class="S" style="font-size: 12px; color: #A9A5AD">há 2 h</span></div>
+            <div style="flex: 1"></div>
+            <h3 class="H" style="font-size: 46px"><span class="y">Nome</span> confirma turnê no <span class="y">Brasil</span></h3>
+            <div class="S" style="font-size: 13px; font-weight: 700"><span class="m">O que importa</span></div>
+            <div class="S" style="display: flex; flex-direction: column; gap: 8px; font-size: 14px"><div style="display: flex; gap: 10px"><span style="width: 8px; height: 8px; background: #FFE600; margin-top: 6px; flex: none"></span>[Datas e cidades]</div><div style="display: flex; gap: 10px"><span style="width: 8px; height: 8px; background: #FFE600; margin-top: 6px; flex: none"></span>[Venda de ingressos]</div><div style="display: flex; gap: 10px"><span style="width: 8px; height: 8px; background: #FFE600; margin-top: 6px; flex: none"></span>[Repertório]</div></div>
+          </div>
+        </div><div class="cap">A · Tópicos</div></div>
+        <div><div class="cd" style="background: #FF21ED; color: #0B0B0B">
+          <div style="padding: 22px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 5px; background: #0B0B0B"></span><span class="S" style="font-size: 12px; font-weight: 800; letter-spacing: 1px">AGORA</span></div>
+            <div style="flex: 1"></div>
+            <h3 class="H" style="font-size: 62px">Saiu a lista de <span style="background: #0B0B0B; color: #FFE600; padding: 0 6px">indicados</span></h3>
+            <p class="S" style="margin: 0; font-size: 14px; line-height: 1.45">[Prêmio] divulga os indicados. Veja quem entrou e quem ficou de fora.</p>
+          </div>
+        </div><div class="cap">B · Urgente (magenta)</div></div>
+        <div><div class="cd">
+          <div style="padding: 22px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+            <h3 class="H" style="font-size: 40px">Hoje no <span class="m">pop</span></h3>
+            <div class="S" style="display: flex; flex-direction: column">
+              <div style="display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #2A282D"><span class="H y" style="font-size: 22px; width: 52px">09:40</span><span style="font-size: 14px; line-height: 1.4">[Flash curto número um]</span></div>
+              <div style="display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #2A282D"><span class="H y" style="font-size: 22px; width: 52px">11:15</span><span style="font-size: 14px; line-height: 1.4">[Flash curto número dois]</span></div>
+              <div style="display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #2A282D"><span class="H y" style="font-size: 22px; width: 52px">13:02</span><span style="font-size: 14px; line-height: 1.4">[Flash curto número três]</span></div>
+              <div style="display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #2A282D"><span class="H y" style="font-size: 22px; width: 52px">15:30</span><span style="font-size: 14px; line-height: 1.4">[Flash curto número quatro]</span></div>
+            </div>
+          </div>
+        </div><div class="cap">C · Linha do tempo do dia</div></div>
+      </div>
+    </section>
+
+    <!-- 07 QUIZ -->
+    <section class="sec">
+      <div class="sech"><span class="H m" style="font-size: 48px">07</span><span class="H" style="font-size: 48px">POP Quiz</span><span class="S" style="font-size: 14px; color: #3D3A40">5 perguntas por dia, resultado vira card</span></div>
+      <div class="row3">
+        <div><div class="cd">
+          <div style="padding: 22px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; justify-content: space-between; align-items: center"><span class="pill" style="background: #FFFFFF; color: #0B0B0B">Pop Quiz</span><span class="H m" style="font-size: 26px">1/5</span></div>
+            <div style="flex: 1"></div>
+            <h3 class="H" style="font-size: 42px">Em que ano estreou o <span class="y">Big Brother Brasil</span>?</h3>
+            <div class="opt" style="background: transparent; color: #FFFFFF; border: 2px solid #3A3540">2000</div><div class="opt" style="background: transparent; color: #FFFFFF; border: 2px solid #3A3540">2002</div><div class="opt" style="background: transparent; color: #FFFFFF; border: 2px solid #3A3540">2004</div><div class="opt" style="background: transparent; color: #FFFFFF; border: 2px solid #3A3540">2006</div>
+          </div>
+        </div><div class="cap">A · Pergunta</div></div>
+        <div><div class="cd">
+          <div style="padding: 22px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; justify-content: space-between; align-items: center"><span class="pill" style="background: #FFFFFF; color: #0B0B0B">Pop Quiz</span><span class="H m" style="font-size: 26px">1/5</span></div>
+            <div style="flex: 1"></div>
+            <h3 class="H" style="font-size: 42px">Em que ano estreou o <span class="y">Big Brother Brasil</span>?</h3>
+            <div class="opt" style="background: transparent; color: #FFFFFF; border: 2px solid #3A3540; opacity: .5">2000</div><div class="opt" style="background: #FF21ED; justify-content: space-between">2002<span>certa ✓</span></div><div class="opt" style="background: #FFFFFF; justify-content: space-between">2004<span>sua resposta</span></div><div class="opt" style="background: transparent; color: #FFFFFF; border: 2px solid #3A3540; opacity: .5">2006</div>
+          </div>
+        </div><div class="cap">B · Resposta revelada</div></div>
+        <div><div class="cd" style="background: #FF21ED; color: #0B0B0B">
+          <div class="tabT" style="background: #0B0B0B"></div>
+          <div style="padding: 30px 22px 22px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px">
+            <img src="/_blob/9fe17d0ca2e0ab1f3909c41f5c97f484" alt="poptime" class="logo" style="filter: brightness(0)">
+            <div style="flex: 1"></div>
+            <div class="S" style="font-size: 13px; font-weight: 700">meu POP Quiz de hoje</div>
+            <div class="H" style="font-size: 170px">4/5</div>
+            <div class="H" style="font-size: 36px; background: #0B0B0B; color: #FFE600; padding: 4px 10px">Quase enciclopédia</div>
+            <div style="flex: 1"></div>
+            <div class="S" style="font-size: 12px">poptime.com.br/quiz</div>
+          </div>
+        </div><div class="cap">C · Card de resultado (stories)</div></div>
+      </div>
+    </section>
+
+    <!-- 08 RANKING -->
+    <section class="sec">
+      <div class="sech"><span class="H m" style="font-size: 48px">08</span><span class="H" style="font-size: 48px">Ranking</span><span class="S" style="font-size: 14px; color: #3D3A40">Lista votável e pódio</span></div>
+      <div class="row3">
+        <div><div class="cd">
+          <div style="padding: 22px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px">
+            <span class="pill" style="background: #FF21ED; color: #0B0B0B; align-self: flex-start">Ranking da semana</span>
+            <h3 class="H" style="font-size: 40px">Top 5 do <span class="y">pop</span></h3>
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: center">
+              <div style="display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #2A282D"><span class="H m" style="font-size: 40px; width: 30px">1</span><span class="S" style="flex: 1; font-size: 14px; font-weight: 700">[Música 1]<br><span style="font-weight: 400; color: #A9A5AD; font-size: 12px">[Artista]</span></span><span class="pill" style="background: #FFE600; color: #0B0B0B">+1</span></div>
+              <div style="display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #2A282D"><span class="H" style="font-size: 40px; width: 30px">2</span><span class="S" style="flex: 1; font-size: 14px; font-weight: 700">[Música 2]<br><span style="font-weight: 400; color: #A9A5AD; font-size: 12px">[Artista]</span></span><span class="pill" style="border: 1.5px solid #FFFFFF">+1</span></div>
+              <div style="display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #2A282D"><span class="H" style="font-size: 40px; width: 30px">3</span><span class="S" style="flex: 1; font-size: 14px; font-weight: 700">[Música 3]<br><span style="font-weight: 400; color: #A9A5AD; font-size: 12px">[Artista]</span></span><span class="pill" style="border: 1.5px solid #FFFFFF">+1</span></div>
+              <div style="display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #2A282D"><span class="H" style="font-size: 40px; width: 30px">4</span><span class="S" style="flex: 1; font-size: 14px; font-weight: 700">[Música 4]<br><span style="font-weight: 400; color: #A9A5AD; font-size: 12px">[Artista]</span></span><span class="pill" style="border: 1.5px solid #FFFFFF">+1</span></div>
+              <div style="display: flex; align-items: center; gap: 12px; padding: 8px 0"><span class="H" style="font-size: 40px; width: 30px">5</span><span class="S" style="flex: 1; font-size: 14px; font-weight: 700">[Música 5]<br><span style="font-weight: 400; color: #A9A5AD; font-size: 12px">[Artista]</span></span><span class="pill" style="border: 1.5px solid #FFFFFF">+1</span></div>
+            </div>
+          </div>
+        </div><div class="cap">A · Lista votável</div></div>
+        <div><div class="cd">
+          <div style="padding: 22px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+            <h3 class="H" style="font-size: 40px">O <span class="y">pódio</span> de novembro</h3>
+            <div style="flex: 1; display: flex; align-items: flex-end; gap: 8px">
+              <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px"><div data-picture-slot class="ph" style="width: 70px; height: 70px; border-radius: 35px">2º</div><div style="width: 100%; height: 110px; background: #FFFFFF; color: #0B0B0B; border-radius: 12px 12px 0 0; display: flex; justify-content: center; padding-top: 6px" class="H"><span style="font-size: 44px">2</span></div></div>
+              <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px"><div data-picture-slot class="ph" style="width: 80px; height: 80px; border-radius: 40px">1º</div><div style="width: 100%; height: 160px; background: #FF21ED; color: #0B0B0B; border-radius: 12px 12px 0 0; display: flex; justify-content: center; padding-top: 6px" class="H"><span style="font-size: 54px">1</span></div></div>
+              <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px"><div data-picture-slot class="ph" style="width: 64px; height: 64px; border-radius: 32px">3º</div><div style="width: 100%; height: 80px; background: #FFE600; color: #0B0B0B; border-radius: 12px 12px 0 0; display: flex; justify-content: center; padding-top: 6px" class="H"><span style="font-size: 40px">3</span></div></div>
+            </div>
+          </div>
+        </div><div class="cap">B · Pódio top 3</div></div>
+        <div><div class="cd" style="background: #FFFFFF; color: #0B0B0B">
+          <div class="tabT"></div>
+          <div style="padding: 30px 22px 22px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px">
+            <img src="/_blob/9fe17d0ca2e0ab1f3909c41f5c97f484" alt="poptime" class="logo" style="filter: brightness(0)">
+            <h3 class="H" style="font-size: 44px; margin-top: 10px">Meu <span class="m">top 3</span> divas</h3>
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4px">
+              <div class="H" style="font-size: 46px"><span class="m">1.</span> Nome</div><div class="H" style="font-size: 46px"><span class="m">2.</span> Nome</div><div class="H" style="font-size: 46px"><span class="m">3.</span> Nome</div>
+            </div>
+            <div class="S" style="font-size: 12px; color: #3D3A40">Monte o seu em poptime.com.br/ranking</div>
+          </div>
+        </div><div class="cap">C · Meu ranking (compartilhável)</div></div>
+      </div>
+    </section>
+
+    <!-- 09 ÁLBUM -->
+    <section class="sec">
+      <div class="sech"><span class="H m" style="font-size: 48px">09</span><span class="H" style="font-size: 48px">Álbum da semana</span><span class="S" style="font-size: 14px; color: #3D3A40">Crítica da casa + nota da comunidade</span></div>
+      <div class="row3">
+        <div><div class="cd">
+          <div style="padding: 12px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+            <div style="position: relative"><div data-picture-slot class="ph" style="width: 100%; aspect-ratio: 1 / 1; border-radius: 14px">Capa</div><div class="H" style="position: absolute; right: 10px; bottom: 10px; width: 70px; height: 70px; border-radius: 35px; background: #FFE600; color: #0B0B0B; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: .85"><span style="font-size: 30px">4,5</span><span class="S" style="font-size: 9px; font-weight: 800">NOTA</span></div></div>
+            <div style="padding: 0 8px"><h3 class="H" style="font-size: 36px">[Álbum]</h3><div class="S" style="font-size: 13px; color: #A9A5AD">[Artista] · crítica do Luiz</div></div>
+            <div style="padding: 0 8px; display: flex; gap: 4px"><span class="H m" style="font-size: 28px">★★★★</span><span class="H" style="font-size: 28px; color: #3A3540">★</span></div>
+          </div>
+        </div><div class="cap">A · Capa + selo de nota</div></div>
+        <div><div class="cd" style="background: #FFFFFF; color: #0B0B0B">
+          <div style="padding: 22px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; gap: 12px; align-items: center"><div data-picture-slot class="ph" style="width: 72px; height: 72px; border-radius: 12px">Capa</div><div><div class="H" style="font-size: 28px">[Álbum]</div><div class="S" style="font-size: 12px; color: #3D3A40">[Artista]</div></div></div>
+            <div style="flex: 1"></div>
+            <div class="H6 m" style="font-size: 100px; line-height: .6; height: 44px">“</div>
+            <h3 class="H6" style="font-size: 38px">[Uma frase da crítica que resume o disco.]</h3>
+            <div class="S" style="font-size: 13px; font-weight: 700">Luiz · nota 4,5</div>
+          </div>
+        </div><div class="cap">B · Trecho da crítica</div></div>
+        <div><div class="cd">
+          <div style="padding: 22px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+            <span class="pill" style="background: #FF21ED; color: #0B0B0B; align-self: flex-start">Comunidade</span>
+            <div style="flex: 1"></div>
+            <div class="H y" style="font-size: 120px">3,9</div>
+            <div class="S" style="font-size: 13px; color: #A9A5AD">média de 170 notas</div>
+            <div class="S" style="display: flex; flex-direction: column; gap: 6px; font-size: 12px">
+              <div style="display: flex; align-items: center; gap: 8px">5<span style="flex: 1; height: 8px; border-radius: 4px; background: #2A282D; overflow: hidden"><span style="display: block; width: 60%; height: 100%; background: #FF21ED"></span></span></div>
+              <div style="display: flex; align-items: center; gap: 8px">4<span style="flex: 1; height: 8px; border-radius: 4px; background: #2A282D; overflow: hidden"><span style="display: block; width: 100%; height: 100%; background: #FF21ED"></span></span></div>
+              <div style="display: flex; align-items: center; gap: 8px">3<span style="flex: 1; height: 8px; border-radius: 4px; background: #2A282D; overflow: hidden"><span style="display: block; width: 52%; height: 100%; background: #FF21ED"></span></span></div>
+              <div style="display: flex; align-items: center; gap: 8px">2<span style="flex: 1; height: 8px; border-radius: 4px; background: #2A282D; overflow: hidden"><span style="display: block; width: 16%; height: 100%; background: #FF21ED"></span></span></div>
+              <div style="display: flex; align-items: center; gap: 8px">1<span style="flex: 1; height: 8px; border-radius: 4px; background: #2A282D; overflow: hidden"><span style="display: block; width: 8%; height: 100%; background: #FF21ED"></span></span></div>
+            </div>
+          </div>
+        </div><div class="cap">C · Nota da comunidade</div></div>
+      </div>
+    </section>
+
+    <!-- 10 BBB -->
+    <section class="sec">
+      <div class="sech"><span class="H m" style="font-size: 48px">10</span><span class="H" style="font-size: 48px">POP Reality · BBB</span><span class="S" style="font-size: 14px; color: #3D3A40">Paredão, parcial e radar</span></div>
+      <div class="row3">
+        <div><div class="cd">
+          <div class="tabT"></div>
+          <div style="position: absolute; left: 0; right: 0; top: 0; height: 250px; display: flex"><div data-picture-slot class="ph" style="flex: 1">A</div><div data-picture-slot class="ph" style="flex: 1; background: #4A4350">B</div><div data-picture-slot class="ph" style="flex: 1">C</div></div>
+          <div style="position: absolute; left: 0; right: 0; bottom: 0; top: 250px; padding: 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px">
+            <span class="pill" style="background: #FF21ED; color: #0B0B0B; align-self: flex-start">Paredão</span>
+            <h3 class="H" style="font-size: 38px">Quem você quer que <span class="y">saia</span>?</h3>
+            <div style="display: flex; gap: 6px"><div class="opt" style="flex: 1; justify-content: center; font-size: 13px">A</div><div class="opt" style="flex: 1; justify-content: center; font-size: 13px">B</div><div class="opt" style="flex: 1; justify-content: center; font-size: 13px">C</div></div>
+          </div>
+        </div><div class="cap">A · Paredão com fotos</div></div>
+        <div><div class="cd">
+          <div style="padding: 22px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+            <span class="pill" style="background: #FFE600; color: #0B0B0B; align-self: flex-start">Parcial POPTime</span>
+            <div style="flex: 1"></div>
+            <h3 class="H" style="font-size: 44px"><span class="y">Participante C</span> lidera a enquete</h3>
+            <div class="bar"><i style="width: 34%; background: #3A3540"></i><span>Participante A<b>34%</b></span></div>
+            <div class="bar"><i style="width: 22%; background: #3A3540"></i><span>Participante B<b>22%</b></span></div>
+            <div class="bar"><i style="width: 44%"></i><span>Participante C<b>44%</b></span></div>
+            <div class="S" style="font-size: 10px; color: #A9A5AD">Opinião de quem votou na POPTime, não o voto oficial.</div>
+          </div>
+        </div><div class="cap">B · Parcial</div></div>
+        <div><div class="cd" style="background: #FF21ED; color: #0B0B0B">
+          <div style="padding: 22px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+            <h3 class="H" style="font-size: 44px">Radar BBB</h3>
+            <div class="S" style="display: flex; flex-direction: column; border-left: 3px solid #0B0B0B; padding-left: 14px; gap: 16px; margin-top: 8px">
+              <div><div class="H" style="font-size: 20px">22:10 · Prova do líder</div><div style="font-size: 13px">[O que aconteceu]</div></div>
+              <div><div class="H" style="font-size: 20px">23:40 · Jogo da discórdia</div><div style="font-size: 13px">[Momento que repercutiu]</div></div>
+              <div><div class="H" style="font-size: 20px">01:15 · Festa</div><div style="font-size: 13px">[Destaque da noite]</div></div>
+              <div><div class="H" style="font-size: 20px">Agora · Redes</div><div style="font-size: 13px">[O que a internet está falando]</div></div>
+            </div>
+          </div>
+        </div><div class="cap">C · Radar da madrugada</div></div>
+      </div>
+    </section>
+
+    <!-- 11 RADAR -->
+    <section class="sec">
+      <div class="sech"><span class="H m" style="font-size: 48px">11</span><span class="H" style="font-size: 48px">Radar · indicações</span><span class="S" style="font-size: 14px; color: #3D3A40">Curadoria em uma tela</span></div>
+      <div class="row3">
+        <div><div class="cd" style="background: #FFFFFF; color: #0B0B0B">
+          <div style="padding: 22px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+            <h3 class="H" style="font-size: 44px">3 coisas pra <span class="m">semana</span></h3>
+            <div style="display: flex; gap: 12px; align-items: center"><div data-picture-slot class="ph" style="width: 76px; height: 76px; border-radius: 14px; flex: none">Capa</div><div class="S"><div style="font-size: 11px; font-weight: 800" class="m">PARA OUVIR</div><div style="font-size: 15px; font-weight: 700">[Álbum]</div><div style="font-size: 12px; color: #3D3A40">por Luiz</div></div></div>
+            <div style="display: flex; gap: 12px; align-items: center"><div data-picture-slot class="ph" style="width: 76px; height: 76px; border-radius: 14px; flex: none">Pôster</div><div class="S"><div style="font-size: 11px; font-weight: 800" class="m">PARA MARATONAR</div><div style="font-size: 15px; font-weight: 700">[Série]</div><div style="font-size: 12px; color: #3D3A40">por Daniel</div></div></div>
+            <div style="display: flex; gap: 12px; align-items: center"><div data-picture-slot class="ph" style="width: 76px; height: 76px; border-radius: 14px; flex: none">Imagem</div><div class="S"><div style="font-size: 11px; font-weight: 800" class="m">A INTERNET NÃO ESQUECE</div><div style="font-size: 15px; font-weight: 700">[Curiosidade]</div><div style="font-size: 12px; color: #3D3A40">por Luiz</div></div></div>
+          </div>
+        </div><div class="cap">A · Lista clara</div></div>
+        <div><div class="cd">
+          <div data-picture-slot class="ph" style="position: absolute; left: 12px; right: 12px; top: 12px; height: 330px; border-radius: 16px">Pôster grande</div>
+          <div style="position: absolute; left: 0; right: 0; bottom: 0; top: 342px; padding: 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; gap: 6px"><span style="width: 18px; height: 6px; border-radius: 3px; background: #FFFFFF"></span><span style="width: 6px; height: 6px; border-radius: 3px; background: #3A3540"></span><span style="width: 6px; height: 6px; border-radius: 3px; background: #3A3540"></span></div>
+            <span class="S" style="font-size: 11px; font-weight: 800"><span class="y">02 · PARA MARATONAR</span></span>
+            <h3 class="H" style="font-size: 36px">[Série da semana]</h3>
+          </div>
+        </div><div class="cap">B · Carrossel de pôsteres</div></div>
+        <div><div class="cd">
+          <div class="tabL"></div>
+          <div data-picture-slot class="ph" style="position: absolute; inset: 0">Print / foto de arquivo</div>
+          <div class="dark-tint"></div>
+          <div style="position: absolute; left: 20px; right: 20px; bottom: 22px; display: flex; flex-direction: column; gap: 10px">
+            <span class="pill" style="background: #FFE600; color: #0B0B0B; align-self: flex-start">A internet não esquece</span>
+            <h3 class="H" style="font-size: 40px">Há <span class="y">10 anos</span>, [o episódio que viralizou]</h3>
+          </div>
+        </div><div class="cap">C · “A internet não esquece”</div></div>
+      </div>
+    </section>
+
+    <!-- 12 MATÉRIA COMPLETA -->
+    <section class="sec">
+      <div class="sech"><span class="H m" style="font-size: 48px">12</span><span class="H" style="font-size: 48px">Matéria completa</span><span class="S" style="font-size: 14px; color: #3D3A40">Único formato com botão para abrir</span></div>
+      <div class="row3">
+        <div><div class="cd" style="background: #FFFFFF; color: #0B0B0B">
+          <div style="height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; border-bottom: 1px solid #E4E0DA"><span class="S" style="font-size: 13px; font-weight: 700">← Voltar</span><img src="/_blob/9fe17d0ca2e0ab1f3909c41f5c97f484" alt="poptime" class="logo" style="height: 16px; filter: brightness(0)"></div>
+          <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+            <span class="pill" style="background: #FF21ED; color: #0B0B0B; align-self: flex-start">Opinião impopular</span>
+            <h3 class="H" style="font-size: 40px">O pop perdeu suas grandes <span class="m">divas</span>?</h3>
+            <div class="S" style="display: flex; align-items: center; gap: 8px; font-size: 12px"><div data-picture-slot class="ph" style="width: 28px; height: 28px; border-radius: 14px"></div><b>Luiz</b> · 4 min</div>
+            <div data-picture-slot class="ph" style="height: 170px; border-radius: 14px">Foto da matéria</div>
+          </div>
+        </div><div class="cap">A · Topo</div></div>
+        <div><div class="cd" style="background: #FFFFFF; color: #0B0B0B">
+          <div style="padding: 22px 18px; display: flex; flex-direction: column; gap: 12px">
+            <p class="S" style="margin: 0; font-size: 14px; line-height: 1.6">Toda década teve a sua: a artista que parava o país com um clipe, uma performance, uma era inteira.</p>
+            <h4 class="H" style="font-size: 28px">Intertítulo em <span class="m">Thunder</span></h4>
+            <p class="S" style="margin: 0; font-size: 14px; line-height: 1.6">Sem um lugar onde todo mundo assiste à mesma coisa, fica difícil existir consenso.</p>
+            <div style="background: #0B0B0B; color: #FFFFFF; border-radius: 14px; padding: 16px"><div class="H6 m" style="font-size: 60px; line-height: .6; height: 26px">“</div><div class="H6" style="font-size: 30px">A diva não sumiu. O que sumiu foi o <span class="y">horário nobre</span>.</div></div>
+          </div>
+        </div><div class="cap">B · Corpo + destaque</div></div>
+        <div><div class="cd" style="background: #FFFFFF; color: #0B0B0B">
+          <div style="padding: 22px 18px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+            <div style="background: #F2F0EC; border-radius: 14px; padding: 14px"><div class="S" style="font-size: 12px; font-weight: 800"><span class="m">DANIEL RESPONDE</span></div><div class="S" style="font-size: 13px; line-height: 1.5; margin-top: 4px">[Contraponto curto]</div></div>
+            <div class="H" style="font-size: 28px">Termômetro <span class="m">POP</span></div>
+            <div style="display: flex; gap: 6px"><div class="opt" style="flex: 1; justify-content: center; background: #F2F0EC; font-size: 12px">Concordo</div><div class="opt" style="flex: 1; justify-content: center; background: #FF21ED; font-size: 12px">Em partes</div><div class="opt" style="flex: 1; justify-content: center; background: #F2F0EC; font-size: 12px">Discordo</div></div>
+            <div style="flex: 1"></div>
+            <div class="S" style="font-size: 10px; font-weight: 700; letter-spacing: 1.2px; color: #6A6670">PUBLICIDADE</div>
+            <div data-picture-slot class="ph" style="height: 110px; border-radius: 12px; background: #E4E0DA; color: #6A6670">Fim de matéria</div>
+          </div>
+        </div><div class="cap">C · Fim com termômetro e anúncio</div></div>
+      </div>
+    </section>
+
+    <!-- 13 PUBLICIDADE -->
+    <section class="sec">
+      <div class="sech"><span class="H m" style="font-size: 48px">13</span><span class="H" style="font-size: 48px">Publicidade</span><span class="S" style="font-size: 14px; color: #3D3A40">Sempre identificada, nunca imitando manchete</span></div>
+      <div class="row3">
+        <div><div class="cd" style="background: #E4E0DA; color: #0B0B0B">
+          <div style="padding: 14px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px">
+            <div class="S" style="font-size: 10px; font-weight: 700; letter-spacing: 1.2px; color: #6A6670">PUBLICIDADE</div>
+            <div data-picture-slot class="ph" style="flex: 1; border-radius: 14px; background: #D4CFC8; color: #6A6670">Criativo 9:16</div>
+          </div>
+        </div><div class="cap">A · Card no feed</div></div>
+        <div><div class="cd">
+          <div style="position: absolute; top: 14px; left: 14px; right: 14px; display: flex; gap: 3px"><span style="flex: 1; height: 4px; border-radius: 2px; background: #FFFFFF"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: #FFFFFF"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: #FFFFFF"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: #FFFFFF"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.3)"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.3)"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.3)"></span></div>
+          <div style="padding: 36px 14px 14px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px">
+            <div class="S" style="font-size: 10px; font-weight: 700; letter-spacing: 1.2px; color: #A9A5AD">PUBLICIDADE · ENTRE CAPÍTULOS</div>
+            <div data-picture-slot class="ph" style="flex: 1; border-radius: 14px; background: #2A282D">Criativo</div>
+          </div>
+        </div><div class="cap">B · Página no guide</div></div>
+        <div><div class="cd" style="background: #FFFFFF; color: #0B0B0B">
+          <div style="padding: 22px 18px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+            <div style="background: #0B0B0B; color: #FFFFFF; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+              <span class="pill" style="background: #FFE600; color: #0B0B0B; align-self: flex-start">Apresentado por [marca]</span>
+              <div class="H" style="font-size: 30px">POP <span class="m">Awards</span> [ano]</div>
+              <div class="S" style="font-size: 12px; color: #E8E6EA">Patrocínio identificado de uma experiência</div>
+            </div>
+            <div class="S" style="font-size: 10px; font-weight: 700; letter-spacing: 1.2px; color: #6A6670">PUBLICIDADE · 300×250</div>
+            <div data-picture-slot class="ph" style="height: 200px; border-radius: 12px; background: #E4E0DA; color: #6A6670">Meio da matéria</div>
+          </div>
+        </div><div class="cap">C · Patrocínio + display</div></div>
+      </div>
+    </section>
+
+    <!-- REGRAS -->
+    <section class="sec" style="background: #0B0B0B; color: #FFFFFF; border-radius: 28px; padding: 36px; box-sizing: border-box; height: 650px">
+      <h2 class="H" style="font-size: 72px">Regras <span class="y">rápidas</span></h2>
+      <div class="S" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 36px; font-size: 16px; line-height: 1.5">
+        <div><b class="m">01 · Manchete</b><br>Thunder negrito, caixa alta, entrelinha 0,9. Até 9 palavras no card.</div>
+        <div><b class="m">02 · Amarelo</b><br>2 a 3 trechos por manchete: nomes, o verbo de impacto e o gancho.</div>
+        <div><b class="m">03 · Magenta</b><br>Assinatura: aba no topo, barra na base, aspas, chapéu e destaque no claro.</div>
+        <div><b class="m">04 · Texto sobre magenta</b><br>Sempre preto. Nunca amarelo nem branco pequeno.</div>
+        <div><b class="m">05 · Mona Sans</b><br>Linha fina, meta, botões, legendas e corpo da matéria.</div>
+        <div><b class="m">06 · Variação</b><br>No feed, nunca dois cards seguidos com o mesmo fundo.</div>
+        <div><b class="m">07 · Foto</b><br>Rosto grande e recortado; texto vai na faixa preta, não em cima do rosto.</div>
+        <div><b class="m">08 · Publicidade</b><br>Rótulo sempre visível e visual diferente de manchete.</div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2160,"height":6000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>POPTime · app mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.pt{--brand:#FF21ED;font-family:'Mona Sans','Inter',system-ui,sans-serif;color:#FFFFFF;transition:background-color .7s ease}
+button,a,input{font:inherit;color:inherit}
+button,a{cursor:pointer;transition:transform .15s ease,background-color .2s,opacity .2s}
+button:active:not(:disabled),a:active{transform:scale(.97)}
+button:disabled{cursor:default;opacity:.3}
+.sb{scrollbar-width:none}.sb::-webkit-scrollbar{display:none}
+.H{font-family:'Thunder','Barlow Condensed',system-ui,sans-serif;font-weight:800;text-transform:uppercase;line-height:.9;margin:0}
+.H6{font-family:'Thunder','Barlow Condensed',system-ui,sans-serif;font-weight:700;line-height:.92;margin:0}
+.glow{position:absolute;left:-30%;top:22%;width:160%;height:70%;border-radius:50%;filter:blur(70px);opacity:.55;transition:background-color .7s ease;pointer-events:none}
+.topdark{position:absolute;left:0;right:0;top:0;height:130px;background:linear-gradient(to bottom,rgba(0,0,0,.3),rgba(0,0,0,0));pointer-events:none}
+.card{border-radius:26px;position:relative;overflow:hidden;height:100%;box-sizing:border-box;display:flex;flex-direction:column}
+.card::after,.glass::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3);pointer-events:none;z-index:6}
+.media{position:relative;flex:none;overflow:hidden;background:rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-size:11px;color:rgba(255,255,255,.7)}
+.media::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.24);pointer-events:none;z-index:5}
+.media.round{border-radius:20px}
+.fade::before{content:'';position:absolute;left:0;right:0;bottom:-1px;height:58%;background:linear-gradient(to bottom,rgba(0,0,0,0),var(--tone));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 75%);mask-image:linear-gradient(to bottom,transparent,#000 75%);z-index:3;pointer-events:none}
+.badge{position:absolute;left:12px;top:12px;width:32px;height:32px;border-radius:16px;background:rgba(11,11,11,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:4;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.badge::before{content:'';position:absolute;inset:0;background:#FFFFFF;-webkit-mask:var(--ic) center/16px no-repeat;mask:var(--ic) center/16px no-repeat}
+.i-video{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='6' width='13' height='12' rx='2'/><path d='M16 10l5-3v10l-5-3z'/></svg>")}
+.i-gif{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M7 8a4 4 0 1 0 0 8c4 0 6-8 10-8a4 4 0 1 1 0 8c-4 0-6-8-10-8z'/></svg>")}
+.i-audio{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 18V5l11-2v13'/><circle cx='6' cy='18' r='3'/><circle cx='17' cy='16' r='3'/></svg>")}
+.i-photo{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='9' cy='10' r='2'/><path d='M21 16l-5-5-9 8'/></svg>")}
+.i-archive{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg>")}
+.play{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:28px;background:rgba(11,11,11,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);color:#FFFFFF;display:flex;align-items:center;justify-content:center;z-index:4}
+.pill{flex:none;height:34px;padding:0 14px;border:0;border-radius:18px;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:#FFFFFF;font-size:13px;font-weight:600}
+.pill.on{background:#FFFFFF;color:#121014}
+.btn{height:46px;border:0;border-radius:23px;padding:0 18px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;box-sizing:border-box}
+.kick{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+.opt{width:100%;min-height:46px;border:0;border-radius:14px;font-size:15px;font-weight:600;text-align:left;padding:0 14px}
+.bar{position:relative;height:46px;border-radius:14px;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0}
+.bar span{position:relative;height:100%;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:14px;font-weight:600;gap:8px}
+.seg{flex:1;height:3px;border-radius:2px;transition:opacity .3s}
+.slot{height:var(--feedh);box-sizing:border-box;padding:4px 14px 118px;scroll-snap-align:start;scroll-snap-stop:always;position:relative}
+.lift{height:100%;position:relative;z-index:1}
+.author{position:absolute;top:12px;right:12px;z-index:7;height:36px;padding:0 12px 0 4px;border-radius:18px;display:flex;align-items:center;gap:8px;background:rgba(11,11,11,.42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);color:#FFFFFF;font-size:12px;font-weight:700;white-space:nowrap}
+.av{width:28px;height:28px;border-radius:14px;flex:none;position:relative;overflow:hidden;background:rgba(255,255,255,.25);box-shadow:0 0 0 1.5px rgba(255,255,255,.5)}
+.av + .av{margin-left:-14px}
+.credit{position:absolute;right:10px;bottom:8px;z-index:5;max-width:70%;font-size:9px;font-weight:600;letter-spacing:.2px;color:rgba(255,255,255,.82);text-shadow:0 1px 2px rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.hint{position:absolute;left:0;right:0;bottom:120px;height:56px;display:flex;align-items:flex-end;justify-content:center;gap:8px;padding-bottom:10px;box-sizing:border-box;font-size:13px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;z-index:0}
+.peek .hint{opacity:1}
+.peek .lift{animation:peek 2.2s cubic-bezier(.3,.7,.2,1) .2s 2}
+@keyframes peek{0%,100%{transform:translateY(0)}35%{transform:translateY(-52px)}55%{transform:translateY(-44px)}75%{transform:translateY(0)}}
+@keyframes tossF{0%{transform:translateY(24%) translateX(6%) scale(.88) rotate(5deg);opacity:.4}46%,60%{transform:none;opacity:1}100%{transform:translateY(-26%) translateX(-4%) scale(.84) rotate(-6deg);opacity:.3}}
+@keyframes tossB{0%{transform:translateY(30%) scale(1.06) rotate(-3deg);opacity:.25}46%,60%{transform:none;opacity:1}100%{transform:translateY(-8%) scale(.8);opacity:.2}}
+@supports (animation-timeline: view()){.lift>.card{animation:tossF linear both;animation-timeline:view();animation-range:cover 0% cover 100%}.back .lift>.card{animation-name:tossB}}
+@keyframes openA{from{clip-path:inset(10% 4% 16% 4% round 26px);opacity:.4}to{clip-path:inset(0 0 0 0 round 0);opacity:1}}
+@keyframes closeA{from{clip-path:inset(0 0 0 0 round 0);opacity:1}to{clip-path:inset(10% 4% 16% 4% round 26px);opacity:0}}
+@keyframes heroIn{from{transform:scale(1.12)}to{transform:none}}
+.openA{animation:openA .5s cubic-bezier(.2,.8,.2,1) both}
+.closeA{animation:closeA .32s cubic-bezier(.4,0,.8,.4) both}
+.heroIn{animation:heroIn .9s cubic-bezier(.2,.8,.2,1) both}
+.stage{position:relative;overflow:hidden;transition:background-color .7s ease}
+.app{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes grow{from{width:0}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes toastin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+@keyframes up{0%,100%{transform:translateY(0);opacity:.7}50%{transform:translateY(-6px);opacity:1}}
+.rise{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.pop{animation:pop .3s cubic-bezier(.2,.8,.2,1) both}
+.grow{animation:grow .8s cubic-bezier(.2,.8,.2,1) both;transition:width .5s}
+.sheet{animation:sheet .4s cubic-bezier(.2,.8,.2,1) both}
+.toastin{animation:toastin .3s cubic-bezier(.2,.8,.2,1) both}
+.nudge{display:inline-block;animation:nudge 1.2s ease-in-out infinite}
+.upx{display:inline-block;animation:up 1.3s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="pt stage" style="--feedh: 788px; width: 390px; height: 844px; background-color: {{ bgBase }}">
+  <div class="glow" aria-hidden="true" style="background-color: {{ bgGlow }}"></div>
+  <div class="topdark" aria-hidden="true"></div>
+  <div class="app" style="width: 100%; margin: 0 auto">
+
+  <!-- TOPO: logo central sobre a parte mais escura -->
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 62px; z-index: 3; pointer-events: none; background: linear-gradient(to bottom, {{ fadeA }} 0%, {{ fadeB }} 45%, {{ fadeC }} 100%)"></div>
+  <header style="height: 56px; position: absolute; left: 0; right: 0; top: 0; z-index: 4; display: flex; align-items: center; justify-content: center">
+    <button onClick="{{ goHome }}" aria-label="POPTime, voltar ao início" style="border: 0; background: transparent; padding: 6px; display: flex"><img src="/_blob/9fe17d0ca2e0ab1f3909c41f5c97f484" alt="poptime" style="height: 26px; display: block"></button>
+  </header>
+
+  <!-- FEED -->
+  <div ref="{{ fRef }}" onScroll="{{ fScroll }}" class="sb {{ dirCls }}" style="position: absolute; inset: 0; box-sizing: border-box; padding-top: 56px; scroll-padding-top: 56px; overflow-y: auto; scroll-snap-type: y mandatory; z-index: 1">
+
+    <sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}">
+      <div class="slot">
+        <div class="card glass pop" style="background: rgba(255,255,255,.1); padding: 22px; gap: 14px">
+          <div class="media round" style="height: 240px"><span class="badge i-gif" role="img" aria-label="GIF"></span>GIF de “não achei”</div>
+          <h2 class="H" style="font-size: 44px">Nada por aqui ainda</h2>
+          <p style="margin: 0; font-size: 14px; opacity: .75">Tente outro termo. Em alta agora:</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ suggestions }}" as="sg" hint-placeholder-count="5"><button onClick="{{ sg.pick }}" class="pill">{{ sg.label }}</button></sc-for></div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- GUIDE -->
+    <sc-if value="{{ show.guide }}" hint-placeholder-val="{{ true }}">
+      <div class="slot {{ pk.guide }}">
+        <div class="hint" aria-hidden="true"><span class="upx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"></path></svg></span>Arraste pra cima para ver mais</div>
+        <div class="lift"><article class="card" style="--tone: {{ gTone.bg }}; background: {{ gTone.bg }}; color: {{ gTone.fg }}; transition: background-color .4s, color .4s">
+          <div style="flex: none; height: 44px; box-sizing: border-box; padding: 0 14px; display: flex; align-items: center; gap: 10px">
+            <span class="kick">Guide</span>
+            <div style="flex: 1; display: flex; gap: 3px"><sc-for list="{{ gSegs }}" as="g" hint-placeholder-count="8"><span class="seg" style="background: currentColor; opacity: {{ g.op }}"></span></sc-for></div>
+            <span class="kick">{{ gCount }}</span>
+          </div>
+          <div class="sb" ref="{{ gRef }}" onScroll="{{ gScroll }}" style="flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth">
+
+            <section style="flex: 0 0 100%; height: 100%; box-sizing: border-box; scroll-snap-align: start; padding: 0 12px 16px; display: flex; flex-direction: column; gap: 12px">
+              <div style="position: relative; flex: 1; min-height: 200px; display: flex"><div data-picture-slot class="media round fade" style="flex: 1"><span class="badge i-video" role="img" aria-label="Vídeo"></span><span class="play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l12 7-12 7z"></path></svg></span><sc-if value="{{ hasCr.guide }}" hint-placeholder-val="{{ false }}"><span class="credit">{{ cr.guide }}</span></sc-if>Vídeo ou foto de capa</div><div class="author"><div data-picture-slot class="av"></div><div data-picture-slot class="av"></div><span>Daniel e Luiz</span></div></div>
+              <div style="padding: 0 6px; display: flex; flex-direction: column; gap: 8px">
+                <h2 class="H" style="font-size: 44px">A ascensão e queda dos fandoms</h2>
+                <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 600"><span style="opacity: .75">7 capítulos</span><span>arraste <span class="nudge">→</span></span></div>
+              </div>
+            </section>
+
+            <section style="flex: 0 0 100%; height: 100%; box-sizing: border-box; scroll-snap-align: start; padding: 0 12px 16px; display: flex; flex-direction: column; gap: 12px">
+              <div data-picture-slot class="media round fade" style="height: 220px"><span class="badge i-archive" role="img" aria-label="Foto de arquivo"></span>Foto anos 2000</div>
+              <div class="sb" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 6px; display: flex; flex-direction: column; gap: 10px">
+                <span class="kick" style="opacity: .7">02 · Replay</span>
+                <h3 class="H" style="font-size: 34px">Quando ser fã era divertido</h3>
+                <p style="margin: 0; font-size: 14px; line-height: 1.55; opacity: .85">Fã-clube com carteirinha, fórum de madrugada, pôster de revista na parede. Coleção e encontro, não placar.</p>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{ rx.c1 }}" as="r" hint-placeholder-count="3"><button onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" class="btn" style="height: 34px; font-size: 12px; padding: 0 12px; background: {{ r.bg }}">{{ r.label }} · {{ r.count }}</button></sc-for></div>
+              </div>
+            </section>
+
+            <section style="flex: 0 0 100%; height: 100%; box-sizing: border-box; scroll-snap-align: start; padding: 0 12px 16px; display: flex; flex-direction: column; gap: 12px">
+              <div data-picture-slot class="media round fade" style="height: 190px"><span class="badge i-gif" role="img" aria-label="GIF"></span>GIF ilustrativo</div>
+              <div style="padding: 0 6px; flex: 1; display: flex; flex-direction: column; gap: 10px">
+                <span class="kick" style="opacity: .7">03 · Dados</span>
+                <h3 class="H" style="font-size: 32px">A popularidade virou competição</h3>
+                <div style="flex: 1; min-height: 80px; display: flex; align-items: flex-end; gap: 10px">
+                  <sc-for list="{{ bars }}" as="b" hint-placeholder-count="4"><div style="flex: 1; height: {{ b.h }}%; background: currentColor; opacity: {{ b.op }}; border-radius: 8px 8px 0 0"></div></sc-for>
+                </div>
+                <span style="font-size: 11px; opacity: .7">Gráfico ilustrativo · fonte: [a definir]</span>
+              </div>
+            </section>
+
+            <section style="flex: 0 0 100%; height: 100%; box-sizing: border-box; scroll-snap-align: start; padding: 0 12px 16px; display: flex; flex-direction: column; gap: 8px">
+              <span class="kick" style="opacity: .7; padding-left: 6px">Publicidade</span>
+              <div data-picture-slot class="media round" style="flex: 1">Anúncio entre capítulos</div>
+            </section>
+
+            <section style="flex: 0 0 100%; height: 100%; box-sizing: border-box; scroll-snap-align: start; padding: 0 12px 16px; display: flex; flex-direction: column; gap: 10px">
+              <div data-picture-slot class="media round fade" style="height: 180px"><span class="badge i-gif" role="img" aria-label="GIF"></span>GIF de treta de fã</div>
+              <div style="padding: 0 6px; display: flex; flex-direction: column; gap: 8px">
+                <span class="kick" style="opacity: .7">04 · Enquete</span>
+                <h3 class="H" style="font-size: 30px">Você já brigou na internet por um artista?</h3>
+                <sc-if value="{{ gPoll.open }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ gPoll.options }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" class="opt" style="background: {{ gTone.soft }}">{{ o.label }}</button></sc-for></sc-if>
+                <sc-if value="{{ gPoll.voted }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ gPoll.options }}" as="o" hint-placeholder-count="3"><div class="bar pop" style="background: {{ gTone.soft }}"><i class="grow" style="width: {{ o.pct }}%; background: {{ gTone.fg }}; opacity: {{ o.op }}"></i><span><span>{{ o.label }}{{ o.mark }}</span><span>{{ o.pct }}%</span></span></div></sc-for></sc-if>
+              </div>
+            </section>
+
+            <section style="flex: 0 0 100%; height: 100%; box-sizing: border-box; scroll-snap-align: start; padding: 0 12px 16px; display: flex; flex-direction: column; gap: 10px">
+              <div style="flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+                <button onClick="{{ gVsA }}" aria-pressed="{{ gVsOn.a }}" class="glass" style="position: relative; border: 0; padding: 0; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; background: {{ gTone.soft }}; text-align: left">
+                  <div data-picture-slot class="media" style="flex: 1; width: 100%">Daniel</div>
+                  <div style="padding: 10px 12px"><div class="H" style="font-size: 24px">Daniel {{ gVsPct.a }}</div><div style="font-size: 12px; line-height: 1.4; opacity: .85">Ser fã virou obrigação.</div></div>
+                </button>
+                <button onClick="{{ gVsB }}" aria-pressed="{{ gVsOn.b }}" class="glass" style="position: relative; border: 0; padding: 0; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; background: {{ gTone.soft }}; text-align: left">
+                  <div data-picture-slot class="media" style="flex: 1; width: 100%">Luiz</div>
+                  <div style="padding: 10px 12px"><div class="H" style="font-size: 24px">Luiz {{ gVsPct.b }}</div><div style="font-size: 12px; line-height: 1.4; opacity: .85">A internet só deixou visível.</div></div>
+                </button>
+              </div>
+              <div style="padding: 0 6px"><span class="kick" style="opacity: .7">05 · Versus</span><h3 class="H" style="font-size: 28px; margin-top: 4px">Quem te convenceu? Toque na foto.</h3></div>
+            </section>
+
+            <section style="flex: 0 0 100%; height: 100%; box-sizing: border-box; scroll-snap-align: start; padding: 0 12px 16px; display: flex; flex-direction: column; gap: 12px">
+              <div data-picture-slot class="media round fade" style="flex: 1; min-height: 150px"><span class="badge i-video" role="img" aria-label="Vídeo"></span><span class="play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l12 7-12 7z"></path></svg></span>Trecho em vídeo</div>
+              <div style="padding: 0 6px; display: flex; flex-direction: column; gap: 10px">
+                <span class="kick" style="opacity: .7">06 · Opinião</span>
+                <h3 class="H6" style="font-size: 40px">“O problema não é ser fã. É transformar gosto em disputa.”</h3>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{ rx.c5 }}" as="r" hint-placeholder-count="3"><button onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" class="btn" style="height: 34px; font-size: 12px; padding: 0 12px; background: {{ r.bg }}">{{ r.label }} · {{ r.count }}</button></sc-for></div>
+              </div>
+            </section>
+
+            <section style="flex: 0 0 100%; height: 100%; box-sizing: border-box; scroll-snap-align: start; padding: 0 18px 16px; display: flex; flex-direction: column; gap: 10px">
+              <span class="kick" style="opacity: .7">07 · Comunidade</span>
+              <h3 class="H" style="font-size: 38px">E você, concorda?</h3>
+              <sc-if value="{{ termo.open }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ termo.options }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" class="opt" style="background: {{ gTone.soft }}">{{ o.label }}</button></sc-for></sc-if>
+              <sc-if value="{{ termo.voted }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ termo.options }}" as="o" hint-placeholder-count="3"><div class="bar pop" style="background: {{ gTone.soft }}"><i class="grow" style="width: {{ o.pct }}%; background: {{ gTone.fg }}; opacity: {{ o.op }}"></i><span><span>{{ o.label }}{{ o.mark }}</span><span>{{ o.pct }}%</span></span></div></sc-for></sc-if>
+              <div style="border-radius: 16px; padding: 12px 14px; background: {{ gTone.soft }}"><div style="font-size: 12px; font-weight: 700">@leitor · selecionado</div><div style="font-size: 14px; line-height: 1.45; margin-top: 4px; opacity: .85">[Comentário de leitor selecionado]</div></div>
+              <div style="flex: 1"></div>
+              <button onClick="{{ share }}" class="btn" style="background: {{ gTone.fg }}; color: {{ gTone.bg }}">Compartilhar guide</button>
+            </section>
+          </div>
+        </article></div>
+      </div>
+    </sc-if>
+
+    <!-- ENQUETE -->
+    <sc-if value="{{ show.decada }}" hint-placeholder-val="{{ true }}">
+      <div class="slot {{ pk.decada }}">
+        <div class="hint" aria-hidden="true"><span class="upx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"></path></svg></span>Arraste pra cima para ver mais</div>
+        <div class="lift"><article class="card" style="--tone: {{ t.decada.bg }}; background: {{ t.decada.bg }}; color: {{ t.decada.fg }}">
+          <div data-picture-slot class="media fade" style="flex: 1; min-height: 200px"><span class="badge i-gif" role="img" aria-label="GIF"></span>GIF da enquete</div>
+          <div style="padding: 4px 18px 18px; display: flex; flex-direction: column; gap: 8px">
+            <span class="kick" style="opacity: .7">Enquete · sem cadastro</span>
+            <h2 class="H" style="font-size: 40px">Qual foi a melhor década do pop?</h2>
+            <sc-if value="{{ decada.open }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ decada.options }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" class="opt" style="background: {{ t.decada.soft }}">{{ o.label }}</button></sc-for></sc-if>
+            <sc-if value="{{ decada.voted }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ decada.options }}" as="o" hint-placeholder-count="3"><div class="bar pop" style="background: {{ t.decada.soft }}"><i class="grow" style="width: {{ o.pct }}%; background: {{ t.decada.fg }}; opacity: {{ o.op }}"></i><span><span>{{ o.label }}{{ o.mark }}</span><span>{{ o.pct }}%</span></span></div></sc-for></sc-if>
+          </div>
+        </article></div>
+      </div>
+    </sc-if>
+
+    <!-- MATÉRIA -->
+    <sc-if value="{{ show.divas }}" hint-placeholder-val="{{ true }}">
+      <div class="slot {{ pk.divas }}">
+        <div class="hint" aria-hidden="true"><span class="upx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"></path></svg></span>Arraste pra cima para ver mais</div>
+        <div class="lift"><article class="card" style="--tone: {{ t.divas.bg }}; background: {{ t.divas.bg }}; color: {{ t.divas.fg }}">
+          <div data-picture-slot class="media fade" style="flex: 1; min-height: 220px"><span class="badge i-photo" role="img" aria-label="Foto"></span><sc-if value="{{ hasCr.divas }}" hint-placeholder-val="{{ false }}"><span class="credit">{{ cr.divas }}</span></sc-if>Foto da matéria</div>
+          <div class="author"><div data-picture-slot class="av"></div><span>Luiz</span></div>
+          <div style="padding: 4px 18px 18px; display: flex; flex-direction: column; gap: 10px">
+            <span class="kick" style="opacity: .7">Opinião impopular · 4 min</span>
+            <h2 class="H" style="font-size: 42px">O pop perdeu suas grandes divas?</h2>
+            <p style="margin: 0; font-size: 14px; line-height: 1.5; opacity: .85">Toda década teve a sua. Hoje são mil estrelas em mil telas.</p>
+            <button onClick="{{ openOpinion }}" class="btn" style="background: {{ t.divas.fg }}; color: {{ t.divas.bg }}">Ler matéria completa</button>
+          </div>
+        </article></div>
+      </div>
+    </sc-if>
+
+    <!-- FLASH -->
+    <sc-if value="{{ show.flash }}" hint-placeholder-val="{{ true }}">
+      <div class="slot {{ pk.flash }}">
+        <div class="hint" aria-hidden="true"><span class="upx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"></path></svg></span>Arraste pra cima para ver mais</div>
+        <div class="lift"><article class="card" style="--tone: {{ t.flash.bg }}; background: {{ t.flash.bg }}; color: {{ t.flash.fg }}">
+          <div data-picture-slot class="media fade" style="flex: 1; min-height: 220px"><span class="badge i-video" role="img" aria-label="Vídeo"></span><span class="play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l12 7-12 7z"></path></svg></span><sc-if value="{{ hasCr.flash }}" hint-placeholder-val="{{ false }}"><span class="credit">{{ cr.flash }}</span></sc-if>Vídeo do anúncio</div>
+          <div class="author"><div data-picture-slot class="av"></div><span>Daniel</span></div>
+          <div style="padding: 4px 18px 18px; display: flex; flex-direction: column; gap: 10px">
+            <span class="kick" style="opacity: .7">Flash · há 2 h</span>
+            <h2 class="H" style="font-size: 38px">[Artista] confirma turnê no Brasil</h2>
+            <div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.4">
+              <div style="display: flex; gap: 10px"><span style="width: 6px; height: 6px; border-radius: 3px; background: currentColor; margin-top: 7px; flex: none"></span>[Datas e cidades]</div>
+              <div style="display: flex; gap: 10px"><span style="width: 6px; height: 6px; border-radius: 3px; background: currentColor; margin-top: 7px; flex: none"></span>[Venda de ingressos]</div>
+              <div style="display: flex; gap: 10px"><span style="width: 6px; height: 6px; border-radius: 3px; background: currentColor; margin-top: 7px; flex: none"></span>[O que esperar do show]</div>
+            </div>
+          </div>
+        </article></div>
+      </div>
+    </sc-if>
+
+    <!-- PUBLICIDADE -->
+    <sc-if value="{{ show.ad }}" hint-placeholder-val="{{ true }}">
+      <div class="slot {{ pk.ad }}">
+        <div class="hint" aria-hidden="true"><span class="upx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"></path></svg></span>Arraste pra cima para ver mais</div>
+        <div class="lift"><article class="card" style="background: rgba(255,255,255,.08); padding: 12px; gap: 8px">
+          <span class="kick" style="opacity: .6; padding-left: 4px">Publicidade</span>
+          <div data-picture-slot class="media round" style="flex: 1">Criativo 9:16 · foto, GIF ou vídeo</div>
+        </article></div>
+      </div>
+    </sc-if>
+
+    <!-- VERSUS -->
+    <sc-if value="{{ show.vs }}" hint-placeholder-val="{{ true }}">
+      <div class="slot {{ pk.vs }}">
+        <div class="hint" aria-hidden="true"><span class="upx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"></path></svg></span>Arraste pra cima para ver mais</div>
+        <div class="lift"><article class="card" style="--tone: {{ t.vs.bg }}; background: {{ t.vs.bg }}; color: {{ t.vs.fg }}">
+          <div style="flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px">
+            <button onClick="{{ vsA }}" aria-pressed="{{ vsOn.a }}" style="border: 0; padding: 0; display: flex; flex-direction: column; background: transparent; text-align: left">
+              <div data-picture-slot class="media fade" style="flex: 1; width: 100%">Foto Daniel</div>
+              <div style="padding: 12px 14px; background: {{ vsBg.a }}; transition: background-color .3s"><div class="H" style="font-size: 26px">Daniel {{ vsPct.a }}</div><div style="font-size: 12px; line-height: 1.4; opacity: .85">O novo nunca ganha espaço.</div></div>
+            </button>
+            <button onClick="{{ vsB }}" aria-pressed="{{ vsOn.b }}" style="border: 0; padding: 0; display: flex; flex-direction: column; background: transparent; text-align: left">
+              <div data-picture-slot class="media fade" style="flex: 1; width: 100%">Foto Luiz</div>
+              <div style="padding: 12px 14px; background: {{ vsBg.b }}; transition: background-color .3s"><div class="H" style="font-size: 26px">Luiz {{ vsPct.b }}</div><div style="font-size: 12px; line-height: 1.4; opacity: .85">Apresenta um clássico de novo.</div></div>
+            </button>
+          </div>
+          <div style="padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 6px">
+            <span class="kick" style="opacity: .7">Daniel vs. Luiz · {{ vsHint }}</span>
+            <h2 class="H" style="font-size: 34px">Remake é falta de ideia ou homenagem?</h2>
+          </div>
+        </article></div>
+      </div>
+    </sc-if>
+
+    <!-- QUIZ -->
+    <sc-if value="{{ show.quiz }}" hint-placeholder-val="{{ true }}">
+      <div class="slot {{ pk.quiz }}">
+        <div class="hint" aria-hidden="true"><span class="upx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"></path></svg></span>Arraste pra cima para ver mais</div>
+        <div class="lift"><article class="card" style="--tone: {{ t.quiz.bg }}; background: {{ t.quiz.bg }}; color: {{ t.quiz.fg }}">
+          <sc-if value="{{ qPlaying }}" hint-placeholder-val="{{ true }}">
+            <div data-picture-slot class="media fade" style="height: 170px"><span class="badge i-gif" role="img" aria-label="GIF"></span>GIF da pergunta</div>
+            <div style="flex: 1; padding: 4px 18px 18px; display: flex; flex-direction: column; gap: 8px">
+              <span class="kick" style="opacity: .7">POP Quiz diário · {{ qNum }}/5</span>
+              <h2 class="H" style="font-size: 30px">{{ q.text }}</h2>
+              <div style="flex: 1"></div>
+              <sc-for list="{{ q.opts }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.pick }}" class="opt" style="background: {{ o.bg }}; color: {{ o.fg }}; display: flex; justify-content: space-between; align-items: center"><span>{{ o.label }}</span><span style="font-size: 12px; font-weight: 700">{{ o.tag }}</span></button></sc-for>
+              <sc-if value="{{ qAnswered }}" hint-placeholder-val="{{ false }}"><button onClick="{{ qNext }}" class="btn pop" style="background: {{ t.quiz.fg }}; color: {{ t.quiz.bg }}">{{ qNextLabel }}</button></sc-if>
+            </div>
+          </sc-if>
+          <sc-if value="{{ qDone }}" hint-placeholder-val="{{ false }}">
+            <div data-picture-slot class="media fade" style="height: 240px"><span class="badge i-gif" role="img" aria-label="GIF"></span>GIF de comemoração</div>
+            <div style="flex: 1; padding: 4px 18px 18px; display: flex; flex-direction: column; gap: 6px">
+              <span class="kick" style="opacity: .7">Seu resultado de hoje</span>
+              <div class="H pop" style="font-size: 130px">{{ qScore }}/5</div>
+              <div class="H6" style="font-size: 28px">{{ qVerdict }}</div>
+              <div style="flex: 1"></div>
+              <div style="display: flex; gap: 8px"><button onClick="{{ shareQuiz }}" class="btn" style="flex: 1; background: {{ t.quiz.fg }}; color: {{ t.quiz.bg }}">Compartilhar</button><button onClick="{{ quizReset }}" class="btn" style="flex: 1; background: {{ t.quiz.soft }}">De novo</button></div>
+            </div>
+          </sc-if>
+        </article></div>
+      </div>
+    </sc-if>
+
+    <!-- RANKING -->
+    <sc-if value="{{ show.ranking }}" hint-placeholder-val="{{ true }}">
+      <div class="slot {{ pk.ranking }}">
+        <div class="hint" aria-hidden="true"><span class="upx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"></path></svg></span>Arraste pra cima para ver mais</div>
+        <div class="lift"><article class="card" style="background: {{ t.ranking.bg }}; color: {{ t.ranking.fg }}; padding: 18px; gap: 10px">
+          <span class="kick" style="opacity: .7">Ranking da comunidade</span>
+          <h2 class="H" style="font-size: 38px">Top 5 do pop da semana</h2>
+          <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px">
+            <button onClick="{{ rk.r0.pick }}" style="display: flex; align-items: center; gap: 12px; border: 0; border-radius: 16px; background: {{ rk.r0.bg }}; padding: 6px 12px 6px 6px; text-align: left"><div data-picture-slot class="media" style="width: 58px; height: 58px; border-radius: 12px; font-size: 9px"><span class="badge i-audio" role="img" aria-label="Prévia em áudio" style="left: 13px; top: 13px"></span></div><span class="H" style="font-size: 32px; width: 20px">1</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">[Música 1]</span><span style="display: block; font-size: 12px; opacity: .7">[Artista]</span></span><span style="font-size: 12px; font-weight: 700">{{ rk.r0.action }}</span></button>
+            <button onClick="{{ rk.r1.pick }}" style="display: flex; align-items: center; gap: 12px; border: 0; border-radius: 16px; background: {{ rk.r1.bg }}; padding: 6px 12px 6px 6px; text-align: left"><div data-picture-slot class="media" style="width: 58px; height: 58px; border-radius: 12px; font-size: 9px"><span class="badge i-audio" role="img" aria-label="Prévia em áudio" style="left: 13px; top: 13px"></span></div><span class="H" style="font-size: 32px; width: 20px">2</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">[Música 2]</span><span style="display: block; font-size: 12px; opacity: .7">[Artista]</span></span><span style="font-size: 12px; font-weight: 700">{{ rk.r1.action }}</span></button>
+            <button onClick="{{ rk.r2.pick }}" style="display: flex; align-items: center; gap: 12px; border: 0; border-radius: 16px; background: {{ rk.r2.bg }}; padding: 6px 12px 6px 6px; text-align: left"><div data-picture-slot class="media" style="width: 58px; height: 58px; border-radius: 12px; font-size: 9px"><span class="badge i-audio" role="img" aria-label="Prévia em áudio" style="left: 13px; top: 13px"></span></div><span class="H" style="font-size: 32px; width: 20px">3</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">[Música 3]</span><span style="display: block; font-size: 12px; opacity: .7">[Artista]</span></span><span style="font-size: 12px; font-weight: 700">{{ rk.r2.action }}</span></button>
+            <button onClick="{{ rk.r3.pick }}" style="display: flex; align-items: center; gap: 12px; border: 0; border-radius: 16px; background: {{ rk.r3.bg }}; padding: 6px 12px 6px 6px; text-align: left"><div data-picture-slot class="media" style="width: 58px; height: 58px; border-radius: 12px; font-size: 9px"><span class="badge i-audio" role="img" aria-label="Prévia em áudio" style="left: 13px; top: 13px"></span></div><span class="H" style="font-size: 32px; width: 20px">4</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">[Música 4]</span><span style="display: block; font-size: 12px; opacity: .7">[Artista]</span></span><span style="font-size: 12px; font-weight: 700">{{ rk.r3.action }}</span></button>
+            <button onClick="{{ rk.r4.pick }}" style="display: flex; align-items: center; gap: 12px; border: 0; border-radius: 16px; background: {{ rk.r4.bg }}; padding: 6px 12px 6px 6px; text-align: left"><div data-picture-slot class="media" style="width: 58px; height: 58px; border-radius: 12px; font-size: 9px"><span class="badge i-audio" role="img" aria-label="Prévia em áudio" style="left: 13px; top: 13px"></span></div><span class="H" style="font-size: 32px; width: 20px">5</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">[Música 5]</span><span style="display: block; font-size: 12px; opacity: .7">[Artista]</span></span><span style="font-size: 12px; font-weight: 700">{{ rk.r4.action }}</span></button>
+          </div>
+        </article></div>
+      </div>
+    </sc-if>
+
+    <!-- ÁLBUM -->
+    <sc-if value="{{ show.album }}" hint-placeholder-val="{{ true }}">
+      <div class="slot {{ pk.album }}">
+        <div class="hint" aria-hidden="true"><span class="upx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"></path></svg></span>Arraste pra cima para ver mais</div>
+        <div class="lift"><article class="card" style="--tone: {{ t.album.bg }}; background: {{ t.album.bg }}; color: {{ t.album.fg }}">
+          <div style="position: relative; flex: 1; min-height: 0; display: flex">
+            <div data-picture-slot class="media fade" style="flex: 1"><span class="badge i-audio" role="img" aria-label="Prévia em áudio"></span>Capa do álbum</div>
+            <div class="author"><div data-picture-slot class="av"></div><span>Luiz</span></div>
+            <div class="H" style="position: absolute; right: 14px; bottom: 14px; width: 64px; height: 64px; border-radius: 32px; background: {{ t.album.bg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 4"><span style="font-size: 28px">[x]</span><span style="font-family: 'Mona Sans', sans-serif; font-size: 9px; font-weight: 800">NOTA</span></div>
+          </div>
+          <div style="padding: 4px 18px 18px; display: flex; flex-direction: column; gap: 8px">
+            <div><span class="kick" style="opacity: .7">Álbum da semana · crítica</span><h2 class="H" style="font-size: 32px; margin-top: 4px">[Álbum] · [Artista]</h2></div>
+            <div role="radiogroup" aria-label="Sua nota de 1 a 5" style="display: flex; gap: 6px">
+              <sc-for list="{{ stars }}" as="st" hint-placeholder-count="5"><button onClick="{{ st.pick }}" role="radio" aria-checked="{{ st.on }}" aria-label="{{ st.aria }}" style="flex: 1; height: 44px; border: 0; border-radius: 12px; background: {{ st.bg }}; color: {{ st.fg }}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="{{ st.fill }}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg></button></sc-for>
+            </div>
+            <span style="font-size: 12px; opacity: .75">{{ albumAvg }}</span>
+          </div>
+        </article></div>
+      </div>
+    </sc-if>
+
+    <!-- BBB -->
+    <sc-if value="{{ show.bbb }}" hint-placeholder-val="{{ true }}">
+      <div class="slot {{ pk.bbb }}">
+        <div class="hint" aria-hidden="true"><span class="upx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"></path></svg></span>Arraste pra cima para ver mais</div>
+        <div class="lift"><article class="card" style="--tone: {{ t.bbb.bg }}; background: {{ t.bbb.bg }}; color: {{ t.bbb.fg }}">
+          <div style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px">
+            <button onClick="{{ bbbA }}" aria-pressed="{{ bbbOn.a }}" style="border: 0; padding: 0; display: flex; flex-direction: column; background: transparent"><div data-picture-slot class="media fade" style="flex: 1; width: 100%">Foto A</div><div style="padding: 10px 6px; background: {{ bbbBg.a }}; transition: background-color .3s"><div style="font-size: 12px; font-weight: 700">Participante A</div><div class="H" style="font-size: 24px">{{ bbbPct.a }}</div></div></button>
+            <button onClick="{{ bbbB }}" aria-pressed="{{ bbbOn.b }}" style="border: 0; padding: 0; display: flex; flex-direction: column; background: transparent"><div data-picture-slot class="media fade" style="flex: 1; width: 100%">Foto B</div><div style="padding: 10px 6px; background: {{ bbbBg.b }}; transition: background-color .3s"><div style="font-size: 12px; font-weight: 700">Participante B</div><div class="H" style="font-size: 24px">{{ bbbPct.b }}</div></div></button>
+            <button onClick="{{ bbbC }}" aria-pressed="{{ bbbOn.c }}" style="border: 0; padding: 0; display: flex; flex-direction: column; background: transparent"><div data-picture-slot class="media fade" style="flex: 1; width: 100%">Foto C</div><div style="padding: 10px 6px; background: {{ bbbBg.c }}; transition: background-color .3s"><div style="font-size: 12px; font-weight: 700">Participante C</div><div class="H" style="font-size: 24px">{{ bbbPct.c }}</div></div></button>
+          </div>
+          <div style="padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 8px">
+            <span class="kick" style="opacity: .7">POP Reality · paredão</span>
+            <h2 class="H" style="font-size: 36px">Quem você quer que saia?</h2>
+            <span style="font-size: 11px; opacity: .7">Toque na foto. Opinião de quem votou na POPTime, não o voto oficial.</span>
+            
+          </div>
+        </article></div>
+      </div>
+    </sc-if>
+
+    <!-- RADAR -->
+    <sc-if value="{{ show.radar }}" hint-placeholder-val="{{ true }}">
+      <div class="slot {{ pk.radar }}">
+        <div class="hint" aria-hidden="true"><span class="upx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"></path></svg></span>Arraste pra cima para ver mais</div>
+        <div class="lift"><article class="card" style="background: {{ t.radar.bg }}; color: {{ t.radar.fg }}; padding: 18px 0 16px; gap: 12px">
+          <div style="padding: 0 18px"><span class="kick" style="opacity: .7">Radar · indicações</span><h2 class="H" style="font-size: 38px; margin-top: 4px">3 coisas para esta semana</h2></div>
+          <div class="sb" style="flex: 1; min-height: 0; display: flex; gap: 10px; overflow-x: auto; padding: 0 18px; scroll-snap-type: x mandatory">
+            <div style="flex: 0 0 78%; scroll-snap-align: center; display: flex; flex-direction: column; gap: 10px"><div data-picture-slot class="media round" style="flex: 1"><span class="badge i-audio" role="img" aria-label="Áudio"></span>Capa</div><div><div class="kick" style="opacity: .7">01 · Para ouvir</div><div class="H" style="font-size: 26px">[Álbum da semana]</div></div></div>
+            <div style="flex: 0 0 78%; scroll-snap-align: center; display: flex; flex-direction: column; gap: 10px"><div data-picture-slot class="media round" style="flex: 1"><span class="badge i-video" role="img" aria-label="Trailer"></span><span class="play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l12 7-12 7z"></path></svg></span>Pôster ou trailer</div><div><div class="kick" style="opacity: .7">02 · Para maratonar</div><div class="H" style="font-size: 26px">[Série da semana]</div></div></div>
+            <div style="flex: 0 0 78%; scroll-snap-align: center; display: flex; flex-direction: column; gap: 10px"><div data-picture-slot class="media round" style="flex: 1"><span class="badge i-gif" role="img" aria-label="GIF"></span>GIF viral</div><div><div class="kick" style="opacity: .7">03 · A internet não esquece</div><div class="H" style="font-size: 26px">[Curiosidade]</div></div></div>
+          </div>
+        </article></div>
+      </div>
+    </sc-if>
+  </div>
+
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 118px; z-index: 14; pointer-events: none; background: linear-gradient(to top, {{ fadeA }} 0%, {{ fadeB }} 62%, {{ fadeC }} 100%)"></div>
+
+  <!-- PÍLULAS + BUSCA (perto dos dedos) -->
+  <div style="position: absolute; left: 0; right: 0; bottom: 12px; z-index: 15; display: flex; flex-direction: column; gap: 8px">
+    <sc-if value="{{ notSearching }}" hint-placeholder-val="{{ true }}">
+      <div class="sb" style="height: 34px; display: flex; gap: 6px; overflow-x: auto; padding: 0 14px">
+        <sc-for list="{{ chips }}" as="c" hint-placeholder-count="6"><button onClick="{{ c.pick }}" class="pill {{ c.cls }}">{{ c.label }}</button></sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ searching }}" hint-placeholder-val="{{ false }}">
+      <div class="pop" style="height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px">
+        <span style="font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ resultCount }} “{{ query }}”</span>
+        <button onClick="{{ clearSearch }}" class="pill" style="flex: none">Voltar ao início</button>
+      </div>
+    </sc-if>
+    <label style="margin: 0 14px; height: 44px; box-sizing: border-box; border-radius: 22px; background: rgba(255,255,255,.88); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); color: #121014; padding: 0 4px 0 14px; display: flex; align-items: center; gap: 8px; position: relative">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="flex: none; opacity: .55"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Buscar no POPTime</span>
+      <input type="search" value="{{ query }}" onChange="{{ onQuery }}" placeholder="Buscar artista, assunto, BBB…" style="flex: 1; min-width: 0; border: 0; background: transparent; color: #121014; font-size: 14px; outline: none">
+      <sc-if value="{{ searching }}" hint-placeholder-val="{{ false }}"><button onClick="{{ clearSearch }}" aria-label="Limpar busca e voltar ao início" class="pop" style="width: 36px; height: 36px; border: 0; border-radius: 18px; background: rgba(18,16,20,.08); color: #121014; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if>
+    </label>
+  </div>
+
+  <!-- MATÉRIA COMPLETA -->
+  <sc-if value="{{ inOpinion }}" hint-placeholder-val="{{ false }}">
+    <div class="{{ opAnim }}" style="--tone: {{ opBg }}; position: absolute; inset: 0; z-index: 30; background: {{ opBg }}; color: #FFFFFF; display: flex; flex-direction: column">
+      <article class="sb" onScroll="{{ readScroll }}" style="flex: 1; min-height: 0; overflow-y: auto; position: relative">
+        <div style="position: relative"><div data-picture-slot class="media fade heroIn" style="height: 380px"><span class="badge i-photo" role="img" aria-label="Foto" style="top: 64px"></span><sc-if value="{{ hasCr.hero }}" hint-placeholder-val="{{ false }}"><span class="credit">{{ cr.hero }}</span></sc-if>Mídia de abertura</div><div class="author" style="top: 64px"><div data-picture-slot class="av"></div><span>Luiz</span></div></div>
+        <div style="padding: 0 20px 40px; margin-top: -70px; position: relative; z-index: 4; display: flex; flex-direction: column; gap: 16px">
+          <span class="kick" style="opacity: .75">Opinião impopular · 4 min</span>
+          <h1 class="H rise" style="font-size: 50px">O pop perdeu suas grandes divas?</h1>
+          <p style="margin: 0; font-size: 17px; line-height: 1.65; opacity: .92">Toda década teve a sua: a artista que parava o país com um clipe, uma performance, uma era inteira. Hoje o pop tem mais estrelas do que nunca, só que espalhadas em mil telas ao mesmo tempo.</p>
+          <div data-picture-slot class="media round fade" style="height: 210px"><span class="badge i-gif" role="img" aria-label="GIF"></span><sc-if value="{{ hasCr.gif }}" hint-placeholder-val="{{ false }}"><span class="credit">{{ cr.gif }}</span></sc-if>GIF no meio do texto</div>
+          <p style="margin: 0; font-size: 17px; line-height: 1.65; opacity: .92">Talvez o que tenha mudado não sejam as divas, e sim o palco. Sem um lugar onde todo mundo assiste à mesma coisa, fica difícil existir consenso.</p>
+          <div style="display: flex; flex-direction: column; gap: 6px"><span class="kick" style="opacity: .6">Publicidade</span><div data-picture-slot class="media round" style="height: 130px">Anúncio no meio da matéria</div></div>
+          <blockquote class="H6 glass" style="position: relative; margin: 0; font-size: 34px; padding: 20px; border-radius: 20px; background: rgba(255,255,255,.1)">“A diva não sumiu. O que sumiu foi o horário nobre.”</blockquote>
+          <p style="margin: 0; font-size: 17px; line-height: 1.65; opacity: .92">A pergunta, então, é outra: a gente ainda quer um ícone que fale com todo mundo, ou prefere o nicho que fala só com a gente?</p>
+          <div data-picture-slot class="media round fade" style="height: 220px"><span class="badge i-video" role="img" aria-label="Vídeo"></span><span class="play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l12 7-12 7z"></path></svg></span><sc-if value="{{ hasCr.video }}" hint-placeholder-val="{{ false }}"><span class="credit">{{ cr.video }}</span></sc-if>Vídeo incorporado</div>
+          <div style="font-size: 14px; font-weight: 700">Termômetro POP</div>
+          <sc-if value="{{ termoDivas.open }}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 6px"><sc-for list="{{ termoDivas.options }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" class="btn" style="flex: 1; padding: 0; background: rgba(255,255,255,.12)">{{ o.label }}</button></sc-for></div></sc-if>
+          <sc-if value="{{ termoDivas.voted }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ termoDivas.options }}" as="o" hint-placeholder-count="3"><div class="bar pop" style="background: rgba(255,255,255,.1)"><i class="grow" style="width: {{ o.pct }}%; background: #FFFFFF; opacity: {{ o.op }}"></i><span><span>{{ o.label }}{{ o.mark }}</span><span>{{ o.pct }}%</span></span></div></sc-for></sc-if>
+          <div style="display: flex; flex-direction: column; gap: 6px"><span class="kick" style="opacity: .6">Publicidade</span><div data-picture-slot class="media round" style="height: 90px">Anúncio de fim de matéria</div></div>
+        </div>
+      </article>
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 3px; z-index: 9; background: rgba(255,255,255,.15)"><div style="height: 100%; width: {{ readPct }}%; background: #FFFFFF; transition: width .15s linear"></div></div>
+      <div role="status" aria-label="{{ readAria }}" class="glass" style="position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 9; height: 34px; padding: 0 14px; border-radius: 17px; display: flex; align-items: center; gap: 8px; background: rgba(11,11,11,.45); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font-size: 12px; font-weight: 700; white-space: nowrap">
+        <svg width="18" height="18" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5"></circle><circle cx="18" cy="18" r="15" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-dasharray="{{ readDash }}" transform="rotate(-90 18 18)"></circle></svg>{{ readLabel }}
+      </div>
+      <div style="position: absolute; left: 0; right: 0; top: 0; height: 56px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(to bottom, rgba(0,0,0,.6), rgba(0,0,0,0)); z-index: 8">
+        <button onClick="{{ closeView }}" aria-label="Voltar" class="glass" style="position: relative; width: 40px; height: 40px; border: 0; border-radius: 20px; background: rgba(11,11,11,.35); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+        <img src="/_blob/9fe17d0ca2e0ab1f3909c41f5c97f484" alt="poptime" style="height: 20px">
+        <button onClick="{{ share }}" aria-label="Compartilhar" class="glass" style="position: relative; width: 40px; height: 40px; border: 0; border-radius: 20px; background: rgba(11,11,11,.35); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5"></path><path d="M5 13v7h14v-7"></path></svg></button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ needConsent }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Privacidade" class="toastin glass" style="position: absolute; left: 14px; right: 14px; bottom: 100px; z-index: 50; background: rgba(255,255,255,.92); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); color: #121014; border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+      <div class="H" style="font-size: 26px">Sem cadastro, sem rastro</div>
+      <p style="margin: 0; font-size: 13px; line-height: 1.45; color: #5F5A63">Votos e progresso ficam só neste aparelho. Medição e anúncios personalizados só com seu ok (LGPD).</p>
+      <div style="display: flex; gap: 8px"><button onClick="{{ consentEssential }}" class="btn" style="flex: 1; background: rgba(18,16,20,.08)">Só essenciais</button><button onClick="{{ consentAll }}" class="btn" style="flex: 1; background: #121014; color: #FFFFFF">Aceitar tudo</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" class="toastin" style="position: absolute; left: 24px; right: 24px; top: 64px; z-index: 60; background: rgba(255,255,255,.92); color: #121014; border-radius: 16px; padding: 13px 16px; font-size: 14px; font-weight: 600; text-align: center">{{ toast }}</div>
+  </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"colors":{"editor":"enum","options":["presets","neutro"],"default":"presets"},"$preview":{"width":390,"height":844}}'>
+// PAUSADO (dez/2026): as abas "Brinque" (POP Lab · 7 experiências, arquivo Lab.dc.html)
+// e "Reality" (Central BBB, arquivo BBB.dc.html) saíram do canvas e do app por enquanto.
+// Os arquivos continuam no projeto para retomar depois. O card de paredão do feed segue
+// ativo, só sem o link para a Central BBB.
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { consent: null, view: 'none', gIdx: 0, chip: 0, query: '', votes: {}, reacts: {}, rank: null, qi: 0, qSel: null, qScore: 0, qDone: false, albumStars: 0, toast: '', active: 0, idle: false, closing: false, dir: 'fwd', readPct: 0 };
+    this.fRef = (el) => { this._f = el; };
+    this.gRef = (el) => { this._g = el; };
+  }
+  componentDidMount() {
+    try { const raw = window.localStorage.getItem('poptime-proto-v7'); if (raw) this.setState(JSON.parse(raw)); } catch (e) {}
+    this.armIdle();
+    this._onKey = (e) => { const tg = (e.target && e.target.tagName) || ''; if (tg === 'INPUT') return; if (e.key === 'ArrowDown') { e.preventDefault(); this.step(1); } if (e.key === 'ArrowUp') { e.preventDefault(); this.step(-1); } if (e.key === 'Escape' && this.state.view !== 'none') this.closeOp(); };
+    window.addEventListener('keydown', this._onKey);
+  }
+  closeOp() { if (this.state.closing) return; this.setState({ closing: true }); clearTimeout(this._c); this._c = setTimeout(() => { this.setState({ view: 'none', closing: false }); this.armIdle(); }, 300); }
+  componentDidUpdate() {
+    const s = this.state;
+    if (s.consent === null) return;
+    try { window.localStorage.setItem('poptime-proto-v7', JSON.stringify({ consent: s.consent, votes: s.votes, reacts: s.reacts, rank: s.rank, qi: s.qi, qSel: s.qSel, qScore: s.qScore, qDone: s.qDone, albumStars: s.albumStars })); } catch (e) {}
+  }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._idle); clearTimeout(this._c); window.removeEventListener('keydown', this._onKey); }
+  step(dir) { const el = this._f; if (!el || this.state.view !== 'none') return; el.scrollBy({ top: dir * (el.clientHeight - 56), behavior: 'smooth' }); }
+  armIdle(ms) { clearTimeout(this._idle); this._idle = setTimeout(() => { this.setState({ idle: true }); this._idle = setTimeout(() => { this.setState({ idle: false }); this.armIdle(25000); }, 4800); }, ms || 4000); }
+  say(m) { this.setState({ toast: m }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2400); }
+  toTop() { if (this._f) this._f.scrollTop = 0; this.setState({ active: 0, idle: false }); this.armIdle(); }
+  mix(hex, base, amt) {
+    const p = (h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16));
+    const a = p(hex), b = p(base);
+    return '#' + a.map((v, i) => Math.round(v * amt + b[i] * (1 - amt)).toString(16).padStart(2, '0')).join('');
+  }
+  rgba(hex, a) { const v = [1, 3, 5].map((i) => parseInt(hex.substr(i, 2), 16)); return 'rgba(' + v.join(',') + ',' + a + ')'; }
+  data() {
+    return {
+      labels: { fixa: ['Sim, ainda é', 'Não mais', 'Depende da edição'], decada: ['Anos 2000', 'Anos 2010', 'Anos 2020'], termoDivas: ['Concordo', 'Em partes', 'Discordo'], vsFeed: ['Daniel', 'Luiz'], gPoll: ['Sim, várias vezes', 'Uma vez só', 'Nunca'], gVs: ['Daniel', 'Luiz'], termo: ['Concordo', 'Em partes', 'Discordo'], bbb: ['Participante A', 'Participante B', 'Participante C'] },
+      bases: { fixa: [620, 280, 190], decada: [412, 538, 297], termoDivas: [221, 340, 189], vsFeed: [276, 301], gPoll: [388, 214, 190], gVs: [260, 244], termo: [302, 265, 98], bbb: [1840, 1215, 2390] },
+      quiz: [
+        { q: 'Em que ano estreou o Big Brother Brasil?', o: ['2000', '2002', '2004', '2006'], c: 1 },
+        { q: 'Quem lançou "Bad Romance"?', o: ['Katy Perry', 'Rihanna', 'Lady Gaga', 'Kesha'], c: 2 },
+        { q: 'Qual filme venceu o Oscar de Melhor Filme na cerimônia de 2020?', o: ['Coringa', '1917', 'Parasita', 'Ford vs Ferrari'], c: 2 },
+        { q: 'Com qual música Anitta chegou ao topo do ranking global do Spotify em 2022?', o: ['Girl from Rio', 'Envolver', 'Vai Malandra', 'Downtown'], c: 1 },
+        { q: 'Qual álbum da Beyoncé saiu de surpresa em dezembro de 2013?', o: ['4', 'Lemonade', 'Beyoncé', 'Renaissance'], c: 2 }
+      ],
+      order: ['guide', 'decada', 'divas', 'flash', 'ad', 'vs', 'quiz', 'ranking', 'album', 'bbb', 'radar'],
+      cards: {
+        guide: { cats: ['alta', 'internet'], kw: 'guide fandoms fã fãs cultura streaming daniel luiz internet', tone: 'lilac' },
+        decada: { cats: ['musica'], kw: 'enquete década pop anos 2000 2010 2020 música', tone: 'sunset' },
+        divas: { cats: ['alta', 'musica'], kw: 'opinião impopular divas pop luiz música matéria', tone: 'wine' },
+        flash: { cats: ['alta', 'musica'], kw: 'flash notícia turnê show brasil ingressos música', tone: 'graphite' },
+        ad: { cats: [], kw: '', tone: 'graphite' },
+        vs: { cats: ['alta', 'cinema'], kw: 'versus remake cinema filme daniel luiz', tone: 'sky' },
+        quiz: { cats: ['realities', 'musica', 'cinema'], kw: 'quiz bbb big brother lady gaga oscar parasita anitta beyoncé', tone: 'lemon' },
+        ranking: { cats: ['musica', 'alta'], kw: 'ranking top 5 músicas semana comunidade', tone: 'mint' },
+        album: { cats: ['musica'], kw: 'álbum da semana nota crítica luiz música', tone: 'coral' },
+        bbb: { cats: ['realities', 'alta'], kw: 'bbb big brother paredão reality participante', tone: 'ocean' },
+        radar: { cats: ['musica', 'cinema', 'internet'], kw: 'radar série álbum internet indicação semana trailer', tone: 'sand' }
+      },
+      guideTones: ['lilac', 'lemon', 'mint', 'graphite', 'coral', 'sky', 'wine', 'sand']
+    };
+  }
+  norm(t) { return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  vote(key, i) { this.setState({ votes: Object.assign({}, this.state.votes, { [key]: i }) }); }
+  poll(key) {
+    const d = this.data();
+    const v = this.state.votes[key];
+    const voted = v !== undefined && v !== null;
+    const counts = d.bases[key].map((c, i) => c + (v === i ? 1 : 0));
+    const total = counts.reduce((a, b) => a + b, 0);
+    return { voted: voted, open: !voted, total: total, totalLabel: total.toLocaleString('pt-BR') + ' votos fictícios',
+      options: d.labels[key].map((l, i) => ({ label: l, pct: Math.round(counts[i] * 100 / total), mark: v === i ? '  ✓' : '', op: v === i ? 0.42 : 0.16, pick: () => this.vote(key, i) })) };
+  }
+  react(ch, i) { const r = Object.assign({}, this.state.reacts); r[ch] = r[ch] === i ? null : i; this.setState({ reacts: r }); }
+  renderVals() {
+    const s = this.state;
+    const d = this.data();
+    const dk = (bg) => ({ bg: bg, fg: '#121014', soft: 'rgba(18,16,20,.10)' });
+    const lt = (bg) => ({ bg: bg, fg: '#FFFFFF', soft: 'rgba(255,255,255,.16)' });
+    const P = { sunset: dk('#FF7A45'), sky: lt('#3B63F5'), mint: dk('#34D399'), lilac: dk('#B9A6FF'), wine: lt('#6E1A36'), sand: dk('#EEE2CC'), graphite: lt('#24212A'), lemon: dk('#E6F04D'), coral: dk('#FF8FA3'), ocean: lt('#0E5E6F') };
+    const neutral = (this.props.colors || 'presets') === 'neutro';
+    const tone = (name) => neutral ? P.graphite : P[name];
+    const t = {};
+    Object.keys(d.cards).forEach((k) => { t[k] = tone(d.cards[k].tone); });
+    const gTone = tone(d.guideTones[s.gIdx] || 'lilac');
+
+    const chipDefs = [['Para você', null], ['Em alta', 'alta'], ['Música', 'musica'], ['Realities', 'realities'], ['Cinema', 'cinema'], ['Internet', 'internet']];
+    const q = this.norm(s.query.trim());
+    const f = chipDefs[s.chip][1];
+    const show = {};
+    let count = 0;
+    Object.keys(d.cards).forEach((k) => {
+      const c = d.cards[k];
+      const ok = q ? (!!c.kw && this.norm(c.kw).indexOf(q) >= 0) : (f === null || c.cats.indexOf(f) >= 0);
+      show[k] = ok; if (ok && c.kw) count++;
+    });
+    const noResults = !!q && count === 0;
+    const visible = d.order.filter((k) => show[k]);
+    const activeKey = visible[Math.min(s.active, Math.max(0, visible.length - 1))];
+    const activeTone = noResults || !activeKey ? P.graphite : (activeKey === 'guide' ? gTone : t[activeKey]);
+    const base = '#0B0B0B';
+
+    const rx = {};
+    [1, 5].forEach((i) => {
+      const mine = s.reacts['c' + i];
+      rx['c' + i] = ['Real demais', 'Hmm', 'Discordo'].map((l, j) => ({ label: l, count: 40 + ((i * 53 + j * 31) % 120) + (mine === j ? 1 : 0), on: mine === j, bg: mine === j ? 'rgba(127,127,127,.45)' : gTone.soft, pick: () => this.react('c' + i, j) }));
+    });
+
+    const qq = d.quiz[s.qi];
+    const qOpts = qq.o.map((o, i) => {
+      let bg = t.quiz.soft, fg = t.quiz.fg, tag = '';
+      if (s.qSel !== null) {
+        if (i === qq.c) { bg = t.quiz.fg; fg = t.quiz.bg; tag = 'certa ✓'; }
+        else if (i === s.qSel) { bg = 'rgba(127,127,127,.35)'; tag = 'sua resposta'; }
+      }
+      return { label: o, bg: bg, fg: fg, tag: tag, pick: () => { if (this.state.qSel !== null) return; this.setState({ qSel: i, qScore: this.state.qScore + (i === qq.c ? 1 : 0) }); } };
+    });
+    const verdicts = ['Bora pro Radar!', 'Esquenta que melhora', 'Na média do pop', 'Fã de carteirinha', 'Quase enciclopédia', 'Lenda do pop'];
+
+    const aBase = [6, 11, 38, 71, 44];
+    const aCounts = aBase.map((c, i) => c + (s.albumStars === i + 1 ? 1 : 0));
+    const aTotal = aCounts.reduce((x, y) => x + y, 0);
+    const aAvg = aCounts.reduce((acc, c, i) => acc + c * (i + 1), 0) / aTotal;
+
+    const vs = this.poll('vsFeed'), gvs = this.poll('gVs'), bbb = this.poll('bbb');
+    const sel = (on, tn) => on ? (tn.fg === '#FFFFFF' ? 'rgba(255,255,255,.28)' : 'rgba(18,16,20,.18)') : tn.soft;
+    const rk = {};
+    [0, 1, 2, 3, 4].forEach((i) => { rk['r' + i] = { bg: s.rank === i ? (t.ranking.fg === '#FFFFFF' ? 'rgba(255,255,255,.28)' : 'rgba(18,16,20,.16)') : t.ranking.soft, action: s.rank === i ? 'seu voto ✓' : '+1', pick: () => this.setState({ rank: this.state.rank === i ? null : i }) }; });
+
+    return {
+      bgBase: this.mix(activeTone.bg, base, 0.3),
+      bgGlow: activeTone.bg,
+      fadeA: this.rgba(this.mix(activeTone.bg, base, 0.3), 0.96), fadeB: this.rgba(this.mix(activeTone.bg, base, 0.3), 0.7), fadeC: this.rgba(this.mix(activeTone.bg, base, 0.3), 0),
+      goHome: () => { this.setState({ query: '', chip: 0, view: 'none' }); this.toTop(); },
+      t: t, gTone: gTone,
+      fScroll: (e) => {
+        const el = e.currentTarget;
+        const i = Math.round(el.scrollTop / Math.max(1, el.clientHeight - 56));
+        const dir = el.scrollTop >= (this._lastTop || 0) ? 'fwd' : 'back'; this._lastTop = el.scrollTop;
+        if (dir !== this.state.dir) this.setState({ dir: dir });
+        if (i !== this.state.active || this.state.idle) this.setState({ active: i, idle: false });
+        this.armIdle(4000);
+      },
+      pk: (() => { const o = {}; d.order.forEach((k) => { o[k] = ''; }); const on = s.idle && s.view === 'none' && s.consent !== null && !s.toast; visible.forEach((k, i) => { o[k] = on && i === s.active && i < visible.length - 1 ? 'peek' : ''; }); return o; })(),
+
+      chips: chipDefs.map((c, i) => ({ label: c[0], cls: s.chip === i ? 'on' : '', pick: () => { this.setState({ chip: i }); this.toTop(); } })),
+      query: s.query, searching: !!q, notSearching: !q,
+      onQuery: (e) => { this.setState({ query: e.target.value }); this.toTop(); },
+      clearSearch: () => { this.setState({ query: '', chip: 0 }); this.toTop(); },
+      resultCount: count + (count === 1 ? ' resultado para' : ' resultados para'),
+      noResults: noResults,
+      suggestions: ['BBB', 'divas', 'remake', 'quiz', 'turnê'].map((x) => ({ label: x, pick: () => { this.setState({ query: x }); this.toTop(); } })),
+      fRef: this.fRef, show: show, dirCls: s.dir === 'back' ? 'back' : '',
+      fixa: this.poll('fixa'),
+      go: (() => { const o = {}; d.order.forEach((k) => { o[k] = () => { if (this.state.query || this.state.chip !== 0) this.setState({ query: '', chip: 0 }); setTimeout(() => { const el = this._f; const idx = d.order.indexOf(k); if (el) el.scrollTo({ top: idx * (el.clientHeight - 56), behavior: 'smooth' }); }, 30); }; }); return o; })(),
+
+      gRef: this.gRef,
+      gScroll: (e) => { const el = e.currentTarget; const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth)); if (i !== this.state.gIdx) this.setState({ gIdx: i }); this.armIdle(); },
+      gSegs: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ op: i <= s.gIdx ? 1 : 0.25 })),
+      gCount: (s.gIdx + 1) + '/8',
+      bars: [{ h: 30, op: 0.25 }, { h: 48, op: 0.45 }, { h: 72, op: 0.7 }, { h: 96, op: 1 }],
+      rx: rx,
+      gVsA: () => this.vote('gVs', 0), gVsB: () => this.vote('gVs', 1),
+      gVsOn: { a: s.votes.gVs === 0, b: s.votes.gVs === 1 },
+      gVsPct: { a: gvs.voted ? '· ' + gvs.options[0].pct + '%' : '', b: gvs.voted ? '· ' + gvs.options[1].pct + '%' : '' },
+
+      decada: this.poll('decada'), termoDivas: this.poll('termoDivas'), gPoll: this.poll('gPoll'), termo: this.poll('termo'),
+      vsA: () => this.vote('vsFeed', 0), vsB: () => this.vote('vsFeed', 1),
+      vsOn: { a: s.votes.vsFeed === 0, b: s.votes.vsFeed === 1 },
+      vsBg: { a: sel(s.votes.vsFeed === 0, t.vs), b: sel(s.votes.vsFeed === 1, t.vs) },
+      vsPct: { a: vs.voted ? '· ' + vs.options[0].pct + '%' : '', b: vs.voted ? '· ' + vs.options[1].pct + '%' : '' },
+      vsHint: vs.voted ? vs.totalLabel : 'toque na foto',
+
+      bbbA: () => this.vote('bbb', 0), bbbB: () => this.vote('bbb', 1), bbbC: () => this.vote('bbb', 2),
+      bbbOn: { a: s.votes.bbb === 0, b: s.votes.bbb === 1, c: s.votes.bbb === 2 },
+      bbbBg: { a: sel(s.votes.bbb === 0, t.bbb), b: sel(s.votes.bbb === 1, t.bbb), c: sel(s.votes.bbb === 2, t.bbb) },
+      bbbPct: { a: bbb.voted ? bbb.options[0].pct + '%' : 'votar', b: bbb.voted ? bbb.options[1].pct + '%' : 'votar', c: bbb.voted ? bbb.options[2].pct + '%' : 'votar' },
+
+      rk: rk,
+      qPlaying: !s.qDone, qDone: s.qDone, qNum: s.qi + 1,
+      q: { text: qq.q, opts: qOpts }, qAnswered: s.qSel !== null,
+      qNextLabel: s.qi >= 4 ? 'Ver resultado' : 'Próxima pergunta',
+      qNext: () => { if (this.state.qi >= 4) this.setState({ qDone: true }); else this.setState({ qi: this.state.qi + 1, qSel: null }); },
+      qScore: s.qScore, qVerdict: verdicts[s.qScore],
+      quizReset: () => this.setState({ qi: 0, qSel: null, qScore: 0, qDone: false }),
+      shareQuiz: () => this.say('Card do resultado pronto para stories e WhatsApp'),
+
+      stars: [1, 2, 3, 4, 5].map((n) => ({ on: s.albumStars === n, aria: n + (n === 1 ? ' estrela' : ' estrelas'), bg: n <= s.albumStars ? t.album.fg : t.album.soft, fg: n <= s.albumStars ? t.album.bg : t.album.fg, fill: n <= s.albumStars ? 'currentColor' : 'none', pick: () => this.setState({ albumStars: n }) })),
+      albumAvg: s.albumStars ? 'Comunidade: ' + aAvg.toFixed(1).replace('.', ',') + '/5 · ' + aTotal + ' notas fictícias' : 'Dê sua nota para ver a média da comunidade.',
+
+      share: () => this.say('Link copiado · poptime.com.br/…?utm_source=share'),
+      cr: { guide: 'Vídeo: [crédito]', divas: 'Foto: [agência / fotógrafo]', flash: '', hero: 'Foto: [agência / fotógrafo]', gif: 'GIF: [fonte]', video: '' },
+      hasCr: { guide: true, divas: true, flash: false, hero: true, gif: true, video: false },
+      inOpinion: s.view === 'opinion',
+      readScroll: (e) => { const el = e.currentTarget; const max = Math.max(1, el.scrollHeight - el.clientHeight); const p = Math.max(0, Math.min(100, Math.round(el.scrollTop * 100 / max))); if (p !== this.state.readPct) this.setState({ readPct: p }); },
+      readPct: s.readPct, readLabel: s.readPct >= 100 ? 'Leitura concluída' : s.readPct + '% lido', readAria: s.readPct + '% da matéria lido',
+      readDash: (s.readPct * 0.9425).toFixed(1) + ' 94.25',
+      opBg: this.mix(t.divas.bg, base, 0.45),
+      openOpinion: () => this.setState({ view: 'opinion', idle: false, readPct: 0 }),
+      closeView: () => this.closeOp(),
+      opAnim: s.closing ? 'closeA' : 'openA',
+      needConsent: s.consent === null && s.view === 'none',
+      consentAll: () => { this.setState({ consent: 'all' }); this.armIdle(); },
+      consentEssential: () => { this.setState({ consent: 'essential' }); this.armIdle(); },
+      hasToast: !!s.toast, toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>
