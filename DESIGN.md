@@ -154,6 +154,7 @@ Ficam registrados aqui; qualquer outro desvio é bug.
 |---|---|---|
 | Aviso de privacidade | “LGPD” é link sublinhado para `/privacidade` | exigência legal de política acessível |
 | Teclado | anel de foco `:focus-visible` | acessibilidade |
+| Busca | botão “×” nativo do Chromium escondido (fica só o do design) | evitava dois botões de limpar |
 | Fonte de título | Barlow Condensed até chegarem os arquivos da Thunder | licença pendente |
 | Comunidade (guide) | caixa “@leitor · selecionado” só aparece se o editor preencher | não há comentários |
 | Paredão | sem link para a Central BBB | aba pausada |

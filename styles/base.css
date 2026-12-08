@@ -139,3 +139,4 @@ body{overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-a
 .poprow{display:flex;align-items:center;gap:12px;border:0;background:transparent;padding:6px;border-radius:14px;text-align:left;color:inherit;width:100%}
 .poprow:hover{background:rgba(255,255,255,.08)}
 .media[data-playing]>.play{opacity:0;transition:opacity .3s}
+.pt input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
