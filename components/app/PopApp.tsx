@@ -1,0 +1,392 @@
+'use client';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { FeedCtx, type FeedCtxValue } from './context';
+import { stageColors, PRESETS, type Tone } from '@/lib/color';
+import { expandQuery, matches } from '@/lib/search';
+import type { AdCreative, AppSettings, PollRef, PopularItem } from '@/lib/content/types';
+import { initStore, refreshVoted, setConsent, useStore } from '@/lib/client/store';
+import { enableAnalytics, track } from '@/lib/client/analytics';
+import { MediaBox } from '@/components/base/Media';
+import { PollOptions } from '@/components/blocks/PollOptions';
+import { AdSlot } from '@/components/blocks/AdSlot';
+import { ArticleOverlay } from './ArticleOverlay';
+
+export interface SlotMeta {
+  id: string;
+  slug?: string;
+  format: string;
+  cats: string[];
+  /** texto pesquisável (palavras-chave + título) */
+  text: string;
+  tone: Tone;
+  isAd: boolean;
+  /** chaves de votação do card (para atualizar contagens de quem já votou) */
+  pollKeys: string[];
+}
+
+interface Props {
+  meta: SlotMeta[];
+  settings: AppSettings;
+  popular: PopularItem[];
+  pinned?: { title: string; poll: PollRef };
+  sideAd?: AdCreative;
+  children: ReactNode;
+  articles: Record<string, { tone: Tone; node: ReactNode; slug: string }>;
+  initialOpen?: string;
+  siteUrl: string;
+}
+
+const LOGO = '/logo-poptime-branco.png';
+const SEARCH_ICON = (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flex: 'none', opacity: 0.55 }}>
+    <circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" />
+  </svg>
+);
+
+export function PopApp({ meta, settings, popular, pinned, sideAd, children, articles, initialOpen, siteUrl }: Props) {
+  const feedRef = useRef<HTMLDivElement>(null);
+  const lastTop = useRef(0);
+  const idleT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const toastT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const raf = useRef(0);
+
+  const [chip, setChip] = useState(0);
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(0);
+  const [dir, setDir] = useState<'fwd' | 'back'>('fwd');
+  const [idle, setIdle] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(initialOpen || null);
+  const [closing, setClosing] = useState(false);
+  const [toastMsg, setToastMsg] = useState('');
+  const [guideTones, setGuideTones] = useState<Record<string, Tone>>({});
+
+  const ready = useStore((s) => s.ready);
+  const consent = useStore((s) => s.consent);
+
+  const pills = useMemo(() => settings.pills.filter((p) => p.visible), [settings.pills]);
+  const hintMs = Math.max(2, settings.hintSeconds) * 1000;
+
+  // ---------- filtro (editoria) e busca ----------
+  const terms = useMemo(() => expandQuery(query, settings.synonyms), [query, settings.synonyms]);
+  const { visible, count } = useMemo(() => {
+    const f = pills[chip] && pills[chip].key !== 'all' ? pills[chip].key : null;
+    const vis: string[] = [];
+    let n = 0;
+    for (const m of meta) {
+      const ok = terms.length
+        ? !m.isAd && matches(m.text, terms)
+        : f === null || m.cats.indexOf(f) >= 0;
+      if (ok) { vis.push(m.id); if (!m.isAd) n++; }
+    }
+    return { visible: vis, count: n };
+  }, [meta, terms, chip, pills]);
+  const visibleSet = useMemo(() => new Set(visible), [visible]);
+  const searching = terms.length > 0;
+  const noResults = searching && count === 0;
+
+  // ---------- dica "arraste pra cima" ----------
+  const armIdle = useCallback((ms?: number) => {
+    clearTimeout(idleT.current);
+    idleT.current = setTimeout(() => {
+      setIdle(true);
+      idleT.current = setTimeout(() => { setIdle(false); armIdle(25000); }, 4800);
+    }, ms || hintMs);
+  }, [hintMs]);
+
+  const say = useCallback((m: string) => {
+    setToastMsg(m);
+    clearTimeout(toastT.current);
+    toastT.current = setTimeout(() => setToastMsg(''), 2400);
+  }, []);
+
+  const toTop = useCallback(() => {
+    const el = feedRef.current;
+    if (el) el.scrollTop = 0;
+    setActive(0); setIdle(false); armIdle();
+  }, [armIdle]);
+
+  // ---------- montagem ----------
+  useEffect(() => {
+    initStore();
+    armIdle();
+    return () => { clearTimeout(idleT.current); clearTimeout(toastT.current); cancelAnimationFrame(raf.current); };
+  }, [armIdle]);
+
+  useEffect(() => {
+    if (!ready) return;
+    refreshVoted(meta.flatMap((m) => m.pollKeys).concat(pinned ? [pinned.poll.key] : []));
+  }, [ready, meta, pinned]);
+
+  useEffect(() => { if (consent === 'all') enableAnalytics(); }, [consent]);
+
+  // ---------- rolagem do feed ----------
+  const onScroll = useCallback(() => {
+    if (raf.current) return;
+    raf.current = requestAnimationFrame(() => {
+      raf.current = 0;
+      const el = feedRef.current;
+      if (!el) return;
+      const i = Math.round(el.scrollTop / Math.max(1, el.clientHeight - 56));
+      const d = el.scrollTop >= lastTop.current ? 'fwd' : 'back';
+      lastTop.current = el.scrollTop;
+      setDir(d);
+      setActive((prev) => {
+        if (prev !== i) track('card_view', { position: i + 1, format: meta.find((m) => m.id === visible[i])?.format });
+        return i;
+      });
+      setIdle(false);
+      armIdle(4000);
+    });
+  }, [armIdle, meta, visible]);
+
+  const step = useCallback((d: number) => {
+    const el = feedRef.current;
+    if (!el || openId) return;
+    el.scrollBy({ top: d * (el.clientHeight - 56), behavior: 'smooth' });
+  }, [openId]);
+
+  const closeArticle = useCallback(() => {
+    if (closing) return;
+    setClosing(true);
+    setTimeout(() => {
+      setOpenId(null); setClosing(false); armIdle();
+      if (initialOpen && window.location.pathname !== '/') window.history.replaceState(null, '', '/');
+    }, 300);
+  }, [closing, armIdle, initialOpen]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tg = (e.target as HTMLElement | null)?.tagName || '';
+      if (tg === 'INPUT' || tg === 'TEXTAREA') return;
+      if (settings.desktopKeys && e.key === 'ArrowDown') { e.preventDefault(); step(1); }
+      if (settings.desktopKeys && e.key === 'ArrowUp') { e.preventDefault(); step(-1); }
+      if (e.key === 'Escape' && openId) closeArticle();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [step, openId, closeArticle, settings.desktopKeys]);
+
+  const go = useCallback((id: string) => {
+    const idx = meta.findIndex((m) => m.id === id);
+    if (idx < 0) return;
+    if (query || chip !== 0) { setQuery(''); setChip(0); }
+    setTimeout(() => {
+      const el = feedRef.current;
+      if (el) el.scrollTo({ top: idx * (el.clientHeight - 56), behavior: 'smooth' });
+    }, 30);
+  }, [meta, query, chip]);
+
+  const goHome = () => { setQuery(''); setChip(0); setOpenId(null); toTop(); };
+
+  // ---------- compartilhar ----------
+  const share = useCallback((path?: string, text?: string) => {
+    const url = new URL(path || window.location.pathname, siteUrl || window.location.origin);
+    url.searchParams.set('utm_source', 'share');
+    const href = url.toString();
+    track('share', { path: url.pathname });
+    const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
+    if (nav.share) { nav.share({ url: href, text }).catch(() => {}); return; }
+    navigator.clipboard?.writeText(href).then(
+      () => say('Link copiado · ' + url.host + url.pathname.replace(/^(.{14}).+$/, '$1…') + '?utm_source=share'),
+      () => say(href),
+    );
+  }, [siteUrl, say]);
+
+  const openArticle = useCallback((id: string) => {
+    setOpenId(id); setIdle(false);
+    track('article_open', { id });
+    const a = articles[id];
+    if (a) window.history.pushState({ article: id }, '', '/' + a.slug);
+  }, [articles]);
+
+  useEffect(() => {
+    const onPop = () => { if (openId) { setOpenId(null); setClosing(false); } };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [openId]);
+
+  const setGuideTone = useCallback((id: string, t: Tone) => {
+    setGuideTones((g) => (g[id] && g[id].bg === t.bg ? g : { ...g, [id]: t }));
+  }, []);
+
+  // ---------- cor do fundo ----------
+  const activeId = visible[Math.min(active, Math.max(0, visible.length - 1))];
+  const activeMeta = meta.find((m) => m.id === activeId);
+  const activeTone = noResults || !activeMeta ? PRESETS.graphite : guideTones[activeMeta.id] || activeMeta.tone;
+  const c = stageColors(activeTone, settings.tintPercent);
+  const bandTop = `linear-gradient(to bottom, ${c.fadeA} 0%, ${c.fadeB} 45%, ${c.fadeC} 100%)`;
+  const bandBottom = `linear-gradient(to top, ${c.fadeA} 0%, ${c.fadeB} 62%, ${c.fadeC} 100%)`;
+
+  const needConsent = ready && consent === null && !openId;
+  const peekOn = idle && !openId && ready && consent !== null && !toastMsg;
+  const peekId = peekOn && active < visible.length - 1 ? activeId : null;
+
+  const ctx: FeedCtxValue = useMemo(() => ({
+    visible: visibleSet, peekId, openArticle, share, toast: say, setGuideTone, bumpIdle: () => armIdle(),
+  }), [visibleSet, peekId, openArticle, share, say, setGuideTone, armIdle]);
+
+  const onQuery = (v: string) => { setQuery(v); toTop(); };
+  const clearSearch = () => { setQuery(''); setChip(0); toTop(); };
+  const resultCount = count + (count === 1 ? ' resultado para' : ' resultados para');
+  useEffect(() => {
+    if (!searching) return;
+    const t = setTimeout(() => track('search', { q_len: query.length, results: count }), 800);
+    return () => clearTimeout(t);
+  }, [searching, query, count]);
+
+  const art = openId ? articles[openId] : null;
+  const stageCls = 'pt stage' + (settings.glass ? '' : ' no-glass') + (settings.photoBlend ? '' : ' no-blend');
+
+  const chipsEl = (cls: string) => pills.map((p, i) => (
+    <button key={p.key} type="button" onClick={() => { setChip(i); toTop(); }} className={cls + (chip === i ? ' on' : '')}>{p.label}</button>
+  ));
+
+  return (
+    <FeedCtx.Provider value={ctx}>
+      <div className={stageCls} style={{ backgroundColor: c.bgBase } as CSSProperties}>
+        <div className="glow" aria-hidden="true" style={{ backgroundColor: c.bgGlow }} />
+        <div className="topdark" aria-hidden="true" />
+        <div className="dtopfade d-only" aria-hidden="true" style={{ background: bandTop }} />
+        <div className="dwrap">
+          {/* ---------- lateral esquerda (desktop) ---------- */}
+          <aside className="dside l d-only" aria-label="Navegação">
+            <button type="button" onClick={goHome} aria-label="POPTime, voltar ao início" style={{ border: 0, background: 'transparent', padding: 0, height: 38, alignSelf: 'flex-start', display: 'flex', alignItems: 'center', position: 'relative', zIndex: 3 }}>
+              <img src={LOGO} alt="poptime" width={103} height={28} style={{ height: 28, width: 'auto', display: 'block' }} />
+            </button>
+            <section className="wcard" style={{ background: '#24212A', color: '#FFFFFF', padding: 12, gap: 8 }}>
+              <label style={{ height: 42, boxSizing: 'border-box', borderRadius: 21, background: 'rgba(255,255,255,.08)', color: '#FFFFFF', padding: '0 4px 0 14px', display: 'flex', alignItems: 'center', gap: 8, position: 'relative' }}>
+                {SEARCH_ICON}
+                <span className="u-hidden-label">Buscar no POPTime</span>
+                <input type="search" value={query} onChange={(e) => onQuery(e.target.value)} placeholder="Buscar artista, assunto, BBB…" enterKeyHint="search" style={{ flex: 1, minWidth: 0, border: 0, background: 'transparent', color: '#FFFFFF', fontSize: 14, outline: 'none' }} />
+                {searching && (
+                  <button type="button" onClick={clearSearch} aria-label="Limpar busca" style={{ width: 34, height: 34, border: 0, borderRadius: 17, background: 'rgba(255,255,255,.1)', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                  </button>
+                )}
+              </label>
+              {searching && <div className="pop" style={{ fontSize: 12, fontWeight: 600, opacity: 0.75, padding: '0 6px' }}>{resultCount} “{query}”</div>}
+              <span className="kick" style={{ opacity: 0.6, padding: '6px 6px 0' }}>Editorias</span>
+              <nav aria-label="Editorias" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>{chipsEl('pill sidepill')}</nav>
+            </section>
+            {sideAd && (
+              <section className="wcard" style={{ color: '#FFFFFF', padding: 10, gap: 6 }}>
+                <span className="kick" style={{ opacity: 0.5, padding: '2px 4px 0' }}>Publicidade</span>
+                <AdSlot creative={sideAd} placement="desktop_side" style={{ height: 250, borderRadius: 12 }} />
+              </section>
+            )}
+            <div style={{ flex: 1 }} />
+            {settings.desktopKeys && <div style={{ fontSize: 12, opacity: 0.6 }}>↑ ↓ trocam de card · Esc fecha a matéria</div>}
+          </aside>
+
+          {/* ---------- coluna do app ---------- */}
+          <div className="app">
+            <div className="m-only" aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 62, zIndex: 3, pointerEvents: 'none', background: bandTop }} />
+            <header style={{ height: 56, position: 'absolute', left: 0, right: 0, top: 0, zIndex: 4, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <button type="button" className="m-only" onClick={goHome} aria-label="POPTime, voltar ao início" style={{ border: 0, background: 'transparent', padding: 6, display: 'flex' }}>
+                <img src={LOGO} alt="poptime" width={95} height={26} style={{ height: 26, width: 'auto', display: 'block' }} />
+              </button>
+            </header>
+
+            <main
+              ref={feedRef}
+              onScroll={onScroll}
+              className={'sb' + (settings.toss ? ' toss' : '') + (dir === 'back' ? ' back' : '')}
+              style={{ position: 'absolute', inset: 0, boxSizing: 'border-box', paddingTop: 56, scrollPaddingTop: 56, overflowY: 'auto', scrollSnapType: 'y mandatory', zIndex: 1 }}
+              aria-label="Feed"
+            >
+              {noResults && (
+                <div className="slot">
+                  <div className="card glass pop" style={{ background: 'rgba(255,255,255,.1)', padding: 22, gap: 14 }}>
+                    <MediaBox className="round" style={{ height: 240 }} media={{ kind: 'gif', label: 'GIF de “não achei”' }} />
+                    <h2 className="H" style={{ fontSize: 44 }}>Nada por aqui ainda</h2>
+                    <p style={{ margin: 0, fontSize: 14, opacity: 0.75 }}>Tente outro termo. Em alta agora:</p>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                      {settings.noResultSuggestions.map((sg) => (
+                        <button key={sg} type="button" onClick={() => { setQuery(sg); toTop(); }} className="pill">{sg}</button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+              {children}
+            </main>
+
+            <div className="m-only" aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 118, zIndex: 14, pointerEvents: 'none', background: bandBottom }} />
+
+            {/* pílulas + busca, perto dos dedos */}
+            <div className="m-only" style={{ position: 'absolute', left: 0, right: 0, bottom: 12, zIndex: 15, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {!searching ? (
+                <nav aria-label="Editorias" className="sb" style={{ height: 34, display: 'flex', gap: 6, overflowX: 'auto', padding: '0 14px' }}>{chipsEl('pill')}</nav>
+              ) : (
+                <div className="pop" style={{ height: 34, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '0 14px' }}>
+                  <span style={{ fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{resultCount} “{query}”</span>
+                  <button type="button" onClick={clearSearch} className="pill" style={{ flex: 'none' }}>Voltar ao início</button>
+                </div>
+              )}
+              <label style={{ margin: '0 14px', height: 44, boxSizing: 'border-box', borderRadius: 22, background: 'rgba(255,255,255,.88)', WebkitBackdropFilter: 'blur(18px)', backdropFilter: 'blur(18px)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.6)', color: '#121014', padding: '0 4px 0 14px', display: 'flex', alignItems: 'center', gap: 8, position: 'relative' }}>
+                {SEARCH_ICON}
+                <span className="u-hidden-label">Buscar no POPTime</span>
+                <input type="search" value={query} onChange={(e) => onQuery(e.target.value)} placeholder="Buscar artista, assunto, BBB…" enterKeyHint="search" style={{ flex: 1, minWidth: 0, border: 0, background: 'transparent', color: '#121014', fontSize: 14, outline: 'none' }} />
+                {searching && (
+                  <button type="button" onClick={clearSearch} aria-label="Limpar busca e voltar ao início" className="pop" style={{ width: 36, height: 36, border: 0, borderRadius: 18, background: 'rgba(18,16,20,.08)', color: '#121014', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                  </button>
+                )}
+              </label>
+            </div>
+
+            {art && (
+              <ArticleOverlay tone={art.tone} closing={closing} onClose={closeArticle} onShare={() => share('/' + art.slug)}>
+                {art.node}
+              </ArticleOverlay>
+            )}
+
+            {needConsent && (
+              <div role="dialog" aria-label="Privacidade" className="toastin glass consent" style={{ position: 'absolute', left: 14, right: 14, bottom: 100, zIndex: 50, background: 'rgba(255,255,255,.92)', WebkitBackdropFilter: 'blur(18px)', backdropFilter: 'blur(18px)', color: '#121014', borderRadius: 22, padding: 18, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div className="H" style={{ fontSize: 26 }}>Sem cadastro, sem rastro</div>
+                <p style={{ margin: 0, fontSize: 13, lineHeight: 1.45, color: '#5F5A63' }}>Votos e progresso ficam só neste aparelho. Medição e anúncios personalizados só com seu ok (<a href="/privacidade" style={{ color: 'inherit', textDecorationThickness: 1, textUnderlineOffset: 2 }}>LGPD</a>).</p>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button type="button" onClick={() => { setConsent('essential'); armIdle(); }} className="btn" style={{ flex: 1, background: 'rgba(18,16,20,.08)' }}>Só essenciais</button>
+                  <button type="button" onClick={() => { setConsent('all'); armIdle(); }} className="btn" style={{ flex: 1, background: '#121014', color: '#FFFFFF' }}>Aceitar tudo</button>
+                </div>
+              </div>
+            )}
+
+            {toastMsg && (
+              <div role="status" className="toastin" style={{ position: 'absolute', left: 24, right: 24, top: 64, zIndex: 60, background: 'rgba(255,255,255,.92)', color: '#121014', borderRadius: 16, padding: '13px 16px', fontSize: 14, fontWeight: 600, textAlign: 'center' }}>{toastMsg}</div>
+            )}
+          </div>
+
+          {/* ---------- lateral direita (desktop) ---------- */}
+          <aside className="dside d-only" aria-label="Populares e enquete">
+            {popular.length > 0 && (
+              <section className="wcard" style={{ background: '#24212A', color: '#FFFFFF', gap: 4, padding: '14px 12px' }}>
+                <span className="kick" style={{ opacity: 0.7, padding: '4px 6px 0' }}>Populares agora</span>
+                {popular.map((p, i) => (
+                  <button key={p.id} type="button" onClick={() => go(p.id)} className="poprow">
+                    <span className="H" style={{ fontSize: 28, width: 20, opacity: 0.6 }}>{i + 1}</span>
+                    <MediaBox media={p.media} badge={false} credit={false} sizes="52px" placeholder="" style={{ width: 52, height: 52, borderRadius: 12, fontSize: 8 }} />
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <span style={{ display: 'block', fontSize: 11, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase', opacity: 0.6 }}>{p.formatLabel}</span>
+                      <span style={{ display: 'block', fontSize: 14, fontWeight: 600, lineHeight: 1.3 }}>{p.title}</span>
+                    </span>
+                  </button>
+                ))}
+              </section>
+            )}
+            {pinned && (
+              <section className="wcard" style={{ background: '#24212A', color: '#FFFFFF' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 3l5 5-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z" /></svg>
+                  <span className="kick" style={{ opacity: 0.7 }}>Enquete fixada</span>
+                </div>
+                <h3 className="H" style={{ fontSize: 26 }}>{pinned.title}</h3>
+                <PollOptions poll={pinned.poll} variant="fixa" />
+              </section>
+            )}
+          </aside>
+        </div>
+      </div>
+    </FeedCtx.Provider>
+  );
+}

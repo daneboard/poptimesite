@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "poptime",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Sem domínio por enquanto: publica em poptime.<subdomínio>.workers.dev.
+  // Quando o domínio entrar: trocar para "routes" + desligar workers_dev.
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "poptime" }],
+  "r2_buckets": [
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "poptime-cache" },
+    { "binding": "MEDIA", "bucket_name": "poptime-media" }
+  ],
+  "d1_databases": [
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "poptime-tags", "database_id": "cb8b9249-b516-48e0-bcb8-f7db189ddb36" }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  "ratelimits": [
+    { "name": "RL_VOTE", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } },
+    { "name": "RL_LOGIN", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "triggers": { "crons": ["* * * * *", "*/10 * * * *", "17 4 * * *"] },
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://poptime.ayrtondanielcontato.workers.dev"
+  }
+  // Secrets (wrangler secret put …): SUPABASE_URL, SUPABASE_SECRET_KEY, ADMIN_PATH,
+  // DEVICE_HMAC_SECRET, CRON_SECRET, TURNSTILE_SECRET, R2_ACCESS_KEY_ID,
+  // R2_SECRET_ACCESS_KEY, R2_ACCOUNT_ID, GA4_SA_JSON, CF_API_TOKEN
+}
