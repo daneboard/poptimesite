@@ -15,8 +15,7 @@
     { "binding": "MEDIA", "bucket_name": "poptime-media" }
   ],
   "d1_databases": [
-    // criar com: npx wrangler d1 create poptime-tags (e colar o id aqui)
-    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "poptime-tags", "database_id": "00000000-0000-0000-0000-000000000000" }
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "poptime-tags", "database_id": "cb8b9249-b516-48e0-bcb8-f7db189ddb36" }
   ],
   "durable_objects": {
     "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
@@ -29,7 +28,7 @@
   "triggers": { "crons": ["* * * * *", "*/10 * * * *", "17 4 * * *"] },
   "observability": { "enabled": true, "head_sampling_rate": 1 },
   "vars": {
-    "NEXT_PUBLIC_SITE_URL": "https://poptime.workers.dev"
+    "NEXT_PUBLIC_SITE_URL": "https://poptime.ayrtondanielcontato.workers.dev"
   }
   // Secrets (wrangler secret put …): SUPABASE_URL, SUPABASE_SECRET_KEY, ADMIN_PATH,
   // DEVICE_HMAC_SECRET, CRON_SECRET, TURNSTILE_SECRET, R2_ACCESS_KEY_ID,

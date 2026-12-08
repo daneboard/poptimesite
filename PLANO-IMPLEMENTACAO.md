@@ -445,8 +445,8 @@ Cada fase termina com um deploy no staging e uma verificação sua antes de segu
 ### Ainda em aberto
 1. **Anúncio da lateral do desktop:** o design mostra 300×250 e o admin lista 300×600. Implementado 300×250 (igual ao design).
 2. **UOL:** contato e tags dos formatos. Até lá, house ads.
-3. **Supabase:** a organização existente está no plano Pro (projeto novo é cobrado). Usar outra organização gratuita ou criar o projeto nela?
-4. **Cloudflare:** autorizar o conector ou criar um API token (secret `CLOUDFLARE_API_TOKEN`) para o deploy.
+3. ~~**Supabase:** organização~~ → resolvido: org gratuita **poptime**, projeto **poptimesite** (`us-west-2`).
+4. ~~**Cloudflare:** API token~~ → resolvido. Deploy pelo GitHub Actions (`.github/workflows/deploy.yml`), com os segredos `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` no repositório.
 
 ---
 
@@ -457,5 +457,6 @@ Cada fase termina com um deploy no staging e uma verificação sua antes de segu
 | 0–1 Fundação, tokens, componentes base | ✅ Next 16 + OpenNext; build do Worker ok |
 | 2–5 Feed, blocos, matéria, animações | ✅ teste visual contra o protótipo: 22 estados (mobile, votos, busca, matéria, desktop) com diferença ≤ 0,04% |
 | 6 Desktop | ✅ |
-| 7 Banco e API de votos | ✅ migração + 34 testes de comportamento/RLS (`npm run test:db`); falta aplicar num projeto Supabase |
-| 8+ Mídia, Studio, Admin, deploy | ⏳ |
+| 7 Banco e API de votos | ✅ migrações aplicadas no Supabase (poptimesite) + 34 testes de comportamento/RLS (`npm run test:db`). Auth: cadastro público desligado, senha ≥ 12, TOTP ligado |
+| Infra Cloudflare | ✅ R2 `poptime-cache` e `poptime-media`, D1 `poptime-tags` (tabela de tags criada). Site: `https://poptime.ayrtondanielcontato.workers.dev` |
+| 8+ Mídia, Studio, Admin | ⏳ (o Worker roda com os dados de exemplo até o Studio existir; aí entram os secrets `SUPABASE_*`) |

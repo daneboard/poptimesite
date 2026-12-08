@@ -8,7 +8,7 @@ interface __BaseEnv_CloudflareEnv {
 	RL_VOTE: RateLimit;
 	RL_LOGIN: RateLimit;
 	ASSETS: Fetcher;
-	NEXT_PUBLIC_SITE_URL: "https://poptime.workers.dev";
+	NEXT_PUBLIC_SITE_URL: "https://poptime.ayrtondanielcontato.workers.dev";
 	NEXT_CACHE_DO_QUEUE: DurableObjectNamespace<import("./worker").DOQueueHandler>;
 	WORKER_SELF_REFERENCE: Service<typeof import("./worker").default>;
 }
