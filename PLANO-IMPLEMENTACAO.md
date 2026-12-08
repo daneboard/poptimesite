@@ -416,15 +416,46 @@ Cada fase termina com um deploy no staging e uma verificação sua antes de segu
 
 ---
 
-## 13. Decisões em aberto (preciso de você)
+## 13. Decisões
 
-1. **Workers Paid (US$ 5/mês):** posso considerar contratado? (Seção 1.)
-2. **Fonte Thunder:** licença e arquivos `.woff2`. Até lá, Barlow Condensed (igual ao protótipo).
-3. **Comunidade:** o admin modera "Sugestões de pauta" e "Comentários", mas o app **não tem tela** para o leitor enviar nada (a página "Comunidade" do guide só mostra comentários selecionados). Lanço só com a curadoria pelo editor, ou o formulário entra depois com design?
-4. **Páginas sem design:** página do autor (o admin cita "bio que aparece na página do autor") e `/privacidade`. Faço as duas no mesmo sistema visual, de forma mínima, ou ficam para depois? (A política de privacidade é obrigatória para lançar.)
-5. **Anúncio da lateral do desktop:** o design mostra 300×250, mas o admin lista 300×600. Qual vale?
-6. **Tablet (600–1.150 px):** coluna central sem laterais, como proposto na seção 4.4?
-7. **UOL:** contato e tags dos formatos. Até lá, house ads.
-8. **Logo em SVG:** só existe o PNG 458×125. O SVG fica nítido em qualquer tela e é mais leve.
-9. **Domínio:** confirmar `poptime.com.br` (o Studio usa esse) e quem tem acesso ao registro.br.
-10. **Equipe:** e-mails do Daniel e do Luiz para o Access e para os convites do painel.
+### Respondidas (08/12/2026)
+| # | Tema | Decisão | Efeito no plano |
+|---|---|---|---|
+| 1 | Workers Paid | Contratado (US$ 5/mês) | Seção 1 mantida |
+| 2 | Thunder | Seguir com Barlow Condensed até chegarem os arquivos | `--font-title` troca só a fonte, sem mexer em medidas |
+| 3 | Comunidade | **Sem comentários e sem pautas do leitor** | Admin → Comunidade fica só com alertas de voto. A caixa "@leitor · selecionado" do guide só aparece se o editor preencher `highlight` |
+| 4 | Páginas sem design | Seguir o visual existente; regras em **`DESIGN.md`** | `/privacidade` e 404 já feitas; página do autor segue o §4 do DESIGN.md |
+| 5 | Anúncios | **Vários tipos, com cadência no admin** | Ver "Publicidade" abaixo |
+| 6 | Domínio | **Sem domínio por enquanto** (`*.workers.dev`) | Ver "Sem domínio" abaixo |
+| 7 | Equipe | 1 admin inicial, que convida os demais pelo painel | E-mail só em variável de ambiente (`ADMIN_BOOTSTRAP_EMAIL`), nunca no repositório. `npm run admin:bootstrap` |
+| 8 | Logo | PNG atual (sem SVG) | `public/logo-poptime-branco.png` + ícones gerados |
+
+### Publicidade (atualizado)
+- Tipos de campanha: **house, imagem, GIF, vídeo e HTML** (tag de terceiros, UOL inclusive, num iframe `sandbox`, só depois de "Aceitar tudo").
+- Posições: `feed`, `guide_chapter`, `article_mid`, `article_end`, `desktop_side`.
+- Cadência por posição (tabela `ad_placements`): feed com "primeiro anúncio depois de N cards" + "1 a cada M"; guide com "depois do capítulo X"; ligar/desligar por posição.
+- Por campanha: peso (rodízio ponderado a cada 10 min), início/fim, editorias e teto de frequência por dia.
+- Impressão (≥ 50% visível por 1 s) e clique gravados em `ad_stats` via `track_ad`.
+
+### Sem domínio (até o .com.br)
+- O site roda em `poptime.<conta>.workers.dev`. Ficam para quando o domínio chegar: Zaraz (o GA4 entra pelo `gtag` só após consentimento, carregado em idle), Cloudflare Access por caminho, purga de CDN por tag e `media.poptime.com.br`.
+- Enquanto isso, as mídias saem do R2 **pelo próprio Worker** (binding `MEDIA`, `Cache-Control: immutable` + Cache API).
+- A URL secreta do admin + senha + TOTP + Turnstile + rate limit já protegem o painel sem o Access.
+
+### Ainda em aberto
+1. **Anúncio da lateral do desktop:** o design mostra 300×250 e o admin lista 300×600. Implementado 300×250 (igual ao design).
+2. **UOL:** contato e tags dos formatos. Até lá, house ads.
+3. **Supabase:** a organização existente está no plano Pro (projeto novo é cobrado). Usar outra organização gratuita ou criar o projeto nela?
+4. **Cloudflare:** autorizar o conector ou criar um API token (secret `CLOUDFLARE_API_TOKEN`) para o deploy.
+
+---
+
+## 14. Andamento
+
+| Fase | Status |
+|---|---|
+| 0–1 Fundação, tokens, componentes base | ✅ Next 16 + OpenNext; build do Worker ok |
+| 2–5 Feed, blocos, matéria, animações | ✅ teste visual contra o protótipo: 22 estados (mobile, votos, busca, matéria, desktop) com diferença ≤ 0,04% |
+| 6 Desktop | ✅ |
+| 7 Banco e API de votos | ✅ migração + 34 testes de comportamento/RLS (`npm run test:db`); falta aplicar num projeto Supabase |
+| 8+ Mídia, Studio, Admin, deploy | ⏳ |
