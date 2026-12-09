@@ -53,6 +53,19 @@ export function toneFromColor(bg: string): Tone {
   return contrast(bg, INK) >= contrast(bg, '#FFFFFF') ? dk(bg) : lt(bg);
 }
 
+/**
+ * Cor automática pela imagem nas páginas do guide: cada página com foto própria
+ * ganha a cor da foto; a capa sem foto usa a cor do card; as demais mantêm o preset.
+ */
+export function autoPageTones<P extends { type?: unknown; tone?: unknown; media?: unknown }>(pages: P[], cardTone: Tone): P[] {
+  return pages.map((p) => {
+    const c = (p.media as { color?: string } | null | undefined)?.color;
+    if (c) return { ...p, tone: toneFromColor(c) };
+    if (p.type === 'cover') return { ...p, tone: cardTone };
+    return p;
+  });
+}
+
 /** "sel" do protótipo: fundo da opção escolhida em versus/paredão. */
 export function selected(on: boolean, t: Tone): string {
   return on ? (t.fg === '#FFFFFF' ? 'rgba(255,255,255,.28)' : 'rgba(18,16,20,.18)') : t.soft;

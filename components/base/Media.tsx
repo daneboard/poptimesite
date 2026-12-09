@@ -68,6 +68,10 @@ export function MediaBox({
           />
         </picture>
       ) : null}
+      {hasImage && !hasVideo && /(^|\s)fade(\s|$)/.test(className) ? (
+        // desfoque suave só na parte de baixo, por trás do degradê (ver .fadeblur no CSS)
+        <img className="fadeblur" src={media!.thumb || media!.src} alt="" aria-hidden="true" decoding="async" loading={priority ? 'eager' : 'lazy'} />
+      ) : null}
       {b && (
         <span className={'badge ' + b[0]} role="img" aria-label={typeof badge === 'string' ? badge : b[1]} style={badgeStyle} />
       )}

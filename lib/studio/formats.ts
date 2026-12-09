@@ -4,7 +4,7 @@
  * Mídia no rascunho = MediaPick (tem `$media`); no banco vira só {"$media": id}.
  * Cores das páginas do guide ficam como nome do preset ("lilac"); a prévia e o feed trocam pela cor.
  */
-import { PRESETS, toneFromColor, type Tone, type ToneKey } from '@/lib/color';
+import { PRESETS, autoPageTones, toneFromColor, type Tone, type ToneKey } from '@/lib/color';
 import type { Category, ContentCard, Format, Media } from '@/lib/content/types';
 import { isPick, type MediaPick } from './media-types';
 import type { SlotKey } from './slots';
@@ -215,6 +215,7 @@ export function draftToCard(d: Draft, authors: AuthorOpt[]): ContentCard {
   if (d.format === 'guide') {
     // na prévia o espaço de anúncio aparece com o criativo da casa (no ar, sai da campanha ativa)
     data.pages = ((data.pages as Rec[]) || []).map((p) => (p.type === 'ad' ? { ...p, creative: { id: 'previa-ad', kind: 'house', label: 'Anúncio entre capítulos' } } : p));
+    if (d.colorMode === 'auto') data.pages = autoPageTones(data.pages as Rec[], draftTone(d));
   }
   if (d.format === 'quiz') {
     const qs = (data.questions as Rec[]) || [];

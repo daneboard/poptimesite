@@ -1,6 +1,6 @@
 import 'server-only';
 import { db } from '@/lib/supabase/server';
-import { PRESETS, toneFromColor, type Tone, type ToneKey } from '@/lib/color';
+import { PRESETS, autoPageTones, toneFromColor, type Tone, type ToneKey } from '@/lib/color';
 import { assembleFeed, orderFeed } from './feed';
 import { SEED_FEED } from './seed';
 import {
@@ -136,8 +136,11 @@ export async function loadFeedFromDb(opts: { slug?: string } = {}): Promise<Feed
         .map((ca) => ({ id: ca.authors.id, slug: ca.authors.slug, name: ca.authors.name, avatar: ca.authors.avatar_id ? toMedia(media.get(ca.authors.avatar_id)) : undefined }));
       const cover = r.cover_id ? toMedia(media.get(r.cover_id)) : undefined;
       const data = resolve(r.data, media, counts) as Record<string, unknown>;
+      const tone = toneOf(r);
+      const auto = !slots.get(r.id)?.tone_override && settings.colorMode !== 'preset' && r.color_mode !== 'preset';
+      if (auto && r.format === 'guide' && Array.isArray(data.pages)) data.pages = autoPageTones(data.pages as { type: string }[], tone);
       return {
-        id: r.id, slug: r.slug, format: r.format, title: r.title, kicker: r.kicker, tone: toneOf(r), toneKey: r.tone || undefined,
+        id: r.id, slug: r.slug, format: r.format, title: r.title, kicker: r.kicker, tone, toneKey: r.tone || undefined,
         cats: r.categories, keywords: r.keywords, authors, publishedAt: r.published_at,
         seoTitle: r.seo_title || undefined, seoDescription: r.seo_description || r.dek || undefined,
         dek: r.dek || '', readMin: r.read_minutes || 3,
