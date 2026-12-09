@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { notFound, redirect } from 'next/navigation';
+import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { isAdminKey, painelHref } from '@/lib/painel/key';
 import { FeedPage } from '@/components/app/FeedPage';
-import { getContentBySlug, getFeedData } from '@/lib/content/repo';
+import { getContentBySlug, getFeedData, getRedirectSlug } from '@/lib/content/repo';
 import { contentJsonLd, JsonLd } from '@/lib/seo';
 import type { ContentCard, FeedData, Media } from '@/lib/content/types';
 
@@ -45,7 +45,12 @@ export default async function ContentPage({ params }: Params) {
   const { slug } = await params;
   if (isAdminKey(slug)) redirect(painelHref(slug, 'inicio')); // /{ADMIN_PATH} abre o painel
   const r = await find(slug);
-  if (!r) notFound();
+  if (!r) {
+    // endereço antigo de um post que mudou de slug: 301 para o atual (links compartilhados não quebram)
+    const to = await getRedirectSlug(slug);
+    if (to) permanentRedirect('/' + to);
+    notFound();
+  }
   const { data, item } = r;
   const items = [item, ...data.items.filter((i) => i.id !== item.id)];
   const pills = data.settings.pills.filter((p) => p.visible && p.key !== 'all').map((p) => p.key as string);
@@ -53,7 +58,8 @@ export default async function ContentPage({ params }: Params) {
   return (
     <>
       <JsonLd data={contentJsonLd(item)} />
-      <FeedPage data={{ ...data, items }} openId={item.format === 'materia' ? item.id : undefined} initialCat={cat} />
+      <FeedPage data={{ ...data, items }} openId={item.format === 'materia' ? item.id : undefined} initialCat={cat}
+        shared={{ id: item.id, homeIndex: data.items.findIndex((i) => i.id === item.id) }} />
     </>
   );
 }

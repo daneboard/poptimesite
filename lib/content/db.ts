@@ -200,3 +200,11 @@ export async function listPublishedFromDb(): Promise<{ slug: string; publishedAt
   if (error) throw new Error('Supabase: ' + error.message);
   return (data || []).map((r) => ({ slug: r.slug as string, publishedAt: r.published_at as string }));
 }
+
+/** Endereço atual de um conteúdo publicado que já teve `slug` como endereço (301). */
+export async function redirectFromDb(slug: string): Promise<string | null> {
+  const { data, error } = await db().from('slug_redirects').select('contents(slug,status)').eq('old_slug', slug).maybeSingle();
+  if (error) { console.error('slug_redirects', error.message); return null; }
+  const c = (data as { contents: { slug: string; status: string } | null } | null)?.contents;
+  return c && c.status === 'published' && c.slug !== slug ? c.slug : null;
+}

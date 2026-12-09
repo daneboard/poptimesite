@@ -35,6 +35,8 @@ interface Props {
   initialOpen?: string;
   /** Editoria que já começa selecionada (link compartilhado segue na categoria do post). */
   initialCat?: string;
+  /** link compartilhado: post na frente até o leitor trocar de editoria/voltar ao início */
+  shared?: { id: string; homeIndex: number };
   siteUrl: string;
 }
 
@@ -45,7 +47,7 @@ const SEARCH_ICON = (
   </svg>
 );
 
-export function PopApp({ meta, settings, popular, pinned, sideAd, children, articles, initialOpen, initialCat, siteUrl }: Props) {
+export function PopApp({ meta, settings, popular, pinned, sideAd, children, articles, initialOpen, initialCat, shared, siteUrl }: Props) {
   const feedRef = useRef<HTMLDivElement>(null);
   const lastTop = useRef(0);
   const idleT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -64,6 +66,8 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
   const [closing, setClosing] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
   const [guideTones, setGuideTones] = useState<Record<string, Tone>>({});
+  // link compartilhado: depois que o leitor mexe nas editorias/início, a home volta à ordem normal
+  const [restored, setRestored] = useState(false);
 
   const ready = useStore((s) => s.ready);
   const consent = useStore((s) => s.consent);
@@ -71,20 +75,33 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
   const pills = useMemo(() => settings.pills.filter((p) => p.visible), [settings.pills]);
   const hintMs = Math.max(2, settings.hintSeconds) * 1000;
 
+  // ---------- ordem: a da página, ou a da home depois que o leitor sai do post compartilhado ----------
+  const order = useMemo(() => {
+    if (!shared || !restored) return meta;
+    const me = meta.find((m) => m.id === shared.id);
+    const rest = meta.filter((m) => m.id !== shared.id);
+    if (me && shared.homeIndex >= 0) rest.splice(Math.min(shared.homeIndex, rest.length), 0, me);
+    return rest;
+  }, [meta, shared, restored]);
+  const reorder = shared && restored
+    ? order.map((m, i) => `.slot[data-id="${m.id}"]{order:${i + 1}}`).join('') + `.slot[data-id="${shared.id}"]{order:${order.some((m) => m.id === shared.id) ? order.findIndex((m) => m.id === shared.id) + 1 : 9999}}`
+    : '';
+
   // ---------- filtro (editoria) e busca ----------
   const terms = useMemo(() => expandQuery(query, settings.synonyms), [query, settings.synonyms]);
   const { visible, count } = useMemo(() => {
     const f = pills[chip] && pills[chip].key !== 'all' ? pills[chip].key : null;
     const vis: string[] = [];
     let n = 0;
-    for (const m of meta) {
-      const ok = terms.length
+    for (const m of order) {
+      const hiddenShared = restored && shared && m.id === shared.id && shared.homeIndex < 0 && !terms.length && (!pills[chip] || pills[chip].key === 'all');
+      const ok = hiddenShared ? false : terms.length
         ? !m.isAd && matches(m.text, terms)
         : f === null || m.cats.indexOf(f) >= 0;
       if (ok) { vis.push(m.id); if (!m.isAd) n++; }
     }
     return { visible: vis, count: n };
-  }, [meta, terms, chip, pills]);
+  }, [order, terms, chip, pills, restored, shared]);
   const visibleSet = useMemo(() => new Set(visible), [visible]);
   const searching = terms.length > 0;
   const noResults = searching && count === 0;
@@ -172,16 +189,19 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
   }, [step, openId, closeArticle, settings.desktopKeys]);
 
   const go = useCallback((id: string) => {
-    const idx = meta.findIndex((m) => m.id === id);
+    setRestored(true);
+    const home = shared ? [...order.filter((m) => m.id !== shared.id)] : order;
+    if (shared && shared.homeIndex >= 0) { const me = meta.find((m) => m.id === shared.id); if (me) home.splice(Math.min(shared.homeIndex, home.length), 0, me); }
+    const idx = home.findIndex((m) => m.id === id);
     if (idx < 0) return;
     if (query || chip !== 0) { setQuery(''); setChip(0); }
     setTimeout(() => {
       const el = feedRef.current;
       if (el) el.scrollTo({ top: idx * (el.clientHeight - 56), behavior: 'smooth' });
     }, 30);
-  }, [meta, query, chip]);
+  }, [meta, order, shared, query, chip]);
 
-  const goHome = () => { setQuery(''); setChip(0); setOpenId(null); toTop(); };
+  const goHome = () => { setRestored(true); setQuery(''); setChip(0); setOpenId(null); toTop(); };
 
   // ---------- compartilhar ----------
   const share = useCallback((path?: string, text?: string) => {
@@ -230,7 +250,7 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
     visible: visibleSet, peekId, openArticle, share, toast: say, setGuideTone, bumpIdle: () => armIdle(),
   }), [visibleSet, peekId, openArticle, share, say, setGuideTone, armIdle]);
 
-  const onQuery = (v: string) => { setQuery(v); toTop(); };
+  const onQuery = (v: string) => { setRestored(true); setQuery(v); toTop(); };
   const clearSearch = () => { setQuery(''); setChip(0); toTop(); };
   const resultCount = count + (count === 1 ? ' resultado para' : ' resultados para');
   useEffect(() => {
@@ -243,7 +263,7 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
   const stageCls = 'pt stage' + (settings.glass ? '' : ' no-glass') + (settings.photoBlend ? ' blend' : '');
 
   const chipsEl = (cls: string) => pills.map((p, i) => (
-    <button key={p.key} type="button" onClick={() => { setChip(i); toTop(); }} className={cls + (chip === i ? ' on' : '')}>{p.label}</button>
+    <button key={p.key} type="button" onClick={() => { setRestored(true); setChip(i); toTop(); }} className={cls + (chip === i ? ' on' : '')}>{p.label}</button>
   ));
 
   return (
@@ -293,9 +313,10 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
               ref={feedRef}
               onScroll={onScroll}
               className={'sb' + (settings.toss ? ' toss' : '') + (dir === 'back' ? ' back' : '')}
-              style={{ position: 'absolute', inset: 0, boxSizing: 'border-box', paddingTop: 56, scrollPaddingTop: 56, overflowY: 'auto', scrollSnapType: 'y mandatory', zIndex: 1 }}
+              style={{ position: 'absolute', inset: 0, boxSizing: 'border-box', paddingTop: 56, scrollPaddingTop: 56, overflowY: 'auto', scrollSnapType: 'y mandatory', zIndex: 1, ...(reorder ? { display: 'flex', flexDirection: 'column' } : null) }}
               aria-label="Feed"
             >
+              {reorder && <style>{'main>.slot{flex:none}' + reorder}</style>}
               {noResults && (
                 <div className="slot">
                   <div className="card glass pop" style={{ background: 'rgba(255,255,255,.1)', padding: 22, gap: 14 }}>

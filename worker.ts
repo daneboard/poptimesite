@@ -1,7 +1,7 @@
 /**
  * Worker de produção: o handler do Next (OpenNext) + tarefas agendadas.
  *  - a cada minuto: publica agendados e revalida o feed
- *  - a cada 10 min: alertas de pico de votos
+ *  - a cada 10 min: alertas de pico de votos e populares (revalida o feed se o top 5 mudou)
  *  - diário (04:17 UTC): mantém o Supabase Free acordado
  */
 // @ts-expect-error: gerado no build (.open-next/worker.js)
@@ -20,22 +20,27 @@ async function rpc(env: Env, fn: string, args: Record<string, unknown> = {}) {
   return r.json();
 }
 
+async function revalidate(env: Env, tags: string[]) {
+  if (!env.WORKER_SELF_REFERENCE || !env.CRON_SECRET) return;
+  await env.WORKER_SELF_REFERENCE.fetch('https://self/api/internal/revalidate', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${env.CRON_SECRET}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ tags }),
+  });
+}
+
 export default {
   fetch: handler.fetch,
   async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext) {
     const job = async () => {
       if (controller.cron === '* * * * *') {
         const ids = (await rpc(env, 'publish_due')) as string[] | null;
-        if (ids && ids.length && env.WORKER_SELF_REFERENCE && env.CRON_SECRET) {
-          await env.WORKER_SELF_REFERENCE.fetch('https://self/api/internal/revalidate', {
-            method: 'POST',
-            headers: { authorization: `Bearer ${env.CRON_SECRET}`, 'content-type': 'application/json' },
-            body: JSON.stringify({ tags: ['feed', ...ids.map((i) => 'content:' + i)] }),
-          });
-        }
+        if (ids && ids.length) await revalidate(env, ['feed', ...ids.map((i) => 'content:' + i)]);
       } else if (controller.cron === '*/10 * * * *') {
         await rpc(env, 'detect_vote_spikes');
-        await rpc(env, 'refresh_popular');
+        // só revalida o site quando o top 5 dos populares mudou (a função devolve 0 se não mudou)
+        const changed = (await rpc(env, 'refresh_popular')) as number | null;
+        if (changed) await revalidate(env, ['feed']);
       } else {
         await rpc(env, 'poll_results', { p_keys: [] }); // keepalive
       }

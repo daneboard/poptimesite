@@ -8,7 +8,11 @@ import type { FeedData, MateriaCard } from '@/lib/content/types';
 import { env } from '@/lib/env';
 
 /** Página do feed (servidor): cards em HTML puro + ilhas interativas. */
-export function FeedPage({ data, openId, initialCat }: { data: FeedData; openId?: string; initialCat?: string }) {
+export function FeedPage({ data, openId, initialCat, shared }: {
+  data: FeedData; openId?: string; initialCat?: string;
+  /** link compartilhado: o post vem primeiro; `homeIndex` é a posição dele na home (-1 = fora dela) */
+  shared?: { id: string; homeIndex: number };
+}) {
   const meta: SlotMeta[] = data.items.map((it) => ({
     id: it.id,
     slug: it.format === 'ad' ? undefined : it.slug,
@@ -39,6 +43,7 @@ export function FeedPage({ data, openId, initialCat }: { data: FeedData; openId?
       articles={articles}
       initialOpen={openId}
       initialCat={initialCat}
+      shared={shared}
       siteUrl={env.siteUrl}
     >
       <h1 className="u-hidden-label">POPTime: cultura pop em cards</h1>
