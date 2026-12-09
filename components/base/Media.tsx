@@ -82,7 +82,7 @@ export function MediaBox({
       {b && (
         <span className={'badge ' + b[0]} role="img" aria-label={typeof badge === 'string' ? badge : b[1]} style={badgeStyle} />
       )}
-      {still ? null : media?.youtube ? <YouTubePlay id={media.youtube} label={media.alt || ''} />
+      {still ? null : media?.youtube ? <YouTubePlay id={media.youtube} label={media.alt || ''} poster={media.poster || media.src} />
         : media?.audio ? <AudioPlay src={media.audio} label={media.alt || 'a prévia em áudio'} /> : showPlay && <PlayIcon />}
       {credit && media?.credit ? <span className="credit">{media.credit}</span> : null}
       {!hasVideo && !hasImage ? (placeholder ?? media?.label ?? null) : null}
