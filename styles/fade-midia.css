@@ -14,9 +14,11 @@
  * (Nada de backdrop-filter: com máscara ele vira um retângulo cortado no Safari.)
  */
 .media>.fadeblur,.media>.fadeback{display:none}
-:is(.fade:not(.round),.blend .fade)::before{content:'';position:absolute;left:0;right:0;bottom:-1px;height:58%;background:linear-gradient(to bottom,rgba(0,0,0,0),var(--tone) 94%);z-index:3;pointer-events:none}
-:is(.fade:not(.round),.blend .fade)>.fadeblur{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;filter:blur(7px);transform:scale(1.08);-webkit-mask-image:linear-gradient(to bottom,transparent 48%,#000 88%);mask-image:linear-gradient(to bottom,transparent 48%,#000 88%);z-index:2;pointer-events:none}
-:is(.fade:not(.round),.blend .fade)>.fadeback{position:absolute;inset:0;width:100%;height:100%;display:block;filter:blur(7px);transform:scale(1.08);-webkit-mask-image:linear-gradient(to bottom,transparent 48%,#000 88%);mask-image:linear-gradient(to bottom,transparent 48%,#000 88%);z-index:2;pointer-events:none;opacity:0;transition:opacity .4s}
+/* faixa do degradê/desfoque: proporcional no celular, limitada em px nas mídias altas (desktop) */
+.media{--fade-mask:linear-gradient(to top,#000 min(12%,48px),transparent min(52%,190px))}
+:is(.fade:not(.round),.blend .fade)::before{content:'';position:absolute;left:0;right:0;bottom:-1px;height:min(58%,210px);background:linear-gradient(to bottom,rgba(0,0,0,0),var(--tone) 94%);z-index:3;pointer-events:none}
+:is(.fade:not(.round),.blend .fade)>.fadeblur{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;filter:blur(7px);transform:scale(1.08);-webkit-mask-image:var(--fade-mask);mask-image:var(--fade-mask);z-index:2;pointer-events:none}
+:is(.fade:not(.round),.blend .fade)>.fadeback{position:absolute;inset:0;width:100%;height:100%;display:block;filter:blur(7px);transform:scale(1.08);-webkit-mask-image:var(--fade-mask);mask-image:var(--fade-mask);z-index:2;pointer-events:none;opacity:0;transition:opacity .4s}
 .media[data-playing]>.fadeback{opacity:1}
 
 /* som do vídeo de capa: começa mudo; toque no centro ativa, toque no vídeo alterna */
