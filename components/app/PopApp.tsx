@@ -10,6 +10,8 @@ import { MediaBox } from '@/components/base/Media';
 import { PollOptions } from '@/components/blocks/PollOptions';
 import { AdSlot } from '@/components/blocks/AdSlot';
 import { ArticleOverlay } from './ArticleOverlay';
+import { PillIcon } from '@/components/base/PillIcon';
+import { onFeedWheel } from '@/lib/client/wheel';
 
 export interface SlotMeta {
   id: string;
@@ -41,6 +43,11 @@ interface Props {
 }
 
 const LOGO = '/logo-poptime-branco.png';
+const ARROW = (r: number) => (
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: `rotate(${r}deg)` }}>
+    <path d="M12 19V5M6 11l6-6 6 6" />
+  </svg>
+);
 const SEARCH_ICON = (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flex: 'none', opacity: 0.55 }}>
     <circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" />
@@ -53,6 +60,9 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
   const idleT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const toastT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const raf = useRef(0);
+  // quem já passou de card sozinho já sabe o gesto: a dica não volta mais
+  const knows = useRef(false);
+  const activeIdRef = useRef<string | undefined>(undefined);
 
   const [chip, setChip] = useState(() => {
     const i = initialCat ? settings.pills.filter((p) => p.visible).findIndex((p) => p.key === initialCat) : -1;
@@ -109,6 +119,7 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
   // ---------- dica "arraste pra cima" ----------
   const armIdle = useCallback((ms?: number) => {
     clearTimeout(idleT.current);
+    if (knows.current) return;
     idleT.current = setTimeout(() => {
       setIdle(true);
       idleT.current = setTimeout(() => { setIdle(false); armIdle(25000); }, 4800);
@@ -134,6 +145,33 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
     return () => { clearTimeout(idleT.current); clearTimeout(toastT.current); cancelAnimationFrame(raf.current); };
   }, [armIdle]);
 
+  // qualquer uso do card (toque, clique, mouse, rolar texto, teclado) adia a dica
+  useEffect(() => {
+    let last = 0;
+    const poke = () => {
+      const now = Date.now();
+      if (now - last < 250) return;
+      last = now;
+      setIdle(false);
+      armIdle();
+    };
+    const evs = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'] as const;
+    evs.forEach((e) => window.addEventListener(e, poke, { passive: true }));
+    document.addEventListener('scroll', poke, { capture: true, passive: true });
+    return () => {
+      evs.forEach((e) => window.removeEventListener(e, poke));
+      document.removeEventListener('scroll', poke, { capture: true });
+    };
+  }, [armIdle]);
+
+  // rodinha do mouse = um card por gesto, igual ao swipe do celular
+  const stepRef = useRef<(d: number) => void>(() => {});
+  useEffect(() => {
+    const el = feedRef.current;
+    if (!el) return;
+    return onFeedWheel(el, (d) => stepRef.current(d));
+  }, []);
+
   useEffect(() => {
     if (!ready) return;
     refreshVoted(meta.flatMap((m) => m.pollKeys).concat(pinned ? [pinned.poll.key] : []));
@@ -151,6 +189,7 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
       const i = Math.round(el.scrollTop / Math.max(1, el.clientHeight - 56));
       const d = el.scrollTop >= lastTop.current ? 'fwd' : 'back';
       lastTop.current = el.scrollTop;
+      if (i > 0) knows.current = true;
       setDir(d);
       setActive((prev) => {
         if (prev !== i) track('card_view', { position: i + 1, format: meta.find((m) => m.id === visible[i])?.format });
@@ -167,6 +206,8 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
     el.scrollBy({ top: d * (el.clientHeight - 56), behavior: 'smooth' });
   }, [openId]);
 
+  stepRef.current = step;
+
   const closeArticle = useCallback(() => {
     if (closing) return;
     setClosing(true);
@@ -182,6 +223,10 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
       if (tg === 'INPUT' || tg === 'TEXTAREA') return;
       if (settings.desktopKeys && e.key === 'ArrowDown') { e.preventDefault(); step(1); }
       if (settings.desktopKeys && e.key === 'ArrowUp') { e.preventDefault(); step(-1); }
+      if (settings.desktopKeys && !openId && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !(e.target as HTMLElement | null)?.closest?.('.pager')) {
+        const pg = feedRef.current?.querySelector<HTMLElement>(`.slot[data-id="${activeIdRef.current}"] .pager`);
+        if (pg) { e.preventDefault(); pg.scrollBy({ left: (e.key === 'ArrowLeft' ? -1 : 1) * pg.clientWidth, behavior: 'smooth' }); }
+      }
       if (e.key === 'Escape' && openId) closeArticle();
     };
     window.addEventListener('keydown', onKey);
@@ -237,6 +282,7 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
   // ---------- cor do fundo ----------
   const activeId = visible[Math.min(active, Math.max(0, visible.length - 1))];
   const activeMeta = meta.find((m) => m.id === activeId);
+  activeIdRef.current = activeId;
   const activeTone = noResults || !activeMeta ? PRESETS.graphite : guideTones[activeMeta.id] || activeMeta.tone;
   const c = stageColors(activeTone, settings.tintPercent);
   const bandTop = `linear-gradient(to bottom, ${c.fadeA} 0%, ${c.fadeB} 45%, ${c.fadeC} 100%)`;
@@ -263,13 +309,13 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
   const stageCls = 'pt stage' + (settings.glass ? '' : ' no-glass') + (settings.photoBlend ? ' blend' : '');
 
   const chipsEl = (cls: string) => pills.map((p, i) => (
-    <button key={p.key} type="button" onClick={() => { setRestored(true); setChip(i); toTop(); }} className={cls + (chip === i ? ' on' : '')}>{p.label}</button>
+    <button key={p.key} type="button" onClick={() => { setRestored(true); setChip(i); toTop(); }} className={cls + (chip === i ? ' on' : '')}><PillIcon k={p.key} size={cls.includes('sidepill') ? 18 : 14} />{p.label}</button>
   ));
 
   return (
     <FeedCtx.Provider value={ctx}>
       <div className={stageCls} style={{ backgroundColor: c.bgBase } as CSSProperties}>
-        <div className="glow" aria-hidden="true" style={{ backgroundColor: c.bgGlow }} />
+        <div className="glow" aria-hidden="true" style={{ ['--glow' as string]: c.bgGlow } as CSSProperties} />
         <div className="topdark" aria-hidden="true" />
         <div className="dtopfade d-only" aria-hidden="true" style={{ background: bandTop }} />
         <div className="dwrap">
@@ -287,7 +333,6 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
                 )}
               </label>
               {searching && <div className="pop" style={{ fontSize: 12, fontWeight: 600, opacity: 0.75, padding: '0 6px' }}>{resultCount} “{query}”</div>}
-              <span className="kick" style={{ opacity: 0.6, padding: '6px 6px 0' }}>Editorias</span>
               <nav aria-label="Editorias" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>{chipsEl('pill sidepill')}</nav>
             </section>
             {sideAd && (
@@ -297,7 +342,13 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
               </section>
             )}
             <div style={{ flex: 1 }} />
-            {settings.desktopKeys && <div style={{ fontSize: 12, alignSelf: 'flex-start', padding: '6px 10px', borderRadius: 10, background: 'rgba(24,22,28,.62)' }}>↑ ↓ trocam de card · Esc fecha a matéria</div>}
+            {settings.desktopKeys && (
+              <section className="wcard keys" aria-label="Atalhos do teclado">
+                <div><span className="kbd" title="Seta para cima">{ARROW(0)}</span><span className="kbd" title="Seta para baixo">{ARROW(180)}</span><span>Trocar de card</span></div>
+                <div><span className="kbd" title="Seta para a esquerda">{ARROW(-90)}</span><span className="kbd" title="Seta para a direita">{ARROW(90)}</span><span>Páginas do guide</span></div>
+                <div><span className="kbd wide">esc</span><span>Fechar a matéria</span></div>
+              </section>
+            )}
           </aside>
 
           {/* ---------- coluna do app ---------- */}
@@ -384,7 +435,6 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
           <aside className="dside d-only" aria-label="Populares e enquete">
             {popular.length > 0 && (
               <section className="wcard" style={{ background: '#24212A', color: '#FFFFFF', gap: 4, padding: '14px 12px' }}>
-                <span className="kick" style={{ opacity: 0.7, padding: '4px 6px 0' }}>Populares agora</span>
                 {popular.map((p, i) => (
                   <button key={p.id} type="button" onClick={() => go(p.id)} className="poprow">
                     <span className="H" style={{ fontSize: 28, width: 20, opacity: 0.6 }}>{i + 1}</span>
@@ -399,10 +449,6 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
             )}
             {pinned && (
               <section className="wcard" style={{ background: '#24212A', color: '#FFFFFF' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 3l5 5-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z" /></svg>
-                  <span className="kick" style={{ opacity: 0.7 }}>Enquete fixada</span>
-                </div>
                 <h2 className="H" style={{ fontSize: 26 }}>{pinned.title}</h2>
                 <PollOptions poll={pinned.poll} variant="fixa" />
               </section>

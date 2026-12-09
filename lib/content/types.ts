@@ -88,7 +88,7 @@ export type ArticleBlock =
   | { type: 'termometro'; poll: PollRef }
   | { type: 'ad'; slot: 'article_mid' | 'article_end'; creative?: AdCreative };
 
-export interface GuideCard extends CardBase { format: 'guide'; pages: GuidePage[] }
+export interface GuideCard extends CardBase { format: 'guide'; pages: GuidePage[]; /** linha fina: aparece na capa */ dek?: string }
 export interface EnqueteCard extends CardBase { format: 'enquete'; media: Media; poll: PollRef }
 export interface MateriaCard extends CardBase {
   format: 'materia';

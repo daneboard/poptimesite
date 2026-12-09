@@ -31,7 +31,7 @@ export function ArticleOverlay({ tone, closing, onClose, onShare, children }: {
 
   return (
     <section aria-label="Matéria" className={closing ? 'closeA' : 'openA'} style={{ ['--tone' as string]: opBg, position: 'absolute', inset: 0, zIndex: 30, background: opBg, color: '#FFFFFF', display: 'flex', flexDirection: 'column' } as CSSProperties}>
-      <article className="sb" onScroll={onScroll} style={{ flex: 1, minHeight: 0, overflowY: 'auto', position: 'relative' }}>
+      <article className="sb" onScroll={onScroll} style={{ flex: 1, minHeight: 0, overflowX: 'hidden', overflowY: 'auto', overscrollBehaviorX: 'none', touchAction: 'pan-y', position: 'relative' }}>
         {children}
       </article>
       <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 3, zIndex: 9, background: 'rgba(255,255,255,.15)' }}>
