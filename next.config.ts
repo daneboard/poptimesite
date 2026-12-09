@@ -17,6 +17,15 @@ const config: NextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
+      // prévia do Studio: só pode abrir num iframe do próprio painel
+      {
+        source: '/:k/previa',
+        headers: [
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+          { key: 'Cache-Control', value: 'no-store' },
+        ],
+      },
       {
         source: '/:file(logo-poptime-branco.png|icon-.*\\.png)',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],

@@ -6,7 +6,7 @@ import { sair } from '@/app/(painel)/[slug]/actions';
 /** Seções do admin (admin.dc.html, sem a Central BBB, que está pausada). `ready` = já funciona. */
 const SECTIONS: { id: string; label: string; ready?: boolean }[] = [
   { id: 'inicio', label: 'Visão geral', ready: true },
-  { id: 'conteudos', label: 'Conteúdos' },
+  { id: 'conteudos', label: 'Conteúdos', ready: true },
   { id: 'feed', label: 'Home e feed' },
   { id: 'enquetes', label: 'Enquetes e votos' },
   { id: 'publicidade', label: 'Publicidade' },
@@ -19,8 +19,8 @@ const SECTIONS: { id: string; label: string; ready?: boolean }[] = [
 const ROLE: Record<Member['role'], string> = { admin: 'Editor · admin', editor: 'Editor', colunista: 'Colunista' };
 
 /** Moldura do painel: menu lateral + cabeçalho da área (port do admin.dc.html). */
-export function Shell({ k, member, current, crumb, title, children }: {
-  k: string; member: Member; current: string; crumb: string; title: string; children: React.ReactNode;
+export function Shell({ k, member, current, crumb, title, actions, children }: {
+  k: string; member: Member; current: string; crumb: string; title: string; actions?: React.ReactNode; children: React.ReactNode;
 }) {
   return (
     <div style={{ minHeight: '100%', boxSizing: 'border-box', display: 'flex', flexWrap: 'wrap' }}>
@@ -65,6 +65,7 @@ export function Shell({ k, member, current, crumb, title, children }: {
             <div className="muted" style={{ fontSize: 13, fontWeight: 600 }}>{crumb}</div>
             <h1 className="d" style={{ margin: 0, fontSize: 44, lineHeight: 1 }}>{title}</h1>
           </div>
+          {actions}
         </div>
         {children}
       </main>
