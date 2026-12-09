@@ -53,7 +53,7 @@ export const AD_PLACEMENTS = [
 export type PlacementKey = (typeof AD_PLACEMENTS)[number]['key'];
 export const isPlacement = (v: unknown): v is PlacementKey => AD_PLACEMENTS.some((p) => p.key === v);
 
-export const AD_KINDS = [['house', 'Da casa (só texto)'], ['image', 'Imagem'], ['html', 'Tag de terceiros (UOL etc.)']] as const;
+export const AD_KINDS = [['house', 'Da casa (só texto)'], ['image', 'Imagem, GIF ou vídeo'], ['html', 'Tag de terceiros (UOL etc.)']] as const;
 export type AdKind = (typeof AD_KINDS)[number][0];
 
 export interface Campaign {
