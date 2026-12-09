@@ -99,9 +99,9 @@ export function AdsEditor({ k, placements, campaigns, canEdit }: { k: string; pl
             </div>
             {form.kind === 'image' && (
               <div style={{ maxWidth: 360 }}>
-                <MediaField slot={slot} label={`Imagem · recorte para ${NAME[form.placements[0] || 'feed']}`} value={form.media}
+                <MediaField slot={slot} label={`Imagem, GIF ou vídeo · formato de ${NAME[form.placements[0] || 'feed']}`} value={form.media}
                   onChange={(m) => setForm((f) => (f ? { ...f, media: m, mediaId: m?.$media || null } : f))} />
-                {form.placements.length > 1 && <p className="muted" style={{ margin: '6px 0 0', fontSize: 12 }}>A imagem é recortada para o primeiro espaço marcado; nos outros ela é ajustada ao espaço. Para recortes diferentes, crie uma campanha por espaço.</p>}
+                {form.placements.length > 1 && <p className="muted" style={{ margin: '6px 0 0', fontSize: 12 }}>A imagem é recortada para o primeiro espaço marcado; nos outros (e em GIF/vídeo, que não têm recorte) ela é ajustada ao espaço. Para recortes diferentes, crie uma campanha por espaço.</p>}
               </div>
             )}
             {form.kind === 'html' && (
@@ -115,8 +115,19 @@ export function AdsEditor({ k, placements, campaigns, canEdit }: { k: string; pl
               <label className="field">Link (https://)<input className="input" value={form.href} onChange={(e) => set('href', e.target.value)} placeholder="https://…" inputMode="url" /></label>
             )}
             <div className="grid2">
-              <label className="field">Começa (horário de Brasília)<input type="datetime-local" className="input" value={toLocal(form.startsAt)} onChange={(e) => set('startsAt', fromLocal(e.target.value))} /></label>
-              <label className="field">Termina<input type="datetime-local" className="input" value={toLocal(form.endsAt)} onChange={(e) => set('endsAt', fromLocal(e.target.value))} /></label>
+              <div className="field">Começa (horário de Brasília)
+                <input type="datetime-local" className="input" value={toLocal(form.startsAt)} onChange={(e) => set('startsAt', fromLocal(e.target.value))} aria-label="Começa" />
+                <small className="muted" style={{ fontWeight: 400 }}>{form.startsAt ? <button type="button" className="linkbtn" onClick={() => set('startsAt', null)}>Começar agora (limpar data)</button> : 'Vazio: entra no ar assim que salvar.'}</small>
+              </div>
+              <div className="field">Termina
+                <label className="check" style={{ fontWeight: 500 }}>
+                  <input type="checkbox" checked={!form.endsAt} onChange={(e) => set('endsAt', e.target.checked ? null : fromLocal(toLocal(new Date(Date.now() + 30 * 86_400_000).toISOString())))} />
+                  Sem data de término
+                </label>
+                {form.endsAt
+                  ? <input type="datetime-local" className="input" value={toLocal(form.endsAt)} onChange={(e) => set('endsAt', fromLocal(e.target.value))} aria-label="Termina" />
+                  : <small className="muted" style={{ fontWeight: 400 }}>Fica no ar até você pausar ou apagar.</small>}
+              </div>
             </div>
             <div className="hrow" style={{ justifyContent: 'space-between' }}>
               <span className="rule" style={{ width: 'auto', padding: 0 }}><span><b>Peso na rotação</b><small>Com duas campanhas no mesmo espaço, peso 3 aparece 3× mais que peso 1</small></span></span>
@@ -138,7 +149,7 @@ export function AdsEditor({ k, placements, campaigns, canEdit }: { k: string; pl
                 <span className="tag" style={live(c) ? { background: '#DCF2E6', color: '#0E5232' } : { background: '#ECE9E6', color: '#5F5A63' }}>{live(c) ? 'no ar' : c.active ? 'fora do período' : 'pausada'}</span>
                 <span className="tag soft">{KIND[c.kind] || c.kind}</span>
                 {c.placements.map((p) => <span key={p} className="tag soft">{NAME[p]}</span>)}
-                {(c.startsAt || c.endsAt) && <span className="muted" style={{ fontSize: 12 }}>{day(c.startsAt) || '…'} → {day(c.endsAt) || '…'}</span>}
+                {(c.startsAt || c.endsAt) && <span className="muted" style={{ fontSize: 12 }}>{day(c.startsAt) || 'agora'} → {day(c.endsAt) || 'sem término'}</span>}
               </div>
             </div>
             <div className="muted" style={{ fontSize: 12, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>

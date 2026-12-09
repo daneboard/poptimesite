@@ -12,6 +12,9 @@ export interface GalleryItem {
   kind: Media['kind'];
   src: string;
   webp?: string;
+  video?: string;
+  poster?: string;
+  audio?: string;
   w: number | null;
   h: number | null;
   color: string | null;
@@ -23,7 +26,7 @@ export interface GalleryItem {
 }
 
 export const pickFromGallery = (g: GalleryItem): MediaPick => ({
-  $media: g.id, kind: g.kind, src: g.src, webp: g.webp, w: g.w || undefined, h: g.h || undefined,
+  $media: g.id, kind: g.kind, src: g.src, webp: g.webp, video: g.video, poster: g.poster, audio: g.audio, w: g.w || undefined, h: g.h || undefined,
   color: g.color || undefined, thumb: g.thumb || undefined, alt: g.alt, credit: g.credit || undefined,
 });
 
