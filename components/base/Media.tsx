@@ -33,6 +33,8 @@ interface Props {
   priority?: boolean;
   /** texto do placeholder quando não há arquivo (default: media.label) */
   placeholder?: ReactNode;
+  /** vídeo de capa: controle de som ("toque para ativar o som") */
+  sound?: boolean;
 }
 
 /**
@@ -42,7 +44,7 @@ interface Props {
  */
 export function MediaBox({
   media, className = '', style, badge = true, badgeStyle, play, credit = true,
-  sizes = '(min-width: 1150px) 480px, 100vw', priority = false, placeholder,
+  sizes = '(min-width: 1150px) 480px, 100vw', priority = false, placeholder, sound,
 }: Props) {
   const kind = media?.kind || 'photo';
   const b = badge && BADGE[kind];
@@ -53,7 +55,7 @@ export function MediaBox({
   return (
     <div data-picture-slot="" className={('media ' + className).trim()} style={bg ? { ...bg, ...style } : style}>
       {hasVideo ? (
-        <AutoVideo src={media!.video!} poster={media!.poster} label={media!.alt || ''} />
+        <AutoVideo src={media!.video!} poster={media!.poster} label={media!.alt || ''} sound={sound} />
       ) : hasImage ? (
         <picture>
           {media!.avif && <source type="image/avif" srcSet={media!.avif} sizes={sizes} />}
@@ -73,6 +75,7 @@ export function MediaBox({
         // desfoque suave só na parte de baixo, por trás do degradê (ver .fadeblur no CSS)
         <img className="fadeblur" src={media!.thumb || media!.src} alt="" aria-hidden="true" decoding="async" loading={priority ? 'eager' : 'lazy'} />
       ) : null}
+      {hasVideo && /(^|\s)fade(\s|$)/.test(className) ? <span className="fadeback" aria-hidden="true" /> : null}
       {b && (
         <span className={'badge ' + b[0]} role="img" aria-label={typeof badge === 'string' ? badge : b[1]} style={badgeStyle} />
       )}

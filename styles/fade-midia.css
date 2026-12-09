@@ -1,20 +1,33 @@
 /*
- * GUARDADO: degradê + desfoque na base das fotos (a foto "se desfaz" na cor do card).
- * Saiu dos cards em 09/12/2026 (fotos limpas), mas fica aqui para reaproveitar.
+ * Degradê + desfoque na base da mídia (a foto/vídeo "se desfaz" na cor do card), para
+ * não haver corte reto. Vale sozinho nas mídias retas (sem .round: capa da matéria,
+ * enquete, flash, álbum, quiz, versus, paredão e a capa da matéria aberta).
+ * Nas mídias arredondadas (páginas do guide, mídia no meio da matéria) a foto fica
+ * limpa; o admin pode ligar lá também em "Fotos mescladas" (põe .blend no palco).
  *
- * Só vale dentro de um elemento com a classe .blend. Hoje o app só põe .blend no
- * palco quando o admin liga "Fotos mescladas" (Home e feed → Experiência), que
- * vem desligado.
+ *  - <MediaBox className="fade" …/> desenha a <img class="fadeblur"> (miniatura
+ *    desfocada) em foto e a <span class="fadeback"> (desfoque do que está atrás) em vídeo;
+ *  - o card precisa de --tone (a cor de destino do degradê).
  *
- * Como usar em outro lugar:
- *  1. ponha .blend num ancestral;
- *  2. use <MediaBox className="fade" …/>: o MediaBox já desenha a <img class="fadeblur">
- *     (miniatura desfocada) quando a classe tem "fade" e há imagem;
- *  3. o elemento precisa de --tone (a cor de destino do degradê).
- *
- * Por que não backdrop-filter: com máscara ele vira uma faixa reta e escapa do canto
- * arredondado em vários navegadores. A miniatura desfocada com máscara gradual não.
+ * Foto: miniatura desfocada com máscara gradual (backdrop-filter com máscara vira uma
+ * faixa reta e escapa do canto arredondado em vários navegadores). Vídeo: a imagem
+ * se mexe, então o desfoque é do próprio vídeo (backdrop-filter) com máscara gradual.
  */
-.blend .fade::before{content:'';position:absolute;left:0;right:0;bottom:-1px;height:58%;background:linear-gradient(to bottom,rgba(0,0,0,0),var(--tone) 94%);z-index:3;pointer-events:none}
-.media>.fadeblur{display:none}
-.blend .media>.fadeblur{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;filter:blur(7px);transform:scale(1.08);-webkit-mask-image:linear-gradient(to bottom,transparent 48%,#000 88%);mask-image:linear-gradient(to bottom,transparent 48%,#000 88%);z-index:2;pointer-events:none}
+.media>.fadeblur,.media>.fadeback{display:none}
+:is(.fade:not(.round),.blend .fade)::before{content:'';position:absolute;left:0;right:0;bottom:-1px;height:58%;background:linear-gradient(to bottom,rgba(0,0,0,0),var(--tone) 94%);z-index:3;pointer-events:none}
+:is(.fade:not(.round),.blend .fade)>.fadeblur{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;filter:blur(7px);transform:scale(1.08);-webkit-mask-image:linear-gradient(to bottom,transparent 48%,#000 88%);mask-image:linear-gradient(to bottom,transparent 48%,#000 88%);z-index:2;pointer-events:none}
+:is(.fade:not(.round),.blend .fade)>.fadeback{position:absolute;left:0;right:0;bottom:0;height:52%;display:block;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask-image:linear-gradient(to bottom,transparent 8%,#000 80%);mask-image:linear-gradient(to bottom,transparent 8%,#000 80%);z-index:2;pointer-events:none}
+
+/* som do vídeo de capa: começa mudo; toque no centro ativa, toque no vídeo alterna */
+.snd{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;height:40px;padding:0 16px 0 12px;border:0;border-radius:20px;display:none;align-items:center;gap:8px;white-space:nowrap;
+  background:rgba(11,11,11,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);color:#FFFFFF;font-size:13px;font-weight:700}
+.media[data-playing]>.snd{display:inline-flex}
+.snd .t-mouse{display:none}
+@media (hover:hover) and (pointer:fine){.snd .t-mouse{display:inline}.snd .t-touch{display:none}}
+.snd-area{position:absolute;inset:0;z-index:5;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.snd-area:active{transform:none!important}
+.snd-ic{width:52px;height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;background:rgba(11,11,11,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#FFFFFF;opacity:0;animation:sndflash 1.1s ease both}
+@keyframes sndflash{0%{opacity:0;transform:scale(.8)}20%,60%{opacity:1;transform:none}100%{opacity:0}}
+.snd:active{transform:translate(-50%,-50%) scale(.97)!important}
+/* com degradê a mídia não tem borda própria (o contorno do card já existe): sem linha reta na base */
+:is(.fade:not(.round),.blend .fade)::after{display:none}
