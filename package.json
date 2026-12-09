@@ -17,7 +17,8 @@
     "ref:shots": "node tools/dc-shim/shots.mjs",
     "visual": "node tests/visual/compare.mjs",
     "test:db": "tools/db-test.sh",
-    "admin:bootstrap": "node tools/bootstrap-admin.mjs"
+    "admin:bootstrap": "node tools/bootstrap-admin.mjs",
+    "seed:exemplo": "node tools/seed-exemplo.mjs"
   },
   "engines": {
     "node": ">=20"

@@ -8,12 +8,12 @@ import { isPick, type MediaPick } from './media-types';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export const isUuid = (v: unknown): v is string => typeof v === 'string' && UUID_RE.test(v);
 
-interface MediaRow {
+export interface MediaRow {
   id: string; kind: MediaPick['kind']; variants: Record<string, string>; width: number | null; height: number | null;
   dominant_color: string | null; thumb: string | null; alt: string; credit: string | null;
 }
-const MEDIA_COLS = 'id,kind,variants,width,height,dominant_color,thumb,alt,credit';
-const toPick = (r: MediaRow): MediaPick => ({
+export const MEDIA_COLS = 'id,kind,variants,width,height,dominant_color,thumb,alt,credit';
+export const toPick = (r: MediaRow): MediaPick => ({
   $media: r.id, kind: r.kind, src: r.variants.src, webp: r.variants.webp, w: r.width || undefined, h: r.height || undefined,
   color: r.dominant_color || undefined, thumb: r.thumb || undefined, alt: r.alt, credit: r.credit || undefined,
 });
@@ -180,4 +180,12 @@ export async function saveDraft(sb: SupabaseClient, userId: string, role: string
   if (used.size) await sb.from('content_media').insert([...used].map((media_id) => ({ content_id: d.id, media_id })));
 
   return { ok: true, status, slug, publishAt, savedAt: new Date().toISOString() };
+}
+
+/** Mídias por id já no formato do campo de mídia do painel. */
+export async function picksById(sb: SupabaseClient, ids: (string | null | undefined)[]): Promise<Map<string, MediaPick>> {
+  const list = [...new Set(ids.filter(isUuid))];
+  if (!list.length) return new Map();
+  const { data } = await sb.from('media').select(MEDIA_COLS).in('id', list);
+  return new Map(((data || []) as MediaRow[]).map((r) => [r.id, toPick(r)]));
 }

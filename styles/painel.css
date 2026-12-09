@@ -133,3 +133,30 @@
 .painel .search{height:40px;width:260px;max-width:100%;box-sizing:border-box;border-radius:20px;background:#FFFFFF;padding:0 14px;display:flex;align-items:center;gap:8px}
 .painel .search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:14px}
 .painel .drop .chip{background:#FFFFFF}
+/* seções do admin (Home e feed, Enquetes, Publicidade, Comunidade, Equipe, SEO, Configurações) */
+.painel .tg{width:44px;height:26px;flex:none;border:0;border-radius:13px;background:#DEDAD6;display:flex;align-items:center;padding:0 3px;box-sizing:border-box}
+.painel .tg.on{background:#121014;justify-content:flex-end}
+.painel .tg i{width:20px;height:20px;border-radius:10px;background:#FFFFFF}
+.painel .rule{border:0;background:transparent;padding:6px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;color:#121014;width:100%}
+.painel .rule b{display:block;font-size:14px;font-weight:600}
+.painel .rule small{display:block;font-size:12px;color:#5F5A63}
+.painel .rule[aria-disabled=true]{opacity:.45;cursor:default}
+.painel .frow{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px}
+.painel .frow .t{flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.painel .frow .ic{width:30px;height:30px}
+.painel .dot{width:30px;height:30px;flex:none;border:0;border-radius:15px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.painel .dot.auto{background-image:linear-gradient(135deg,transparent 46%,rgba(255,255,255,.9) 46%,rgba(255,255,255,.9) 54%,transparent 54%)}
+.painel .step{display:flex;align-items:center;gap:6px}
+.painel .step .d{font-size:22px;min-width:56px;text-align:center}
+.painel .savebar{position:sticky;bottom:12px;z-index:20;align-self:center;display:flex;align-items:center;gap:10px;background:#121014;color:#FFFFFF;border-radius:20px;padding:8px 8px 8px 18px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.painel .savebar .btn.soft{background:#2E2A33;color:#FFFFFF}
+.painel .savebar .btn.wh{background:#FFFFFF;color:#121014}
+.painel .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#121014;color:#FFFFFF;border-radius:14px;padding:12px 18px;font-size:14px;font-weight:600;z-index:70;max-width:min(560px,90vw)}
+.painel .toast.bad{background:#8A1230}
+.painel select.input{appearance:auto;padding-right:8px}
+.painel textarea.input{height:auto;min-height:90px;padding:12px 14px;line-height:1.5;resize:vertical}
+.painel .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.painel .card2{background:#F4F3F1;border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.painel .av{width:52px;height:52px;flex:none;border-radius:26px;background:#121014;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden}
+.painel .av img{width:100%;height:100%;object-fit:cover}
+.painel .x{border:0;background:transparent;color:inherit;padding:0 0 0 6px;font-size:14px;line-height:1}

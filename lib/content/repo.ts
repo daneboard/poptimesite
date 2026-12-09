@@ -1,5 +1,6 @@
 import 'server-only';
 import { unstable_cache } from 'next/cache';
+import { connection } from 'next/server';
 import { publicFromDb } from '@/lib/env';
 import { assembleFeed } from './feed';
 import { SEED_FEED, SEED_FEED_AD, SEED_ITEMS } from './seed';
@@ -19,6 +20,16 @@ export const getFeedData = unstable_cache(
       items: assembleFeed(contents, { colorMode: SEED_FEED.settings.colorMode, adEvery: 6, feedAds: [SEED_FEED_AD], adStartAfter: 4 }),
     };
   },
-  ['feed-v1'],
+  ['feed-v2'], // troque ao mudar o formato ou a fonte dos dados (o cache do R2 sobrevive ao deploy)
   { tags: ['feed', 'settings'], revalidate: 3600 },
 );
+
+/**
+ * Build sem acesso ao banco (o do GitHub Actions) com o site lendo do banco: em vez de
+ * pré-renderizar a home e o sitemap com dados de exemplo, eles passam a ser gerados por
+ * pedido (os dados continuam no cache, invalidado pela tag "feed"). Com SUPABASE_URL e
+ * SUPABASE_SECRET_KEY no ambiente do build, voltam a ser estáticos (ISR).
+ */
+export async function liveDataOnly() {
+  if (!publicFromDb() && (process.env.CONTENT_SOURCE || 'db') !== 'seed') await connection();
+}
