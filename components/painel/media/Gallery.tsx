@@ -1,10 +1,11 @@
 'use client';
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useState } from 'react';
 import { SLOTS, type SlotKey } from '@/lib/studio/slots';
 import type { GalleryItem } from '@/lib/studio/media-types';
 import { apagarMidia, buscarMidia } from '@/app/(painel)/[slug]/midia-actions';
 import { usePainel } from './ctx';
 import { PainelPortal } from './portal';
+import { actionFailed } from '../stale';
 
 /**
  * Galeria de imagens, GIFs, vídeos e áudios já enviados: reaproveita em vez de subir de novo.
@@ -20,7 +21,7 @@ export function Gallery({ slot, onUse, onRecrop, onClose }: {
   const [items, setItems] = useState<GalleryItem[] | null>(null);
   const [sel, setSel] = useState<GalleryItem | null>(null);
   const [msg, setMsg] = useState('');
-  const [pending, start] = useTransition();
+  const [pending, setPending] = useState(true);
   const spec = SLOTS[slot];
   const kinds = new Set<string>(['photo', ...(spec.rich || [])]);
   const [only, setOnly] = useState<string>('all');
@@ -28,8 +29,20 @@ export function Gallery({ slot, onUse, onRecrop, onClose }: {
   const isRich = (g: GalleryItem) => g.kind === 'gif' || g.kind === 'video' || g.kind === 'audio';
 
   useEffect(() => {
-    const t = setTimeout(() => start(async () => { setItems(await buscarMidia(k, q)); }), q ? 250 : 0);
-    return () => clearTimeout(t);
+    // sem useTransition: um erro dentro de transição derruba a página toda (e o que estava sendo editado)
+    let live = true;
+    const t = setTimeout(async () => {
+      setPending(true);
+      try {
+        const r = await buscarMidia(k, q);
+        if (live) setItems(r);
+      } catch {
+        if (live) { setItems((x) => x || []); setMsg(actionFailed()); }
+      } finally {
+        if (live) setPending(false);
+      }
+    }, q ? 250 : 0);
+    return () => { live = false; clearTimeout(t); };
   }, [k, q]);
 
   const ratioOff = (g: GalleryItem) => {
@@ -39,7 +52,8 @@ export function Gallery({ slot, onUse, onRecrop, onClose }: {
 
   async function remove(g: GalleryItem) {
     if (!confirm(`Apagar ${g.kind === 'photo' ? 'esta imagem' : 'este arquivo'} de vez? Sai do armazenamento.`)) return;
-    const r = await apagarMidia(k, g.id);
+    let r: { error?: string };
+    try { r = await apagarMidia(k, g.id); } catch { setMsg(actionFailed()); return; }
     if (r.error) { setMsg(r.error); return; }
     setItems((l) => (l || []).filter((x) => x.id !== g.id));
     setSel(null);
@@ -81,6 +95,7 @@ export function Gallery({ slot, onUse, onRecrop, onClose }: {
             {shown && !shown.length && !pending && <p className="muted" style={{ gridColumn: '1/-1', margin: '24px 0', textAlign: 'center' }}>{q ? 'Nada encontrado com esse termo.' : only === 'all' ? 'Nada enviado ainda.' : 'Nada deste tipo ainda.'}</p>}
             {!items && <p className="muted" style={{ gridColumn: '1/-1', margin: '24px 0', textAlign: 'center' }}>Carregando…</p>}
           </div>
+          {msg && !sel && <div className="err" role="alert">{msg}</div>}
           {sel && (
             <div className="panel" style={{ background: '#F4F3F1', padding: 14, gap: 8 }}>
               <div style={{ fontSize: 13 }}>

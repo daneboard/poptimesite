@@ -35,4 +35,13 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
-      - run: npm run deploy
+      - name: Build e publicar
+        run: |
+          # sem o segredo próprio, deriva uma chave fixa do token da Cloudflare (que não muda a cada
+          # deploy): nunca deixa o Next sortear uma chave nova, o que derrubava abas abertas do painel
+          if [ -z "$NEXT_SERVER_ACTIONS_ENCRYPTION_KEY" ]; then
+            NEXT_SERVER_ACTIONS_ENCRYPTION_KEY="$(printf 'poptime-server-actions:%s' "$CLOUDFLARE_API_TOKEN" | openssl dgst -sha256 -binary | base64)"
+            echo "::add-mask::$NEXT_SERVER_ACTIONS_ENCRYPTION_KEY"
+            export NEXT_SERVER_ACTIONS_ENCRYPTION_KEY
+          fi
+          npm run deploy
