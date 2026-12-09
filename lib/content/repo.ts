@@ -1,6 +1,6 @@
 import 'server-only';
 import { unstable_cache } from 'next/cache';
-import { hasSupabase } from '@/lib/env';
+import { publicFromDb } from '@/lib/env';
 import { assembleFeed } from './feed';
 import { SEED_FEED, SEED_FEED_AD, SEED_ITEMS } from './seed';
 import type { ContentCard, FeedData } from './types';
@@ -12,7 +12,7 @@ import { loadFeedFromDb } from './db';
  */
 export const getFeedData = unstable_cache(
   async (): Promise<FeedData> => {
-    if (hasSupabase()) return loadFeedFromDb();
+    if (publicFromDb()) return loadFeedFromDb();
     const contents = SEED_ITEMS.filter((i) => i.format !== 'ad') as ContentCard[];
     return {
       ...SEED_FEED,

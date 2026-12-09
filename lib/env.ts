@@ -7,3 +7,9 @@ export const env = {
   adminPath: process.env.ADMIN_PATH || '',
 };
 export const hasSupabase = () => !!(env.supabaseUrl && env.supabaseSecret);
+/**
+ * Conteúdo público (feed, votos, anúncios) vem do banco?
+ * Com CONTENT_SOURCE=seed o site segue com os dados de exemplo mesmo com o Supabase ligado
+ * (o painel usa o banco). Trocar para "db" quando o Studio publicar o primeiro conteúdo.
+ */
+export const publicFromDb = () => hasSupabase() && (process.env.CONTENT_SOURCE || 'db') !== 'seed';

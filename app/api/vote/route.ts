@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { db } from '@/lib/supabase/server';
-import { hasSupabase } from '@/lib/env';
+import { publicFromDb } from '@/lib/env';
 import { DEVICE_COOKIE, hmac, ipHash, isUuid, newDeviceId } from '@/lib/server/device';
 import { clientIp, rateLimit, sameOrigin } from '@/lib/server/cf';
 import { devVote } from '@/lib/server/devstore';
@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
   const deviceHash = await hmac('d:' + device);
 
   let counts: number[] | null = null;
-  if (hasSupabase()) {
+  if (publicFromDb()) {
     const { data, error } = await db().rpc('cast_vote', { p_key: key, p_device: deviceHash, p_option: option, p_ip: await ipHash(ip) });
     if (error) {
       const status = error.message.includes('poll_closed') ? 409 : error.message.includes('poll_not_found') ? 404 : error.message.includes('bad_option') ? 400 : 500;

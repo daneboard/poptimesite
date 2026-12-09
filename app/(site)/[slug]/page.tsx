@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
+import { isAdminKey, painelHref } from '@/lib/painel/key';
 import { FeedPage } from '@/components/app/FeedPage';
 import { getFeedData } from '@/lib/content/repo';
 import { contentJsonLd, JsonLd } from '@/lib/seo';
@@ -40,6 +41,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 /** Permalink: o mesmo app, começando por este card (matéria já aberta). */
 export default async function ContentPage({ params }: Params) {
   const { slug } = await params;
+  if (isAdminKey(slug)) redirect(painelHref(slug, 'inicio')); // /{ADMIN_PATH} abre o painel
   const r = await find(slug);
   if (!r) notFound();
   const { data, item } = r;

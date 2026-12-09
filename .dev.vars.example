@@ -2,13 +2,14 @@
 NEXTJS_ENV=development
 SUPABASE_URL=
 SUPABASE_SECRET_KEY=
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+SUPABASE_PUBLISHABLE_KEY=
+# seed: feed e votos com os dados de exemplo; db: conteúdo do Supabase
+CONTENT_SOURCE=seed
 ADMIN_PATH=troque-por-24-caracteres-aleatorios
 DEVICE_HMAC_SECRET=troque-por-um-segredo-longo
 CRON_SECRET=troque-por-um-segredo-longo
 NEXT_PUBLIC_GA_ID=
-NEXT_PUBLIC_TURNSTILE_SITE_KEY=
+TURNSTILE_SITE_KEY=
 TURNSTILE_SECRET=
 # só para tools/bootstrap-admin.mjs (não vai para o Worker)
 ADMIN_BOOTSTRAP_EMAIL=
