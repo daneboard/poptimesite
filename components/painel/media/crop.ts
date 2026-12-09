@@ -38,27 +38,54 @@ function draw(src: CanvasImageSource, r: Rect, w: number, h: number): HTMLCanvas
 const toBlob = (c: HTMLCanvasElement, type: string, q: number) =>
   new Promise<Blob | null>((ok) => c.toBlob(ok, type, q));
 
-/** Cor dominante (para a cor automática do bloco): maior grupo de cores, pesado pela saturação. */
+/**
+ * Cor dominante (para a cor automática do bloco). Agrupa os pixels em 512 caixas de cor e soma
+ * pesos: mais cor (croma) pesa mais; quase preto e quase branco pesam pouco, para um fundo escuro
+ * ou estourado não vencer o assunto da foto; a parte de baixo pesa um pouco mais, porque é onde a
+ * imagem se funde com o bloco. Cada caixa soma metade do peso das vizinhas (tons parecidos que
+ * caíram em caixas diferentes contam juntos) e a cor final é a média dos pixels próximos da vencedora.
+ */
 function dominant(c: HTMLCanvasElement): string {
-  const s = document.createElement('canvas');
-  s.width = 32; s.height = 32;
+  const N = 48;
+  const s = document.createElement('canvas'); s.width = N; s.height = N;
   const x = s.getContext('2d', { willReadFrequently: true })!;
-  x.drawImage(c, 0, 0, 32, 32);
-  const d = x.getImageData(0, 0, 32, 32).data;
-  const buckets = new Map<number, { n: number; w: number; r: number; g: number; b: number }>();
-  for (let i = 0; i < d.length; i += 4) {
-    const r = d[i], g = d[i + 1], b = d[i + 2];
+  x.drawImage(c, 0, 0, N, N);
+  const d = x.getImageData(0, 0, N, N).data;
+  const n = N * N;
+  const wt = new Float32Array(n);
+  const box = new Uint16Array(n);
+  const sum = new Float32Array(512);
+  for (let i = 0; i < n; i++) {
+    const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
     const max = Math.max(r, g, b), min = Math.min(r, g, b);
-    const sat = max ? (max - min) / max : 0;
-    const k = ((r >> 5) << 6) | ((g >> 5) << 3) | (b >> 5);
-    const e = buckets.get(k) || { n: 0, w: 0, r: 0, g: 0, b: 0 };
-    e.n++; e.w += 0.35 + sat; e.r += r; e.g += g; e.b += b;
-    buckets.set(k, e);
+    const light = (max + min) / 510, chroma = (max - min) / 255;
+    const lf = light < 0.06 ? 0.12 : light < 0.22 ? 0.12 + 0.88 * ((light - 0.06) / 0.16) : light > 0.95 ? 0.6 : 1;
+    const row = Math.floor(i / N) / (N - 1);
+    wt[i] = (0.55 + 2.2 * chroma) * lf * (0.8 + 0.5 * row);
+    box[i] = ((r >> 5) << 6) | ((g >> 5) << 3) | (b >> 5);
+    sum[box[i]] += wt[i];
   }
-  let best = { n: 1, w: 0, r: 128, g: 128, b: 128 };
-  for (const e of buckets.values()) if (e.w > best.w) best = e;
-  const hex = (v: number) => Math.round(v / best.n).toString(16).padStart(2, '0');
-  return ('#' + hex(best.r) + hex(best.g) + hex(best.b)).toUpperCase();
+  let best = -1, top = -1;
+  for (let k = 0; k < 512; k++) {
+    if (!sum[k]) continue;
+    const kr = k >> 6, kg = (k >> 3) & 7, kb = k & 7;
+    let score = sum[k];
+    for (let dr = -1; dr <= 1; dr++) for (let dg = -1; dg <= 1; dg++) for (let db = -1; db <= 1; db++) {
+      const r = kr + dr, g = kg + dg, b = kb + db;
+      if ((dr || dg || db) && r >= 0 && r < 8 && g >= 0 && g < 8 && b >= 0 && b < 8) score += 0.5 * sum[(r << 6) | (g << 3) | b];
+    }
+    if (score > top) { top = score; best = k; }
+  }
+  if (best < 0) return '#808080';
+  const avg = (keep: (i: number) => boolean) => {
+    let r = 0, g = 0, b = 0, w = 0;
+    for (let i = 0; i < n; i++) if (keep(i)) { r += d[i * 4] * wt[i]; g += d[i * 4 + 1] * wt[i]; b += d[i * 4 + 2] * wt[i]; w += wt[i]; }
+    return [r / w, g / w, b / w];
+  };
+  const m = avg((i) => box[i] === best);
+  const out = avg((i) => (d[i * 4] - m[0]) ** 2 + (d[i * 4 + 1] - m[1]) ** 2 + (d[i * 4 + 2] - m[2]) ** 2 < 45 * 45);
+  const hex = (v: number) => Math.round(v).toString(16).padStart(2, '0');
+  return ('#' + hex(out[0]) + hex(out[1]) + hex(out[2])).toUpperCase();
 }
 
 let webp: Promise<boolean> | null = null;
