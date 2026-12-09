@@ -124,16 +124,25 @@ img,video{-webkit-touch-callout:none;-webkit-user-drag:none}
  * Mobile (referência 390×844): a página inteira é o app.
  * 600–1149px: mesma UI mobile numa coluna central de 480px.
  * ≥1150px: as três colunas do desktop.dc.html (300 + 480 + 300, espaço 24).
+ * Do tablet para cima a altura do app tem teto (--apph, máx. 960px) e fica centralizada:
+ * em monitor alto o card não estica e o corte das imagens fica previsível.
  */
-.stage{width:100%;height:100vh;height:100dvh;--feedh:calc(100vh - 56px);--feedh:calc(100dvh - 56px)}
+.stage{width:100%;height:100vh;height:100dvh;--apph:100dvh;--feedh:calc(var(--apph) - 56px)}
 .dwrap{position:absolute;inset:0}
+@media (min-width:600px){
+  .stage{--apph:min(100dvh,960px)}
+  .dwrap,.dtopfade{top:calc((100% - var(--apph)) / 2)}
+  .dwrap{bottom:auto;height:var(--apph)}
+}
+/* tela mais alta que o teto: a coluna (e a matéria aberta) vira uma “tela” centralizada, de cantos redondos */
+@media (min-width:600px) and (min-height:961px){.dwrap>.app{border-radius:28px}}
 .dwrap>.app{width:100%;max-width:480px;margin:0 auto}
 .d-only{display:none!important}
 
 @media (min-width:1150px){
   .m-only{display:none!important}
   .d-only{display:revert!important}
-  .stage{height:100vh;min-height:720px;--feedh:calc(max(100vh,720px) - 56px)}
+  .stage{height:100vh;min-height:720px;--apph:clamp(720px,100vh,960px)}
   .glow{opacity:.55}
   .slot{padding-bottom:28px}
   .hint{bottom:30px}
