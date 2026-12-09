@@ -65,7 +65,11 @@ function pickWeighted<T extends { weight: number }>(list: T[], seed: number): T 
   return list[0];
 }
 
-export async function loadFeedFromDb(): Promise<FeedData> {
+/**
+ * Edição do feed (40 mais recentes publicados). Com `slug`, monta só aquele conteúdo
+ * publicado, mesmo oculto da home ou fora dos 40 (link direto e busca do Google).
+ */
+export async function loadFeedFromDb(opts: { slug?: string } = {}): Promise<FeedData> {
   const s = db();
   const nowIso = new Date().toISOString();
   const [settingsQ, synQ, placementsQ, campaignsQ, slotsQ, contentsQ, popularQ] = await Promise.all([
@@ -75,9 +79,12 @@ export async function loadFeedFromDb(): Promise<FeedData> {
     s.from('ad_campaigns').select('id,name,advertiser,kind,media_id,html,href,placements,categories,weight')
       .eq('active', true).or(`starts_at.is.null,starts_at.lte.${nowIso}`).or(`ends_at.is.null,ends_at.gt.${nowIso}`),
     s.from('feed_slots').select('content_id,position,hidden,tone_override'),
-    s.from('contents')
-      .select('id,format,slug,title,kicker,dek,seo_title,seo_description,cover_id,color_mode,tone,categories,keywords,published_at,read_minutes,data,content_authors(position,authors(id,slug,name,avatar_id))')
-      .eq('status', 'published').lte('published_at', nowIso).order('published_at', { ascending: false }).limit(40),
+    (() => {
+      const q = s.from('contents')
+        .select('id,format,slug,title,kicker,dek,seo_title,seo_description,cover_id,color_mode,tone,categories,keywords,published_at,read_minutes,data,content_authors(position,authors(id,slug,name,avatar_id))')
+        .eq('status', 'published').lte('published_at', nowIso);
+      return opts.slug ? q.eq('slug', opts.slug).limit(1) : q.order('published_at', { ascending: false }).limit(40);
+    })(),
     s.from('popular').select('rank,content_id').order('rank'),
   ]);
   for (const q of [settingsQ, contentsQ]) if (q.error) throw new Error('Supabase: ' + q.error.message);
@@ -122,7 +129,7 @@ export async function loadFeedFromDb(): Promise<FeedData> {
   };
 
   let cards: ContentCard[] = rows
-    .filter((r) => !slots.get(r.id)?.hidden)
+    .filter((r) => !!opts.slug || !slots.get(r.id)?.hidden)
     .map((r) => {
       const authors: Author[] = r.content_authors
         .sort((a, b) => a.position - b.position)
@@ -181,4 +188,12 @@ export async function loadFeedFromDb(): Promise<FeedData> {
 function pop(c: ContentCard): PopularItem {
   const m = (c as { media?: Media }).media || { kind: 'photo' as const, label: '' };
   return { id: c.id, formatLabel: FORMAT_LABEL[c.format], title: c.title, media: { ...m, label: '' } };
+}
+
+/** Todos os publicados (sitemap): slug e data, mais novos primeiro. */
+export async function listPublishedFromDb(): Promise<{ slug: string; publishedAt: string }[]> {
+  const { data, error } = await db().from('contents').select('slug,published_at')
+    .eq('status', 'published').lte('published_at', new Date().toISOString()).order('published_at', { ascending: false }).limit(5000);
+  if (error) throw new Error('Supabase: ' + error.message);
+  return (data || []).map((r) => ({ slug: r.slug as string, publishedAt: r.published_at as string }));
 }

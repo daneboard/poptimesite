@@ -7,7 +7,7 @@ create or replace function public.refresh_popular() returns int
 language plpgsql security definer set search_path = '' as $$
 declare v int;
 begin
-  delete from public.popular;
+  delete from public.popular where true; -- a API do Supabase recusa DELETE sem WHERE (safeupdate)
   with score as (
     select p.content_id, count(*)::bigint s
     from public.votes v join public.polls p on p.key = v.key
