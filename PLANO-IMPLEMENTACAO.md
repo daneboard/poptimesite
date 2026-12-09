@@ -463,3 +463,20 @@ Cada fase termina com um deploy no staging e uma verificação sua antes de segu
 | 8 Mídia | ✅ Fotos: recorte no navegador na proporção de cada espaço do app (`lib/studio/slots.ts`, com tamanho recomendado e aviso de foto pequena); só o recorte sobe para o R2 (WebP, até 2 larguras), servido em `/m/…` com cache imutável. Galeria de reuso: busca pelo texto de qualquer post onde a imagem está (`search_media`), recortar de novo para outro espaço, apagar se não estiver em uso. GIF/vídeo/áudio ⏳ |
 | 10 Studio | ✅ Os 10 formatos com editor próprio, prévia ao vivo com os componentes do feed (iframe `/{ADMIN_PATH}/previa`), rascunho/agendar/publicar, checklist, SEO e endereço, autores. Votações criadas ao salvar |
 | 11 Admin | ✅ Todas as seções ligadas ao banco: Visão geral (votos, publicados e impressões reais; o resto aguarda o GA4), Conteúdos, Home e feed (ordem com cards fixos, ocultar, cor por card, modo de cor, experiência do app, pílulas, populares auto/manual, enquete fixada, sugestões, cadência de anúncios), Enquetes e votos (total real, encerrar/reabrir), Publicidade (espaços e campanhas com imagem recortada ou tag de terceiros, estatísticas de 30 dias), Comunidade (alertas de pico com anular votos), Autores e equipe (bio/cargo/foto, papéis, convite, remover), Busca e SEO (sinônimos), Configurações (situação real das integrações). Populares automáticos por participação (votos de 7 dias, cron de 10 min). O site público lê do banco (`CONTENT_SOURCE=db`); `npm run seed:exemplo` cria 13 conteúdos de exemplo sem imagens |
+
+### Pendências e bugs conhecidos (varredura de 09/12/2026)
+Varredura: todas as páginas públicas no celular e no desktop (console, overflow, imagens sem `alt`, botões sem nome, ids duplicados: nada), interações do feed (pílulas, busca, voto, quiz, matéria, voltar, Esc) e o teste ponta a ponta do painel (todas as seções, sem erro de console). Logs do Worker das últimas 24 h.
+
+Corrigido na hora:
+- Guide não seguia a cor da foto; degradê da mídia com faixa borrada reta e cantos quadrados da foto aparecendo (PR #7).
+- Purga do CDN por tag falhava a cada publicação no workers.dev (só ruído no log; a invalidação já funcionava). Desligada até o domínio próprio.
+- Studio: um post com endereço `privacidade`, `api` ou `m` (ou igual à URL do painel) ficaria inacessível. Agora esses endereços ganham sufixo.
+
+Para corrigir depois:
+1. **Populares desatualizados:** o ranking é recalculado a cada 10 min, mas o site só mostra quando o cache do feed vence (até 1 h). Revalidar a tag `feed` quando o ranking mudar.
+2. **Trocar o endereço de um post publicado quebra links já compartilhados** (viram 404). Guardar endereços antigos e redirecionar (301).
+3. **Link compartilhado → "Para você":** o post compartilhado continua como primeiro card em vez de voltar à ordem normal da home.
+4. **Safari:** o degradê novo da mídia foi conferido só no Chrome; conferir no iPhone.
+5. **Login local com build de produção** fica fechado sem `TURNSTILE_*` (proposital); para testar o painel localmente use `next dev`.
+6. **Mídia:** GIF, vídeo e áudio ainda não sobem pelo Studio (fase 8 ⏳).
+7. **Fase 12:** falta ID do GA4, Search Console e contato/tags da UOL. **Fase 13:** CSP e headers, auditoria de acessibilidade, Lighthouse, backup testado e runbook.
