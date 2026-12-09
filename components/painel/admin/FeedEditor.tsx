@@ -173,7 +173,7 @@ export function FeedEditor({ k, rows, initial, polls, popularAuto, canEdit }: {
               <Stepper label="Dica arraste pra cima" value={s.hintSeconds} min={2} max={15} unit=" s" onChange={(v) => set('hintSeconds', v)} />
             </div>
             <Rule label="Borda de vidro" desc="Contorno branco translúcido nos cards, fotos e vídeos" on={s.glass} onChange={(v) => set('glass', v)} />
-            <Rule label="Fotos mescladas" desc="Base da foto se desfaz na cor do bloco, sem corte reto" on={s.photoBlend} onChange={(v) => set('photoBlend', v)} />
+            <Rule label="Fotos mescladas" desc="Degradê também nas fotos arredondadas (páginas do guide, fotos no meio da matéria). Nas retas ele já vale sempre" on={s.photoBlend} onChange={(v) => set('photoBlend', v)} />
             <Rule label="Troca de card “jogada”" desc="Card sai girando pra cima e o próximo entra de baixo" on={s.toss} onChange={(v) => set('toss', v)} />
             <Rule label="Setas do teclado no desktop" desc="↑ ↓ trocam de card, Esc fecha a matéria" on={s.desktopKeys} onChange={(v) => set('desktopKeys', v)} />
           </section>

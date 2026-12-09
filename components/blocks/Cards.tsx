@@ -22,7 +22,7 @@ const pad = { padding: '4px 18px 18px', display: 'flex', flexDirection: 'column'
 function Enquete({ it, priority }: { it: EnqueteCard; priority?: boolean }) {
   return (
     <article className="card" style={toneStyle(it.tone)}>
-      <MediaBox media={it.media} className="fade" style={{ flex: 1, minHeight: 200 }} priority={priority} />
+      <MediaBox media={it.media} className="fade" style={{ flex: 1, minHeight: 200 }} priority={priority} sound />
       <div style={{ ...pad, gap: 8 }}>
         <span className="kick" style={{ opacity: 0.7 }}>{it.kicker}</span>
         <h2 className="H" style={{ fontSize: 40 }}>{it.title}</h2>
@@ -35,7 +35,7 @@ function Enquete({ it, priority }: { it: EnqueteCard; priority?: boolean }) {
 function Materia({ it, priority }: { it: MateriaCard; priority?: boolean }) {
   return (
     <article className="card" style={toneStyle(it.tone)}>
-      <MediaBox media={it.media} className="fade" style={{ flex: 1, minHeight: 220 }} priority={priority} />
+      <MediaBox media={it.media} className="fade" style={{ flex: 1, minHeight: 220 }} priority={priority} sound />
       <AuthorPill authors={it.authors} />
       <div style={{ ...pad, gap: 10 }}>
         <span className="kick" style={{ opacity: 0.7 }}>{it.kicker} · {it.readMin} min</span>
@@ -50,7 +50,7 @@ function Materia({ it, priority }: { it: MateriaCard; priority?: boolean }) {
 function Flash({ it, priority }: { it: FlashCard; priority?: boolean }) {
   return (
     <article className="card" style={toneStyle(it.tone)}>
-      <MediaBox media={it.media} className="fade" style={{ flex: 1, minHeight: 220 }} priority={priority} />
+      <MediaBox media={it.media} className="fade" style={{ flex: 1, minHeight: 220 }} priority={priority} sound />
       <AuthorPill authors={it.authors} />
       <div style={{ ...pad, gap: 10 }}>
         <span className="kick" style={{ opacity: 0.7 }}>{it.kicker} · <RelTime iso={it.publishedAt} /></span>
@@ -79,7 +79,7 @@ function Album({ it, priority }: { it: AlbumCard; priority?: boolean }) {
   return (
     <article className="card" style={toneStyle(it.tone)}>
       <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
-        <MediaBox media={it.media} className="fade" style={{ flex: 1 }} badge="Prévia em áudio" priority={priority} />
+        <MediaBox media={it.media} className="fade" style={{ flex: 1 }} badge="Prévia em áudio" priority={priority} sound />
         <AuthorPill authors={it.authors} />
         <div className="H" style={{ position: 'absolute', right: 14, bottom: 14, width: 64, height: 64, borderRadius: 32, background: it.tone.bg, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', zIndex: 4 }}>
           <span style={{ fontSize: 28 }}>{it.scoreLabel}</span>
