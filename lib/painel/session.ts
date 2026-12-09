@@ -4,7 +4,8 @@ import { db } from '@/lib/supabase/server';
 import { authClient } from './supabase';
 import { painelHref } from './key';
 
-export type Role = 'admin' | 'editor' | 'colunista';
+import type { Role } from './roles';
+export type { Role };
 export type Member = { id: string; email: string; name: string; role: Role };
 
 /**

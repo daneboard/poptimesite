@@ -1,0 +1,402 @@
+'use client';
+import type { ReactNode } from 'react';
+import { PRESETS, PRESET_NAMES, type ToneKey } from '@/lib/color';
+import type { Media } from '@/lib/content/types';
+import type { SlotKey } from '@/lib/studio/slots';
+import type { MediaPick } from '@/lib/studio/media-types';
+import {
+  GUIDE_LABEL, GUIDE_PAGES, MATERIA_BLOCKS, REACTION_LABELS, guidePage, materiaBlock, pollKey, ph,
+  type BlockType, type Draft, type GuidePageType,
+} from '@/lib/studio/formats';
+import { MediaField } from '@/components/painel/media/MediaField';
+
+type Path = (string | number)[];
+export type SetFn = (path: Path, v: unknown) => void;
+type Rec = Record<string, unknown>;
+interface P { d: Draft; set: SetFn }
+
+const s = (v: unknown) => (typeof v === 'string' ? v : '');
+const arr = <T = Rec,>(v: unknown) => (Array.isArray(v) ? (v as T[]) : []);
+
+// ---------------------------------------------------------------- peças
+
+export function Txt({ label, value, onChange, max, area, placeholder, rows }: {
+  label: string; value: string; onChange: (v: string) => void; max?: number; area?: boolean; placeholder?: string; rows?: number;
+}) {
+  const lbl = max ? `${label} · ${value.length}/${max}` : label;
+  return (
+    <label className="fl">
+      <span className="lbl">{lbl}</span>
+      {area
+        ? <textarea className="in" value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} style={{ minHeight: (rows || 3) * 22 + 20 }} />
+        : <input className="in" value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />}
+    </label>
+  );
+}
+
+function Tools({ i, n, onMove, onDel, min = 0, fixed }: { i: number; n: number; onMove: (to: number) => void; onDel: () => void; min?: number; fixed?: boolean }) {
+  if (fixed) return null;
+  return (
+    <div className="tools">
+      <button type="button" className="ic2" onClick={() => onMove(i - 1)} disabled={i === 0} aria-label="Subir">↑</button>
+      <button type="button" className="ic2" onClick={() => onMove(i + 1)} disabled={i === n - 1} aria-label="Descer">↓</button>
+      <button type="button" className="ic2" onClick={onDel} disabled={n <= min} aria-label="Remover">✕</button>
+    </div>
+  );
+}
+
+const move = <T,>(list: T[], from: number, to: number) => {
+  if (to < 0 || to >= list.length) return list;
+  const c = list.slice();
+  const [x] = c.splice(from, 1);
+  c.splice(to, 0, x);
+  return c;
+};
+const without = <T,>(list: T[], i: number) => list.filter((_, j) => j !== i);
+
+/** Lista de textos curtos (opções de enquete, tópicos do flash). */
+function Strings({ label, list, onChange, min, max, add = '+ opção', placeholder, note }: {
+  label: string; list: string[]; onChange: (l: string[]) => void; min: number; max: number; add?: string; placeholder?: (i: number) => string; note?: string;
+}) {
+  return (
+    <section className="panel pop">
+      <span className="lbl">{label}</span>
+      {list.map((o, i) => (
+        <div key={i} className="optrow">
+          <span className="d" style={{ width: 20, fontSize: 20, opacity: 0.5 }}>{i + 1}</span>
+          <input className="in" value={o} placeholder={placeholder?.(i)} onChange={(e) => onChange(list.map((x, j) => (j === i ? e.target.value : x)))} aria-label={`${label} ${i + 1}`} />
+          <button type="button" className="ic2" onClick={() => onChange(without(list, i))} disabled={list.length <= min} aria-label="Remover">−</button>
+        </div>
+      ))}
+      {list.length < max && <button type="button" className="btn" style={{ alignSelf: 'flex-start', height: 34 }} onClick={() => onChange([...list, ''])}>{add}</button>}
+      {note && <p className="muted note">{note}</p>}
+    </section>
+  );
+}
+
+const Media_ = ({ slot, value, onChange, label, compact }: { slot: SlotKey; value: unknown; onChange: (v: MediaPick | Media) => void; label?: string; compact?: boolean }) => (
+  <MediaField slot={slot} label={label} compact={compact} value={value as Media}
+    onChange={(v) => onChange(v || ph('photo', ((value as Media)?.label) || ''))} />
+);
+
+function ToneSelect({ value, onChange }: { value: string; onChange: (t: ToneKey) => void }) {
+  return (
+    <label className="tonesel" title="Cor da página">
+      <span className="dot" style={{ background: PRESETS[value as ToneKey]?.bg || '#24212A' }} />
+      <select value={value} onChange={(e) => onChange(e.target.value as ToneKey)} aria-label="Cor da página">
+        {(Object.keys(PRESETS) as ToneKey[]).map((k) => <option key={k} value={k}>{PRESET_NAMES[k]}</option>)}
+      </select>
+    </label>
+  );
+}
+
+const NOTE_VOTE = '1 voto por aparelho, sem cadastro. O resultado aparece logo depois do voto.';
+
+// ---------------------------------------------------------------- formatos
+
+function Enquete({ d, set }: P) {
+  const labels = arr<string>((d.data.poll as Rec)?.labels);
+  return <Strings label="Opções da enquete" list={labels} min={2} max={6} onChange={(l) => set(['poll', 'labels'], l)} placeholder={(i) => ['Anos 2000', 'Anos 2010', 'Anos 2020'][i] || 'Opção'} note={NOTE_VOTE} />;
+}
+
+function Flash({ d, set }: P) {
+  return <Strings label="Tópicos do flash" add="+ tópico" list={arr<string>(d.data.bullets)} min={1} max={5} onChange={(l) => set(['bullets'], l)} placeholder={(i) => ['Datas e cidades', 'Venda de ingressos', 'O que esperar'][i] || 'Tópico'} />;
+}
+
+function Side({ side, v, set, base, slot = 'versus' }: { side: 'a' | 'b'; v: Rec; set: SetFn; base: Path; slot?: SlotKey }) {
+  return (
+    <div className="sub">
+      <span className="lbl">Lado {side.toUpperCase()}</span>
+      <Txt label="Nome" value={s(v.name)} onChange={(x) => set([...base, side, 'name'], x)} placeholder={side === 'a' ? 'Daniel' : 'Luiz'} />
+      <Txt label="Frase" value={s(v.line)} onChange={(x) => set([...base, side, 'line'], x)} placeholder="O argumento em uma linha" />
+      <Media_ slot={slot} value={v.media} onChange={(m) => set([...base, side, 'media'], m)} compact />
+    </div>
+  );
+}
+
+function Versus({ d, set }: P) {
+  return (
+    <section className="panel pop">
+      <span className="lbl">Lados do versus · o voto é tocar na foto</span>
+      <div className="two">
+        <Side side="a" v={(d.data.a as Rec) || {}} set={set} base={[]} />
+        <Side side="b" v={(d.data.b as Rec) || {}} set={set} base={[]} />
+      </div>
+      <p className="muted note">{NOTE_VOTE}</p>
+    </section>
+  );
+}
+
+function Quiz({ d, set }: P) {
+  const qs = arr(d.data.questions);
+  const verdicts = arr<string>(d.data.verdicts);
+  const setQs = (l: Rec[]) => {
+    set(['questions'], l);
+    const v = verdicts.slice(0, l.length + 1);
+    while (v.length < l.length + 1) v.push('');
+    set(['verdicts'], v);
+  };
+  return (
+    <>
+      <section className="panel pop">
+        <span className="lbl">Perguntas · marque a resposta certa</span>
+        {qs.map((q, i) => (
+          <div key={i} className="sub">
+            <div className="subhead"><span className="lbl">Pergunta {i + 1}</span><Tools i={i} n={qs.length} min={1} onMove={(to) => setQs(move(qs, i, to))} onDel={() => setQs(without(qs, i))} /></div>
+            <Txt label="Pergunta" value={s(q.q)} onChange={(x) => set(['questions', i, 'q'], x)} />
+            {arr<string>(q.o).map((o, j) => (
+              <div key={j} className="optrow">
+                <input type="radio" name={`c${i}`} checked={q.c === j} onChange={() => set(['questions', i, 'c'], j)} aria-label={`Resposta ${j + 1} é a certa`} />
+                <input className="in" value={o} placeholder={`Resposta ${j + 1}`} onChange={(e) => set(['questions', i, 'o', j], e.target.value)} aria-label={`Resposta ${j + 1}`} />
+              </div>
+            ))}
+            <Media_ slot="quiz" value={q.media} onChange={(m) => set(['questions', i, 'media'], m)} compact />
+          </div>
+        ))}
+        {qs.length < 10 && <button type="button" className="btn" style={{ alignSelf: 'flex-start', height: 34 }} onClick={() => setQs([...qs, { q: '', o: ['', '', '', ''], c: 0, media: ph('photo', 'Imagem da pergunta') }])}>+ pergunta</button>}
+      </section>
+      <section className="panel pop">
+        <span className="lbl">Resultado</span>
+        <Media_ slot="quizResult" value={d.data.resultMedia} onChange={(m) => set(['resultMedia'], m)} label="Imagem do resultado" />
+        {verdicts.map((v, i) => (
+          <Txt key={i} label={`Com ${i} acerto${i === 1 ? '' : 's'}`} value={v} onChange={(x) => set(['verdicts', i], x)} />
+        ))}
+      </section>
+    </>
+  );
+}
+
+function Ranking({ d, set }: P) {
+  const items = arr(d.data.items);
+  return (
+    <section className="panel pop">
+      <span className="lbl">Itens do ranking · a comunidade vota no favorito</span>
+      {items.map((it, i) => (
+        <div key={i} className="sub row3">
+          <span className="d" style={{ fontSize: 26, width: 24 }}>{i + 1}</span>
+          <div className="grow">
+            <div className="two">
+              <Txt label="Música / título" value={s(it.title)} onChange={(x) => set(['items', i, 'title'], x)} />
+              <Txt label="Artista" value={s(it.artist)} onChange={(x) => set(['items', i, 'artist'], x)} />
+            </div>
+            <Media_ slot="thumb" value={it.media} onChange={(m) => set(['items', i, 'media'], m)} compact />
+          </div>
+          <Tools i={i} n={items.length} min={3} onMove={(to) => set(['items'], move(items, i, to))} onDel={() => set(['items'], without(items, i))} />
+        </div>
+      ))}
+      {items.length < 10 && <button type="button" className="btn" style={{ alignSelf: 'flex-start', height: 34 }} onClick={() => set(['items'], [...items, { title: '', artist: '', media: ph('photo', '') }])}>+ item</button>}
+      <p className="muted note">{NOTE_VOTE}</p>
+    </section>
+  );
+}
+
+function Album({ d, set }: P) {
+  return (
+    <section className="panel pop">
+      <span className="lbl">Crítica</span>
+      <Txt label="Nota da crítica" value={s(d.data.scoreLabel)} onChange={(x) => set(['scoreLabel'], x)} placeholder="8,5" />
+      <p className="muted note">Os leitores dão de 1 a 5 estrelas, sem cadastro.</p>
+    </section>
+  );
+}
+
+function Paredao({ d, set }: P) {
+  const ops = arr(d.data.options);
+  return (
+    <section className="panel pop">
+      <span className="lbl">Participantes no paredão · o voto é tocar na foto</span>
+      <div className="cols">
+        {ops.map((o, i) => (
+          <div key={i} className="sub">
+            <div className="subhead"><span className="lbl">{'ABCD'[i]}</span><Tools i={i} n={ops.length} min={2} onMove={(to) => set(['options'], move(ops, i, to))} onDel={() => set(['options'], without(ops, i))} /></div>
+            <Txt label="Nome" value={s(o.name)} onChange={(x) => set(['options', i, 'name'], x)} />
+            <Media_ slot="paredao" value={o.media} onChange={(m) => set(['options', i, 'media'], m)} compact />
+          </div>
+        ))}
+      </div>
+      {ops.length < 4 && <button type="button" className="btn" style={{ alignSelf: 'flex-start', height: 34 }} onClick={() => set(['options'], [...ops, { name: '', media: ph('photo', 'Foto') }])}>+ participante</button>}
+      <Txt label="Aviso embaixo" value={s(d.data.note)} onChange={(x) => set(['note'], x)} area rows={2} />
+    </section>
+  );
+}
+
+function Radar({ d, set }: P) {
+  const items = arr(d.data.items);
+  return (
+    <section className="panel pop">
+      <span className="lbl">Indicações</span>
+      {items.map((it, i) => (
+        <div key={i} className="sub">
+          <div className="subhead"><span className="lbl">Indicação {i + 1}</span><Tools i={i} n={items.length} min={1} onMove={(to) => set(['items'], move(items, i, to))} onDel={() => set(['items'], without(items, i))} /></div>
+          <div className="two">
+            <Txt label="Rótulo" value={s(it.label)} onChange={(x) => set(['items', i, 'label'], x)} placeholder="01 · Para ouvir" />
+            <Txt label="Título" value={s(it.title)} onChange={(x) => set(['items', i, 'title'], x)} />
+          </div>
+          <Media_ slot="radar" value={it.media} onChange={(m) => set(['items', i, 'media'], m)} compact />
+        </div>
+      ))}
+      {items.length < 5 && <button type="button" className="btn" style={{ alignSelf: 'flex-start', height: 34 }} onClick={() => set(['items'], [...items, { label: '', title: '', media: ph('photo', 'Capa') }])}>+ indicação</button>}
+    </section>
+  );
+}
+
+const BLOCK_LABEL = Object.fromEntries(MATERIA_BLOCKS) as Record<BlockType, string>;
+
+function Materia({ d, set }: P) {
+  const body = arr(d.data.body);
+  return (
+    <section className="panel pop">
+      <span className="lbl">Blocos da matéria</span>
+      {body.map((b, i) => (
+        <div key={i} className="sub" id={`parte-${i}`}>
+          <div className="subhead">
+            <span className="lbl">{i + 1} · {BLOCK_LABEL[b.type as BlockType]}</span>
+            <Tools i={i} n={body.length} onMove={(to) => set(['body'], move(body, i, to))} onDel={() => set(['body'], without(body, i))} />
+          </div>
+          {b.type === 'p' && <Txt label="Texto" value={s(b.text)} onChange={(x) => set(['body', i, 'text'], x)} area rows={4} />}
+          {b.type === 'quote' && <Txt label="Citação" value={s(b.text)} onChange={(x) => set(['body', i, 'text'], x)} area rows={2} placeholder="“A frase que resume a matéria.”" />}
+          {b.type === 'media' && <Media_ slot="article" value={b.media} onChange={(m) => set(['body', i, 'media'], m)} />}
+          {b.type === 'termometro' && (
+            <div className="two3">
+              {arr<string>((b.poll as Rec)?.labels).map((l, j) => (
+                <input key={j} className="in" value={l} onChange={(e) => set(['body', i, 'poll', 'labels', j], e.target.value)} aria-label={`Opção ${j + 1} do termômetro`} />
+              ))}
+            </div>
+          )}
+          {b.type === 'ad' && (
+            <div className="chips">
+              {(['article_mid', 'article_end'] as const).map((k) => (
+                <button key={k} type="button" className={`chip${b.slot === k ? ' on' : ''}`} onClick={() => set(['body', i, 'slot'], k)}>{k === 'article_mid' ? 'Meio da matéria' : 'Fim da matéria'}</button>
+              ))}
+              <span className="muted note">O anúncio sai da campanha ativa em Publicidade.</span>
+            </div>
+          )}
+        </div>
+      ))}
+      <div className="chips">
+        {MATERIA_BLOCKS.map(([t, l]) => (
+          <button key={t} type="button" className="btn" style={{ height: 34 }} onClick={() => set(['body'], [...body, materiaBlock(d.id, t)])}>+ {l.toLowerCase()}</button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ReactionsToggle({ v, on }: { v: unknown; on: (r: unknown) => void }) {
+  return (
+    <label className="check">
+      <input type="checkbox" checked={!!v} onChange={(e) => on(e.target.checked ? { key: '', labels: REACTION_LABELS } : undefined)} />
+      Reações dos leitores (Real demais · Hmm · Discordo)
+    </label>
+  );
+}
+
+function GuidePageFields({ p, i, set, id }: { p: Rec; i: number; set: SetFn; id: string }) {
+  const b: Path = ['pages', i];
+  const t = p.type as GuidePageType;
+  const media = (slot: SlotKey, label?: string) => <Media_ slot={slot} label={label} value={p.media} onChange={(m) => set([...b, 'media'], m)} />;
+  const labelTitle = (
+    <div className="two">
+      <Txt label="Rótulo" value={s(p.label)} onChange={(x) => set([...b, 'label'], x)} placeholder={`0${i + 1} · Replay`} />
+      <Txt label="Título" value={s(p.title)} onChange={(x) => set([...b, 'title'], x)} />
+    </div>
+  );
+  const reactions = (
+    <ReactionsToggle v={p.reactions} on={(r) => set([...b, 'reactions'], r && { ...(r as Rec), key: pollKey(id) })} />
+  );
+  switch (t) {
+    case 'cover': return <>{media('guideCover', 'Capa do guide')}<p className="muted note">A contagem de capítulos aparece sozinha na capa.</p></>;
+    case 'text': return <>{labelTitle}<Txt label="Texto" value={s(p.text)} onChange={(x) => set([...b, 'text'], x)} area rows={3} />{media('guideWide')}{reactions}</>;
+    case 'data': return (
+      <>
+        {labelTitle}
+        <div className="two3">
+          {arr<{ h: number; op: number }>(p.bars).map((bar, j) => (
+            <label key={j} className="fl"><span className="lbl">Barra {j + 1} · %</span>
+              <input className="in" type="number" min={0} max={100} value={bar.h} onChange={(e) => set([...b, 'bars', j, 'h'], Math.max(0, Math.min(100, Number(e.target.value) || 0)))} />
+            </label>
+          ))}
+        </div>
+        <Txt label="Fonte" value={s(p.source)} onChange={(x) => set([...b, 'source'], x)} placeholder="Gráfico ilustrativo · fonte: …" />
+        {media('guideData')}
+      </>
+    );
+    case 'ad': return <p className="muted note">Espaço de publicidade entre capítulos (campanha ativa em Publicidade). Sem campanha, a página some.</p>;
+    case 'poll': return (
+      <>
+        {labelTitle}
+        {media('guideTall')}
+        <Strings label="Opções" list={arr<string>((p.poll as Rec)?.labels)} min={2} max={4} onChange={(l) => set([...b, 'poll', 'labels'], l)} />
+      </>
+    );
+    case 'versus': return (
+      <>
+        {labelTitle}
+        <div className="two">
+          <Side side="a" v={(p.a as Rec) || {}} set={set} base={b} />
+          <Side side="b" v={(p.b as Rec) || {}} set={set} base={b} />
+        </div>
+      </>
+    );
+    case 'opinion': return <>{<Txt label="Rótulo" value={s(p.label)} onChange={(x) => set([...b, 'label'], x)} placeholder={`0${i + 1} · Opinião`} />}<Txt label="Citação" value={s(p.quote)} onChange={(x) => set([...b, 'quote'], x)} area rows={2} />{media('guideTall')}{reactions}</>;
+    case 'community': {
+      const hl = (p.highlight as Rec) || {};
+      return (
+        <>
+          {labelTitle}
+          <label className="check">
+            <input type="checkbox" checked={!!p.poll} onChange={(e) => set([...b, 'poll'], e.target.checked ? { key: pollKey(id), labels: ['Concordo', 'Em partes', 'Discordo'] } : undefined)} />
+            Termômetro (Concordo · Em partes · Discordo)
+          </label>
+          <div className="two">
+            <Txt label="Comentário em destaque · quem" value={s(hl.handle)} onChange={(x) => set([...b, 'highlight', 'handle'], x)} placeholder="@leitor · selecionado" />
+            <Txt label="Comentário" value={s(hl.text)} onChange={(x) => set([...b, 'highlight', 'text'], x)} />
+          </div>
+        </>
+      );
+    }
+  }
+}
+
+function Guide({ d, set }: P) {
+  const pages = arr(d.data.pages);
+  return (
+    <section className="panel pop">
+      <span className="lbl">Páginas do guide · cada uma com a sua cor</span>
+      {pages.map((p, i) => (
+        <div key={i} className="sub" id={`parte-${i}`} style={{ boxShadow: `inset 4px 0 0 ${PRESETS[p.tone as ToneKey]?.bg || '#24212A'}` }}>
+          <div className="subhead">
+            <span className="lbl">{i + 1} · {GUIDE_LABEL[p.type as GuidePageType]}</span>
+            <div className="tools">
+              {p.type !== 'ad' && <ToneSelect value={s(p.tone)} onChange={(t) => set(['pages', i, 'tone'], t)} />}
+              {i > 0 && <Tools i={i - 1} n={pages.length - 1} min={0} onMove={(to) => set(['pages'], [pages[0], ...move(pages.slice(1), i - 1, to)])} onDel={() => set(['pages'], without(pages, i))} />}
+            </div>
+          </div>
+          <GuidePageFields p={p} i={i} set={set} id={d.id} />
+        </div>
+      ))}
+      <div className="chips">
+        {GUIDE_PAGES.map(([t, l]) => (
+          <button key={t} type="button" className="btn" style={{ height: 34 }} onClick={() => set(['pages'], [...pages, guidePage(d.id, t)])}>+ {l.toLowerCase()}</button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const EDITORS: Record<Draft['format'], (p: P) => ReactNode> = {
+  enquete: Enquete, flash: Flash, versus: Versus, quiz: Quiz, ranking: Ranking, album: Album,
+  paredao: Paredao, radar: Radar, materia: Materia, guide: Guide,
+};
+
+export function FormatEditor(p: P) {
+  const E = EDITORS[p.d.format];
+  return <E {...p} />;
+}
+
+/** Itens da coluna "Estrutura" (studio.dc.html). */
+export function structure(d: Draft): { t: string; items: { label: string; note?: string }[] } {
+  if (d.format === 'guide') return { t: 'Páginas do guide', items: arr(d.data.pages).map((p, i) => ({ label: GUIDE_LABEL[p.type as GuidePageType], note: i === 0 ? 'destaque' : p.type === 'ad' ? 'automática' : '' })) };
+  if (d.format === 'materia') return { t: 'Blocos da matéria', items: [{ label: 'Abertura com mídia', note: 'destaque' }, ...arr(d.data.body).map((b) => ({ label: BLOCK_LABEL[b.type as BlockType], note: b.type === 'ad' ? 'automática' : '' }))] };
+  return { t: 'Estrutura', items: [{ label: 'Card único no feed', note: 'tudo em uma tela' }] };
+}
