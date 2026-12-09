@@ -19,6 +19,7 @@ function Page({ p, it, first, priority }: { p: GuidePage; it: GuideCard; first: 
           </div>
           <div style={{ padding: '0 6px', ...col(8) }}>
             <h2 className="H" style={{ fontSize: 44 }}>{it.title}</h2>
+            {it.dek && <p style={{ margin: 0, fontSize: 14, lineHeight: 1.45, opacity: 0.85 }}>{it.dek}</p>}
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 600 }}>
               <span style={{ opacity: 0.75 }}>{p.chaptersLabel}</span><span>arraste <span className="nudge">→</span></span>
             </div>

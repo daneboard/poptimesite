@@ -41,7 +41,6 @@ export function GuideShell({ id, tones, children }: { id: string; tones: Tone[];
   return (
     <article className="card" style={toneStyle(tone, { transition: 'background-color .4s, color .4s' })}>
       <div style={{ flex: 'none', height: 44, boxSizing: 'border-box', padding: '0 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span className="kick">Guide</span>
         <div style={{ flex: 1, display: 'flex', gap: 3 }}>
           {tones.map((_, i) => <span key={i} className="seg" style={{ background: 'currentColor', opacity: i <= idx ? 1 : 0.25 }} />)}
         </div>

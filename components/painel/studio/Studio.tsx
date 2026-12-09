@@ -144,6 +144,42 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
     ['agora', true], ['hoje 09:00', at(now, '09:00') > now], ['hoje 18:00', at(now, '18:00') > now], ['amanhã 09:00', true], ['outro', true],
   ];
 
+  const colorPanel = (
+    <section className="panel">
+      <span className="lbl">Cor do bloco</span>
+      <div>
+        <div className="chips">
+          {([['auto', 'Pela foto'], ['preset', 'Preset']] as const).map(([m, l]) => (
+            <button key={m} type="button" className={`chip${d.colorMode === m ? ' on' : ''}`} onClick={() => patch({ colorMode: m })}>{l}</button>
+          ))}
+        </div>
+      </div>
+      <div className="chips" style={{ gap: 10 }}>
+        {(Object.keys(PRESETS) as ToneKey[]).map((t) => (
+          <button key={t} type="button" aria-label={PRESET_NAMES[t]} title={PRESET_NAMES[t]} className={`sw${d.colorMode === 'preset' && d.tone === t ? ' on' : ''}`}
+            style={{ background: PRESETS[t].bg, opacity: d.colorMode === 'auto' ? 0.4 : 1 }} onClick={() => patch({ tone: t, colorMode: 'preset' })} />
+        ))}
+      </div>
+      <p className="muted note">
+        {d.colorMode === 'auto'
+          ? (d.cover || tone !== PRESETS[d.tone] ? `Cor tirada da foto (${tone.bg}); o texto fica ${tone.fg === '#FFFFFF' ? 'branco' : 'preto'} pelo contraste.` : `A cor sai da foto de destaque quando ela for enviada. Até lá, vale o preset ${PRESET_NAMES[d.tone]}.`)
+          : `Preset ${PRESET_NAMES[d.tone]}: o texto do bloco fica ${PRESETS[d.tone].fg === '#FFFFFF' ? 'branco' : 'preto'} pelo contraste.`}
+      </p>
+    </section>
+  );
+  const catsPanel = (
+    <section className="panel">
+      <span className="lbl">Editorias · pílulas e busca</span>
+      <div className="chips">
+        {CATS.map(([c, l]) => {
+          const on = d.cats.includes(c);
+          return <button key={c} type="button" aria-pressed={on} className={`chip${on ? ' on' : ''}`} onClick={() => patch({ cats: on ? d.cats.filter((x) => x !== c) : [...d.cats, c] })}>{l}</button>;
+        })}
+      </div>
+      <Txt label="Palavras para a busca · separe por vírgula" value={d.keywords} onChange={(v) => patch({ keywords: v })} placeholder="divas, pop, opinião" />
+    </section>
+  );
+
   return (
     <div className="studio">
       <header className="st-head">
@@ -175,15 +211,17 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
                 </button>
               ))}
             </section>
-            <section className="panel" style={{ padding: 14 }}>
+            {d.format === 'materia' && <section className="panel" style={{ padding: 14 }}>
               <span className="lbl">{st.t}</span>
               {st.items.map((b, i) => (
-                <a key={i} className="row" href={`#parte-${d.format === 'materia' ? i - 1 : i}`} onClick={() => d.format === 'guide' && setPart(i)} style={{ background: i === 0 ? '#ECE9E6' : '#F4F3F1', textDecoration: 'none', color: 'inherit' }}>
+                <a key={i} className="row" href={`#parte-${i - 1}`} style={{ background: i === 0 ? '#ECE9E6' : '#F4F3F1', textDecoration: 'none', color: 'inherit' }}>
                   <span style={{ width: 20, opacity: 0.6 }}>{i + 1}</span><span style={{ flex: 1 }}>{b.label}</span><span className="muted" style={{ fontSize: 11 }}>{b.note}</span>
                 </a>
               ))}
               <p className="muted" style={{ margin: 0, fontSize: 11 }}>A publicidade entra sozinha, conforme a regra do painel.</p>
-            </section>
+            </section>}
+            {colorPanel}
+            {catsPanel}
           </aside>
 
           {/* EDITOR */}
@@ -231,37 +269,6 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
 
             <FormatEditor d={d} set={set} />
 
-            <section className="panel">
-              <div className="subhead"><span className="lbl">Cor do bloco</span>
-                <div className="chips">
-                  {([['auto', 'Automática pela foto'], ['preset', 'Preset']] as const).map(([m, l]) => (
-                    <button key={m} type="button" className={`chip${d.colorMode === m ? ' on' : ''}`} onClick={() => patch({ colorMode: m })}>{l}</button>
-                  ))}
-                </div>
-              </div>
-              <div className="chips" style={{ gap: 10 }}>
-                {(Object.keys(PRESETS) as ToneKey[]).map((t) => (
-                  <button key={t} type="button" aria-label={PRESET_NAMES[t]} title={PRESET_NAMES[t]} className={`sw${d.colorMode === 'preset' && d.tone === t ? ' on' : ''}`}
-                    style={{ background: PRESETS[t].bg, opacity: d.colorMode === 'auto' ? 0.4 : 1 }} onClick={() => patch({ tone: t, colorMode: 'preset' })} />
-                ))}
-              </div>
-              <p className="muted note">
-                {d.colorMode === 'auto'
-                  ? (d.cover || tone !== PRESETS[d.tone] ? `Cor tirada da foto (${tone.bg}); o texto fica ${tone.fg === '#FFFFFF' ? 'branco' : 'preto'} pelo contraste.` : `A cor sai da foto de destaque quando ela for enviada. Até lá, vale o preset ${PRESET_NAMES[d.tone]}.`)
-                  : `Preset ${PRESET_NAMES[d.tone]}: o texto do bloco fica ${PRESETS[d.tone].fg === '#FFFFFF' ? 'branco' : 'preto'} pelo contraste.`}
-              </p>
-            </section>
-
-            <section className="panel">
-              <span className="lbl">Editorias · aparecem nas pílulas e na busca</span>
-              <div className="chips">
-                {CATS.map(([c, l]) => {
-                  const on = d.cats.includes(c);
-                  return <button key={c} type="button" aria-pressed={on} className={`chip${on ? ' on' : ''}`} onClick={() => patch({ cats: on ? d.cats.filter((x) => x !== c) : [...d.cats, c] })}>{l}</button>;
-                })}
-              </div>
-              <Txt label="Palavras para a busca · separe por vírgula" value={d.keywords} onChange={(v) => patch({ keywords: v })} placeholder="divas, pop, opinião" />
-            </section>
           </main>
 
           {/* PRÉVIA */}

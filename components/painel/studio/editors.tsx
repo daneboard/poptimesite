@@ -1,5 +1,5 @@
 'use client';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PRESETS, PRESET_NAMES, type ToneKey } from '@/lib/color';
 import type { Media } from '@/lib/content/types';
 import type { SlotKey } from '@/lib/studio/slots';
@@ -358,13 +358,43 @@ function GuidePageFields({ p, i, set, id }: { p: Rec; i: number; set: SetFn; id:
   }
 }
 
+/** Faixa entre duas páginas: passar o mouse mostra um "+" que insere a página ali mesmo. */
+function InsertHere({ onPick }: { onPick: (t: GuidePageType) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener('pointerdown', close);
+    window.addEventListener('keydown', close);
+    return () => { window.removeEventListener('pointerdown', close); window.removeEventListener('keydown', close); };
+  }, [open]);
+  return (
+    <div ref={ref} className={`ins${open ? ' open' : ''}`}>
+      <button type="button" aria-label="Inserir página aqui" aria-expanded={open} title="Inserir página aqui" onClick={() => setOpen((o) => !o)}>+</button>
+      {open && (
+        <div className="ins-menu" role="menu">
+          {GUIDE_PAGES.map(([t, l]) => (
+            <button key={t} type="button" role="menuitem" className="chip" onClick={() => { onPick(t); setOpen(false); }}>{l}</button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Guide({ d, set }: P) {
   const pages = arr(d.data.pages);
+  const insert = (at: number, t: GuidePageType) => set(['pages'], [...pages.slice(0, at), guidePage(d.id, t), ...pages.slice(at)]);
   return (
     <section className="panel pop">
       <span className="lbl">Páginas do guide · cada uma com a sua cor</span>
       {pages.map((p, i) => (
-        <div key={i} className="sub" id={`parte-${i}`} style={{ boxShadow: `inset 4px 0 0 ${PRESETS[p.tone as ToneKey]?.bg || '#24212A'}` }}>
+        <div key={i} style={{ display: 'contents' }}>
+        {i > 0 && <InsertHere onPick={(t) => insert(i, t)} />}
+        <div className="sub" id={`parte-${i}`} style={{ boxShadow: `inset 4px 0 0 ${PRESETS[p.tone as ToneKey]?.bg || '#24212A'}` }}>
           <div className="subhead">
             <span className="lbl">{i + 1} · {GUIDE_LABEL[p.type as GuidePageType]}</span>
             <div className="tools">
@@ -373,6 +403,7 @@ function Guide({ d, set }: P) {
             </div>
           </div>
           <GuidePageFields p={p} i={i} set={set} id={d.id} />
+        </div>
         </div>
       ))}
       <div className="chips">
