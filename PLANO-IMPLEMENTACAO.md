@@ -460,9 +460,11 @@ Cada fase termina com um deploy no staging e uma verificação sua antes de segu
 | 7 Banco e API de votos | ✅ migrações aplicadas no Supabase (poptimesite-sp, São Paulo) + 34 testes de comportamento/RLS (`npm run test:db`). Auth: cadastro público desligado, senha ≥ 12, TOTP ligado |
 | Infra Cloudflare | ✅ R2 `poptime-cache` e `poptime-media`, D1 `poptime-tags` (tabela de tags criada). Site: `https://poptime.ayrtondanielcontato.workers.dev` |
 | 9 Auth do painel | ✅ URL secreta (`/{ADMIN_PATH}`, 404 igual ao do site para qualquer outro valor), login com Turnstile + limite por IP, convite → senha (≥ 12) → Google Authenticator obrigatório, código nos logins seguintes, "sem acesso" para quem não está na equipe, sessão em cookie HttpOnly/Strict só no caminho do painel. Testado de ponta a ponta contra o Supabase |
-| 8 Mídia | ✅ Fotos: recorte no navegador na proporção de cada espaço do app (`lib/studio/slots.ts`, com tamanho recomendado e aviso de foto pequena); só o recorte sobe para o R2 (WebP, até 2 larguras), servido em `/m/…` com cache imutável. Galeria de reuso: busca pelo texto de qualquer post onde a imagem está (`search_media`), recortar de novo para outro espaço, apagar se não estiver em uso. GIF/vídeo/áudio ⏳ |
+| 8 Mídia | ✅ Fotos: recorte no navegador na proporção de cada espaço do app (`lib/studio/slots.ts`, com tamanho recomendado e aviso de foto pequena); só o recorte sobe para o R2 (WebP, até 2 larguras), servido em `/m/…` com cache imutável. Galeria de reuso: busca pelo texto de qualquer post onde a imagem está (`search_media`), recortar de novo para outro espaço, apagar se não estiver em uso. GIF, vídeo e áudio ✅ (09/12) |
 | 10 Studio | ✅ Os 10 formatos com editor próprio, prévia ao vivo com os componentes do feed (iframe `/{ADMIN_PATH}/previa`), rascunho/agendar/publicar, checklist, SEO e endereço, autores. Votações criadas ao salvar |
 | 11 Admin | ✅ Todas as seções ligadas ao banco: Visão geral (votos, publicados e impressões reais; o resto aguarda o GA4), Conteúdos, Home e feed (ordem com cards fixos, ocultar, cor por card, modo de cor, experiência do app, pílulas, populares auto/manual, enquete fixada, sugestões, cadência de anúncios), Enquetes e votos (total real, encerrar/reabrir), Publicidade (espaços e campanhas com imagem recortada ou tag de terceiros, estatísticas de 30 dias), Comunidade (alertas de pico com anular votos), Autores e equipe (bio/cargo/foto, papéis, convite, remover), Busca e SEO (sinônimos), Configurações (situação real das integrações). Populares automáticos por participação (votos de 7 dias, cron de 10 min). O site público lê do banco (`CONTENT_SOURCE=db`); `npm run seed:exemplo` cria 13 conteúdos de exemplo sem imagens |
+| 12 SEO e analytics | ✅ metadados, JSON-LD, sitemap, GA4 com consentimento. ⏳ Search Console (manual, quando houver domínio), KPIs via Data API, UOL |
+| 13 Endurecimento | ✅ CSP + headers, axe limpo, Lighthouse ≥ 96, backup noturno com restauração testada, runbook. ⏳ teste de carga do paredão |
 
 ### Pendências e bugs conhecidos (varredura de 09/12/2026)
 Varredura: todas as páginas públicas no celular e no desktop (console, overflow, imagens sem `alt`, botões sem nome, ids duplicados: nada), interações do feed (pílulas, busca, voto, quiz, matéria, voltar, Esc) e o teste ponta a ponta do painel (todas as seções, sem erro de console). Logs do Worker das últimas 24 h.
@@ -472,11 +474,18 @@ Corrigido na hora:
 - Purga do CDN por tag falhava a cada publicação no workers.dev (só ruído no log; a invalidação já funcionava). Desligada até o domínio próprio.
 - Studio: um post com endereço `privacidade`, `api` ou `m` (ou igual à URL do painel) ficaria inacessível. Agora esses endereços ganham sufixo.
 
-Para corrigir depois:
-1. **Populares desatualizados:** o ranking é recalculado a cada 10 min, mas o site só mostra quando o cache do feed vence (até 1 h). Revalidar a tag `feed` quando o ranking mudar.
-2. **Trocar o endereço de um post publicado quebra links já compartilhados** (viram 404). Guardar endereços antigos e redirecionar (301).
-3. **Link compartilhado → "Para você":** o post compartilhado continua como primeiro card em vez de voltar à ordem normal da home.
-4. **Safari:** o degradê novo da mídia foi conferido só no Chrome; conferir no iPhone.
-5. **Login local com build de produção** fica fechado sem `TURNSTILE_*` (proposital); para testar o painel localmente use `next dev`.
-6. **Mídia:** GIF, vídeo e áudio ainda não sobem pelo Studio (fase 8 ⏳).
-7. **Fase 12:** falta ID do GA4, Search Console e contato/tags da UOL. **Fase 13:** CSP e headers, auditoria de acessibilidade, Lighthouse, backup testado e runbook.
+Resolvido em 09/12/2026 (tarde):
+1. ✅ Populares: `refresh_popular` devolve 0 quando o top 5 não muda; o cron revalida o feed quando muda.
+2. ✅ Endereço antigo de post publicado responde 301 para o novo (`slug_redirects` + gatilho).
+3. ✅ Link compartilhado → "Para você"/logo/busca: a home volta à ordem normal.
+4. Safari: o degradê/desfoque das fotos saiu (fotos limpas). CSS guardado em `styles/fade-midia.css` (só vale sob `.blend`, ligado por "Fotos mescladas" no admin).
+5. Login local com build de produção continua fechado sem `TURNSTILE_*` (proposital); use `next dev`.
+6. ✅ GIF (até 10 MB), vídeo MP4/WebM (até 40 MB, pôster do 1º quadro) e áudio com capa (até 15 MB) pelo Studio; `/m` com Range.
+7. ✅ GA4 `G-FB93CKMW73` no deploy (só após "Aceitar tudo"). KPIs do GA4 no painel dependem da Data API (conta de serviço), ainda não ligada.
+8. ✅ Fase 13: CSP (sem nonce, por causa do ISR) + headers; anúncios HTML em `/anuncio/<id>` com CSP própria; axe sem apontamentos; Lighthouse mobile: desempenho 99, acessibilidade 100, boas práticas 96–100, SEO 100; backup noturno no R2 (`poptime-backups`, 30 dias) com restauração testada; runbook em `docs/RUNBOOK.md`.
+
+Ajustes de interface (mesmo dia): logo centralizado no desktop; dica "arraste pra cima" passa sob o degradê do topo; clique no carrossel do PC passa de página (← → no teclado); Studio: recorte/galeria abrem centralizados e a prévia vai para a tela do guide em edição.
+
+**Lembrete (manual, quando houver domínio .com.br):** cadastrar o **Search Console** (verificação por DNS + envio do sitemap) e seguir "Quando o domínio .com.br chegar" no runbook.
+
+Ainda em aberto: KPIs do GA4 no painel (Data API), contato/tags da UOL, teste de carga do paredão.

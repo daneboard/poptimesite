@@ -9,6 +9,30 @@ const securityHeaders = [
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()' },
 ];
 
+/**
+ * CSP. Sem nonce (as páginas são estáticas/ISR, e nonce obrigaria renderizar cada pedido):
+ * scripts só do próprio site + GA4 (após consentimento) + Turnstile (login do painel).
+ * Tags de anúncio rodam em /anuncio/<id> (CSP própria, iframe sandbox).
+ */
+const csp = (frameAncestors: string) => [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://www.googletagmanager.com https://*.google-analytics.com",
+  "font-src 'self' data:",
+  "media-src 'self' blob:",
+  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
+  "frame-src 'self' https://challenges.cloudflare.com",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  `frame-ancestors ${frameAncestors}`,
+  'upgrade-insecure-requests',
+].join('; ');
+// no `next dev` o HMR precisa de eval: a CSP vale só no build de produção
+const prod = process.env.NODE_ENV === 'production';
+
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -16,13 +40,14 @@ const config: NextConfig = {
   images: { unoptimized: true }, // mídia já chega otimizada do pipeline do Studio (R2)
   async headers() {
     return [
-      { source: '/:path*', headers: securityHeaders },
+      // tudo menos /anuncio/* (tag de terceiros com CSP própria, aberta só em iframe do site)
+      { source: '/:path((?!anuncio/).*)', headers: [...securityHeaders, ...(prod ? [{ key: 'Content-Security-Policy', value: csp("'none'") }] : [])] },
       // prévia do Studio: só pode abrir num iframe do próprio painel
       {
         source: '/:k/previa',
         headers: [
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+          { key: 'Content-Security-Policy', value: prod ? csp("'self'") : "frame-ancestors 'self'" },
           { key: 'Cache-Control', value: 'no-store' },
         ],
       },

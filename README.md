@@ -5,6 +5,7 @@ Supabase (Postgres + Auth com TOTP) e mídias no R2.
 
 - **Plano completo:** [`PLANO-IMPLEMENTACAO.md`](PLANO-IMPLEMENTACAO.md)
 - **Design system (leia antes de qualquer tela):** [`DESIGN.md`](DESIGN.md)
+- **Operação, incidentes e restauração de backup:** [`docs/RUNBOOK.md`](docs/RUNBOOK.md)
 - **Fonte da verdade do visual:** `poptime-handoff/design/app-mobile.dc.html`
 
 ## Rodar
@@ -24,6 +25,7 @@ npm run dev
 | `npm run visual` | compara o app com o protótipo, estado a estado (precisa do app rodando em `APP_URL`) |
 | `PGURL=postgres://… npm run test:db` | aplica as migrações num banco descartável e testa votos, anúncios, alertas e RLS |
 | `npm run preview` | build do Worker e preview local no runtime da Cloudflare |
+| `npm run backup:restore -- arquivo.json.gz` | gera o SQL de restauração de um backup noturno (ver runbook) |
 
 ## Deploy
 

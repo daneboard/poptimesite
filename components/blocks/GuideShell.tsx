@@ -7,7 +7,7 @@ import { usePoll } from '@/lib/client/hooks';
 import { MediaBox } from '@/components/base/Media';
 import { track } from '@/lib/client/analytics';
 import { toneStyle } from './tone';
-import { clickPager } from '@/lib/client/clickPager';
+import { clickPager, keyPager } from '@/lib/client/clickPager';
 
 /**
  * Guide: carrossel horizontal dentro do card, com segmentos de progresso. Cada página
@@ -47,7 +47,7 @@ export function GuideShell({ id, tones, children }: { id: string; tones: Tone[];
         </div>
         <span className="kick">{idx + 1}/{tones.length}</span>
       </div>
-      <div className="sb pager" onScroll={onScroll} onClick={clickPager()} style={{ flex: 1, minHeight: 0, display: 'flex', overflowX: 'auto', overflowY: 'hidden', scrollSnapType: 'x mandatory', scrollBehavior: 'smooth' }}>
+      <div className="sb pager" tabIndex={0} aria-label="Páginas do guide (use ← e → para trocar)" onScroll={onScroll} onClick={clickPager()} onKeyDown={keyPager()} style={{ flex: 1, minHeight: 0, display: 'flex', overflowX: 'auto', overflowY: 'hidden', scrollSnapType: 'x mandatory', scrollBehavior: 'smooth' }}>
         {children}
       </div>
     </article>

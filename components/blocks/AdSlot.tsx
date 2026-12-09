@@ -37,10 +37,10 @@ export function AdSlot({ creative, placement, style, round = true }: { creative:
   if (creative.kind === 'html') {
     return (
       <div ref={ref} data-picture-slot="" className={cls} style={style}>
-        {consent === 'all' && creative.html ? (
+        {consent === 'all' && creative.html && !creative.id.startsWith('previa-') ? (
           <iframe
             title={'Publicidade' + (creative.advertiser ? ' · ' + creative.advertiser : '')}
-            srcDoc={creative.html}
+            src={'/anuncio/' + creative.id}
             sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
             loading="lazy"
             style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}

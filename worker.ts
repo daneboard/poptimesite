@@ -2,12 +2,13 @@
  * Worker de produção: o handler do Next (OpenNext) + tarefas agendadas.
  *  - a cada minuto: publica agendados e revalida o feed
  *  - a cada 10 min: alertas de pico de votos e populares (revalida o feed se o top 5 mudou)
- *  - diário (04:17 UTC): mantém o Supabase Free acordado
+ *  - diário (04:17 UTC): mantém o Supabase Free acordado e faz o backup do banco no R2
  */
 // @ts-expect-error: gerado no build (.open-next/worker.js)
 import { default as handler } from './.open-next/worker.js';
+import { runBackup } from './lib/backup/export';
 
-interface Env { SUPABASE_URL?: string; SUPABASE_SECRET_KEY?: string; CRON_SECRET?: string; WORKER_SELF_REFERENCE?: { fetch: typeof fetch } }
+interface Env { SUPABASE_URL?: string; SUPABASE_SECRET_KEY?: string; CRON_SECRET?: string; WORKER_SELF_REFERENCE?: { fetch: typeof fetch }; BACKUPS?: R2Bucket }
 
 async function rpc(env: Env, fn: string, args: Record<string, unknown> = {}) {
   if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return null;
@@ -43,6 +44,8 @@ export default {
         if (changed) await revalidate(env, ['feed']);
       } else {
         await rpc(env, 'poll_results', { p_keys: [] }); // keepalive
+        const b = await runBackup(env);
+        if (b) console.log('backup', b.key, b.bytes, JSON.stringify(b.counts));
       }
     };
     ctx.waitUntil(job().catch((e) => console.error('cron', controller.cron, e)));

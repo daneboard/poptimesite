@@ -297,7 +297,7 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
               </section>
             )}
             <div style={{ flex: 1 }} />
-            {settings.desktopKeys && <div style={{ fontSize: 12, opacity: 0.6 }}>↑ ↓ trocam de card · Esc fecha a matéria</div>}
+            {settings.desktopKeys && <div style={{ fontSize: 12, alignSelf: 'flex-start', padding: '6px 10px', borderRadius: 10, background: 'rgba(24,22,28,.62)' }}>↑ ↓ trocam de card · Esc fecha a matéria</div>}
           </aside>
 
           {/* ---------- coluna do app ---------- */}
@@ -337,7 +337,7 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
             <div className="m-only" aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 118, zIndex: 14, pointerEvents: 'none', background: bandBottom }} />
 
             {/* pílulas + busca, perto dos dedos */}
-            <div className="m-only" style={{ position: 'absolute', left: 0, right: 0, bottom: 12, zIndex: 15, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div className="m-only" role="region" aria-label="Busca e editorias" style={{ position: 'absolute', left: 0, right: 0, bottom: 12, zIndex: 15, display: 'flex', flexDirection: 'column', gap: 8 }}>
               {!searching ? (
                 <nav aria-label="Editorias" className="sb" style={{ height: 34, display: 'flex', gap: 6, overflowX: 'auto', padding: '0 14px' }}>{chipsEl('pill')}</nav>
               ) : (
@@ -403,7 +403,7 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 3l5 5-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z" /></svg>
                   <span className="kick" style={{ opacity: 0.7 }}>Enquete fixada</span>
                 </div>
-                <h3 className="H" style={{ fontSize: 26 }}>{pinned.title}</h3>
+                <h2 className="H" style={{ fontSize: 26 }}>{pinned.title}</h2>
                 <PollOptions poll={pinned.poll} variant="fixa" />
               </section>
             )}

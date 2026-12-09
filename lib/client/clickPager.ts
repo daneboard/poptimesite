@@ -1,4 +1,5 @@
 'use client';
+import type React from 'react';
 import type { MouseEvent } from 'react';
 
 /**
@@ -17,5 +18,16 @@ export function clickPager(step?: (el: HTMLElement) => number) {
     const back = e.clientX - r.left < r.width / 3;
     const d = step ? step(el) : el.clientWidth;
     el.scrollBy({ left: back ? -d : d, behavior: 'smooth' });
+  };
+}
+
+/** Teclado no carrossel focado: ← e → passam de página. */
+export function keyPager(step?: (el: HTMLElement) => number) {
+  return (e: React.KeyboardEvent<HTMLElement>) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const el = e.currentTarget;
+    const d = step ? step(el) : el.clientWidth;
+    el.scrollBy({ left: e.key === 'ArrowLeft' ? -d : d, behavior: 'smooth' });
   };
 }
