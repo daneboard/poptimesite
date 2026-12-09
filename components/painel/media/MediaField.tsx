@@ -2,10 +2,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Media } from '@/lib/content/types';
 import { SLOTS, ratioText, recommendedSize, type SlotKey } from '@/lib/studio/slots';
-import { isPick, pickFromGallery, type MediaPick } from '@/lib/studio/media-types';
+import { isPick, parseRect, pickFromGallery, type MediaPick } from '@/lib/studio/media-types';
 import { atualizarMidia } from '@/app/(painel)/[slug]/midia-actions';
 import { Cropper } from './Cropper';
-import { exportCrop, firstFrame, loadImage } from './crop';
+import { exportCrop, firstFrame, loadImage, type Rect } from './crop';
 import { youtubeId } from '@/lib/embed';
 import { Gallery } from './Gallery';
 import { usePainel } from './ctx';
@@ -23,13 +23,18 @@ const kindLabel = (m: { kind: string; youtube?: string }) => (m.youtube ? 'YouTu
  * Campo de mídia de um espaço do app: envia (com recorte obrigatório na proporção certa),
  * reaproveita da galeria, recorta de novo, edita crédito e texto alternativo.
  */
-export function MediaField({ slot, value, onChange, label, compact }: {
+export function MediaField({ slot, value, onChange, label, compact, ratio }: {
   slot: SlotKey; value?: Media | MediaPick; onChange: (v: MediaPick | undefined) => void; label?: string; compact?: boolean;
+  /** proporção imposta (ex.: carrossel com todas as fotos iguais) */
+  ratio?: [number, number];
 }) {
   const { k } = usePainel();
   const spec = SLOTS[slot];
   const pick = isPick(value) ? value : undefined;
-  const [crop, setCrop] = useState<{ src: string; alt?: string; credit?: string; revoke?: boolean; audio?: File } | null>(null);
+  const [crop, setCrop] = useState<{ src: string; alt?: string; credit?: string; revoke?: boolean; audio?: File; isOrig?: boolean; initial?: Rect } | null>(null);
+  /** recortar de novo a partir do original guardado (na posição anterior); sem original, do próprio recorte */
+  const recrop = (m: { src?: string; orig?: string; rect?: string; alt?: string; credit?: string | null }) =>
+    setCrop(m.orig ? { src: m.orig, isOrig: true, initial: parseRect(m.rect), alt: m.alt, credit: m.credit || '' } : { src: m.src!, alt: m.alt, credit: m.credit || '' });
   const [audio, setAudio] = useState<File | null>(null); // áudio esperando a foto da capa
   const [busy, setBusy] = useState('');
   const rich = spec.rich || [];
@@ -38,6 +43,7 @@ export function MediaField({ slot, value, onChange, label, compact }: {
   const [drag, setDrag] = useState(false);
   const [error, setError] = useState('');
   const [yt, setYt] = useState<string | null>(null); // campo do link do YouTube aberto
+  const [web, setWeb] = useState<string | null>(null); // campo do link de imagem da web aberto
   const fileRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLInputElement>(null);
 
@@ -70,7 +76,7 @@ export function MediaField({ slot, value, onChange, label, compact }: {
   }
 
   /** GIF e vídeo: o primeiro quadro vira o pôster (cor do bloco e carregamento) e o arquivo sobe inteiro. */
-  async function sendRich(f: File, kind: 'gif' | 'video') {
+  async function sendRich(f: File, kind: 'gif' | 'video', creditIn?: string) {
     setBusy('Preparando…');
     let url = '';
     try {
@@ -80,7 +86,7 @@ export function MediaField({ slot, value, onChange, label, compact }: {
       setBusy(`Enviando ${(f.size / 1048576).toFixed(1)} MB…`);
       const upload = kind === 'video' ? await sendVideoParts(f) : undefined;
       const form = new FormData();
-      form.set('meta', JSON.stringify({ width: out.width, height: out.height, color: out.color, thumb: out.thumb, alt: pick?.alt || '', credit: pick?.credit || '', kind, upload }));
+      form.set('meta', JSON.stringify({ width: out.width, height: out.height, color: out.color, thumb: out.thumb, alt: pick?.alt || '', credit: pick?.credit || creditIn || '', kind, upload }));
       for (const x of out.files) form.append(`f${x.w}`, x.blob, `f${x.w}`);
       if (kind === 'gif') form.append('main', f, 'main');
       const res = await fetch(`/${k}/api/midia`, { method: 'POST', body: form });
@@ -135,6 +141,34 @@ export function MediaField({ slot, value, onChange, label, compact }: {
     }
   }
 
+  /** Imagem por link: o servidor baixa (o navegador não lê pixels de outros sites) e ela abre no recorte. */
+  async function sendLink(link: string) {
+    setError('');
+    const u = link.trim();
+    if (!/^https?:\/\//i.test(u)) { setError('Cole o endereço completo, começando com https://'); return; }
+    setBusy('Baixando a imagem…');
+    try {
+      const r = await fetch(`/${k}/api/midia/link?u=${encodeURIComponent(u)}`);
+      if (!r.ok) { const j = (await r.json().catch(() => ({}))) as { error?: string }; throw new Error(j.error || 'Não foi possível baixar a imagem.'); }
+      const host = decodeURIComponent(r.headers.get('x-src-host') || '');
+      const blob = await r.blob();
+      const credit = pick?.credit || (host ? `Reprodução: ${host}` : '');
+      setWeb(null);
+      if (blob.type === 'image/gif' && rich.includes('gif')) {
+        setBusy('');
+        if (blob.size > LIMIT.gif * 1048576) throw new Error(`GIF acima de ${LIMIT.gif} MB.`);
+        await sendRich(new File([blob], 'link.gif', { type: 'image/gif' }), 'gif', credit);
+        return;
+      }
+      setCrop({ src: URL.createObjectURL(blob), alt: pick?.alt, credit, revoke: true, audio: audio || undefined });
+      setAudio(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Não foi possível baixar a imagem.');
+    } finally {
+      setBusy('');
+    }
+  }
+
   /** Vídeo: sobe em partes de 8 MB (com nova tentativa por parte) e mostra o progresso. */
   async function sendVideoParts(f: File): Promise<VideoUpload> {
     const api = `/${k}/api/midia/envio`;
@@ -175,9 +209,10 @@ export function MediaField({ slot, value, onChange, label, compact }: {
   };
   const persist = (next?: MediaPick) => { if (next) atualizarMidia(k, next.$media, next.alt || '', next.credit || '').then((r) => r.error && setError(r.error)); };
 
-  const ar = spec.ratio ? `${spec.ratio[0]} / ${spec.ratio[1]}` : pick?.w && pick?.h ? `${pick.w} / ${pick.h}` : '16 / 9';
+  const ar = ratio ? `${ratio[0]} / ${ratio[1]}` : slot === 'article' && pick?.w && pick?.h ? `${pick.w} / ${pick.h}` : spec.ratio ? `${spec.ratio[0]} / ${spec.ratio[1]}` : pick?.w && pick?.h ? `${pick.w} / ${pick.h}` : '16 / 9';
   const formats = ['JPG, PNG ou WebP', rich.includes('gif') ? `GIF (até ${LIMIT.gif} MB)` : '', rich.includes('video') ? `vídeo MP4/WebM (até ${LIMIT.video} MB)` : '', rich.includes('audio') ? 'áudio com capa' : '', rich.includes('youtube') ? 'link do YouTube' : ''].filter(Boolean).join(' · ');
-  const hint = `${spec.ratio ? 'Recomendado' : 'Largura ideal'}: ${recommendedSize(spec)}${spec.ratio ? ` (${ratioText(spec.ratio)})` : ''} · ${formats}`;
+  const r0 = ratio || spec.ratio;
+  const hint = `${r0 ? 'Recomendado' : 'Largura ideal'}: ${recommendedSize(spec, r0)}${r0 ? ` (${ratioText(r0)})` : ''} · ${formats} · link da web`;
   const isRich = !!pick && pick.kind !== 'photo' && pick.kind !== 'archive';
 
   return (
@@ -198,7 +233,8 @@ export function MediaField({ slot, value, onChange, label, compact }: {
             <div className="hrow" style={{ gap: 6 }}>
               <button type="button" className="chip" onClick={() => fileRef.current?.click()} disabled={!!busy}>Trocar</button>
               {rich.includes('youtube') && <button type="button" className="chip" onClick={() => setYt(pick.youtube ? `https://youtu.be/${pick.youtube}` : '')} disabled={!!busy}>{pick.youtube ? 'Outro vídeo' : 'YouTube'}</button>}
-              {!isRich && <button type="button" className="chip" onClick={() => setCrop({ src: pick.src!, alt: pick.alt, credit: pick.credit })}>Recortar de novo</button>}
+              <button type="button" className="chip" onClick={() => setWeb('')} disabled={!!busy}>Link da web</button>
+              {!isRich && <button type="button" className="chip" onClick={() => recrop(pick)}>Recortar de novo</button>}
               {rich.includes('audio') && !pick.video && !pick.youtube && !pick.audio && pick.kind !== 'gif' && (
                 <button type="button" className="chip" onClick={() => audioRef.current?.click()} disabled={!!busy}>+ Áudio</button>
               )}
@@ -226,6 +262,7 @@ export function MediaField({ slot, value, onChange, label, compact }: {
           {audio && <button type="button" className="chip" onClick={() => setAudio(null)}>Cancelar áudio</button>}
           <div className="hrow" style={{ gap: 6 }}>
             <button type="button" className="chip" onClick={() => setGallery(true)}>Escolher da galeria</button>
+            <button type="button" className="chip" onClick={() => setWeb('')} disabled={!!busy}>Link da web</button>
             {rich.includes('youtube') && !audio && <button type="button" className="chip" onClick={() => setYt('')} disabled={!!busy}>Link do YouTube</button>}
           </div>
         </div>
@@ -239,16 +276,23 @@ export function MediaField({ slot, value, onChange, label, compact }: {
           <button type="button" className="chip" onClick={() => { setYt(null); setError(''); }} disabled={!!busy}>Cancelar</button>
         </div>
       )}
+      {web !== null && (
+        <div className="mf-yt">
+          <input className="in" autoFocus value={web} onChange={(e) => setWeb(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (web.trim()) void sendLink(web); } }} placeholder="Cole o link da imagem (ou da página onde ela está)" aria-label="Link da imagem na web" disabled={!!busy} inputMode="url" />
+          <button type="button" className="chip on" onClick={() => void sendLink(web)} disabled={!!busy || !web.trim()}>Usar imagem</button>
+          <button type="button" className="chip" onClick={() => { setWeb(null); setError(''); }} disabled={!!busy}>Cancelar</button>
+        </div>
+      )}
       {busy && <div className="ok" role="status">{busy}</div>}
       {error && <div className="err" role="alert">{error}</div>}
       {crop && (
-        <Cropper src={crop.src} slot={slot} alt={crop.alt} credit={crop.credit} audio={crop.audio}
+        <Cropper src={crop.src} slot={slot} alt={crop.alt} credit={crop.credit} audio={crop.audio} isOrig={crop.isOrig} initial={crop.initial} ratio={ratio}
           onCancel={() => setCrop(null)} onDone={(m) => { setCrop(null); onChange(m); }} />
       )}
       {gallery && (
         <Gallery slot={slot} onClose={() => setGallery(false)}
           onUse={(g) => { setGallery(false); onChange(pickFromGallery(g)); }}
-          onRecrop={(g) => { setGallery(false); setCrop({ src: g.src, alt: g.alt, credit: g.credit || '' }); }} />
+          onRecrop={(g) => { setGallery(false); recrop(g); }} />
       )}
     </div>
   );

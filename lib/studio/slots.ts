@@ -5,7 +5,7 @@
  */
 export type SlotKey =
   | 'cover' | 'album' | 'versus' | 'quiz' | 'quizResult' | 'thumb' | 'paredao' | 'radar'
-  | 'guideCover' | 'guideWide' | 'guideData' | 'guideTall' | 'article' | 'avatar'
+  | 'guideCover' | 'guideWide' | 'guideData' | 'guideTall' | 'article' | 'carousel' | 'avatar'
   | 'adFeed' | 'adMid' | 'adEnd' | 'adSide';
 
 export interface SlotSpec {
@@ -19,6 +19,12 @@ export interface SlotSpec {
   alt?: ([number, number] | null)[];
   /** além de foto: GIF, vídeo e/ou áudio (com capa) */
   rich?: RichKind[];
+  /**
+   * Proporção (largura ÷ altura) da área que aparece de fato num celular comum (390×844) e num
+   * computador comum (1440×900). Os cards esticam a mídia para preencher a tela e cortam as bordas
+   * (centralizado); o recorte mostra essas duas áreas. Sem `view` = aparece inteira, como recortada.
+   */
+  view?: { mobile: number | null; desktop: number | null };
 }
 
 /** youtube = link de vídeo do YouTube (miniatura no R2 + player no toque) */
@@ -27,24 +33,25 @@ const GV: RichKind[] = ['gif', 'video'];
 const GVY: RichKind[] = ['gif', 'video', 'youtube'];
 
 export const SLOTS: Record<SlotKey, SlotSpec> = {
-  cover: { where: 'Card no feed e abertura da matéria', ratio: [4, 5], widths: [720, 1080], rich: ['gif', 'video', 'audio', 'youtube'] },
-  album: { where: 'Capa do álbum no card', ratio: [5, 7], widths: [720, 1000], rich: ['audio'] },
-  versus: { where: 'Lado do versus (foto alta)', ratio: [2, 5], widths: [480], rich: GV },
-  quiz: { where: 'Imagem da pergunta do quiz', ratio: [2, 1], widths: [720, 1080], rich: GVY },
-  quizResult: { where: 'Imagem do resultado do quiz', ratio: [3, 2], widths: [720, 1080], rich: GV },
+  cover: { where: 'Card no feed e abertura da matéria', ratio: [4, 5], widths: [720, 1080], rich: ['gif', 'video', 'audio', 'youtube'], view: { mobile: 0.86, desktop: 0.79 } },
+  album: { where: 'Capa do álbum no card', ratio: [5, 7], widths: [720, 1000], rich: ['audio'], view: { mobile: 0.71, desktop: 0.69 } },
+  versus: { where: 'Lado do versus (foto alta)', ratio: [2, 5], widths: [480], rich: GV, view: { mobile: 0.38, desktop: 0.36 } },
+  quiz: { where: 'Imagem da pergunta do quiz', ratio: [2, 1], widths: [720, 1080], rich: GVY, view: { mobile: 2.13, desktop: 2.66 } },
+  quizResult: { where: 'Imagem do resultado do quiz', ratio: [3, 2], widths: [720, 1080], rich: GV, view: { mobile: 1.51, desktop: 1.88 } },
   thumb: { where: 'Miniatura do ranking', ratio: [1, 1], widths: [160] },
-  paredao: { where: 'Participante do paredão (faixa vertical)', ratio: [1, 4], widths: [320], rich: GV },
-  radar: { where: 'Indicação do radar', ratio: [1, 2], widths: [720], rich: ['gif', 'video', 'audio', 'youtube'] },
-  guideCover: { where: 'Capa do guide', ratio: [2, 3], widths: [720, 960], rich: GVY },
-  guideWide: { where: 'Capítulo de texto do guide', ratio: [16, 9], widths: [960], rich: GVY },
-  guideData: { where: 'Capítulo de dados do guide', ratio: [2, 1], widths: [960], rich: GVY },
-  guideTall: { where: 'Enquete/opinião do guide', ratio: [3, 5], widths: [720, 960], rich: GVY },
-  article: { where: 'Mídia no meio da matéria', ratio: [16, 9], widths: [720, 1080], alt: [[16, 9], [4, 5], [1, 1], null], rich: ['gif', 'video', 'audio', 'youtube'] },
+  paredao: { where: 'Participante do paredão (faixa vertical)', ratio: [1, 4], widths: [320], rich: GV, view: { mobile: 0.27, desktop: 0.23 } },
+  radar: { where: 'Indicação do radar', ratio: [1, 2], widths: [720], rich: ['gif', 'video', 'audio', 'youtube'], view: { mobile: 0.53, desktop: 0.49 } },
+  guideCover: { where: 'Capa do guide', ratio: [2, 3], widths: [720, 960], rich: GVY, view: { mobile: 0.75, desktop: 0.67 } },
+  guideWide: { where: 'Capítulo de texto do guide', ratio: [16, 9], widths: [960], rich: GVY, view: { mobile: 1.54, desktop: 1.95 } },
+  guideData: { where: 'Capítulo de dados do guide', ratio: [2, 1], widths: [960], rich: GVY, view: { mobile: 1.78, desktop: 2.25 } },
+  guideTall: { where: 'Enquete/opinião do guide', ratio: [3, 5], widths: [720, 960], rich: GVY, view: { mobile: 0.58, desktop: 0.59 } },
+  article: { where: 'Mídia no meio da matéria (aparece inteira, do jeito que for recortada)', ratio: [16, 9], widths: [720, 1080], alt: [[16, 9], [3, 2], [4, 5], [1, 1], [9, 16], null], rich: ['gif', 'video', 'audio', 'youtube'] },
+  carousel: { where: 'Foto do carrossel da matéria (aparece inteira)', ratio: [4, 5], widths: [720, 1080], rich: ['gif'] },
   avatar: { where: 'Foto do autor', ratio: [1, 1], widths: [160] },
-  adFeed: { where: 'Anúncio em tela cheia (feed e entre capítulos do guide)', ratio: [9, 16], widths: [720, 1080], rich: ['gif', 'video'] },
-  adMid: { where: 'Anúncio no meio da matéria', ratio: [8, 3], widths: [720], rich: ['gif', 'video'] },
-  adEnd: { where: 'Anúncio no fim da matéria', ratio: [4, 1], widths: [720], rich: ['gif', 'video'] },
-  adSide: { where: 'Anúncio lateral do desktop', ratio: [6, 5], widths: [600], rich: ['gif', 'video'] },
+  adFeed: { where: 'Anúncio em tela cheia (feed e entre capítulos do guide)', ratio: [9, 16], widths: [720, 1080], rich: ['gif', 'video'], view: { mobile: 0.55, desktop: 0.56 } },
+  adMid: { where: 'Anúncio no meio da matéria', ratio: [8, 3], widths: [720], rich: ['gif', 'video'], view: { mobile: 2.69, desktop: 3.38 } },
+  adEnd: { where: 'Anúncio no fim da matéria', ratio: [4, 1], widths: [720], rich: ['gif', 'video'], view: { mobile: 3.89, desktop: 4.89 } },
+  adSide: { where: 'Anúncio lateral do desktop', ratio: [6, 5], widths: [600], rich: ['gif', 'video'], view: { mobile: null, desktop: 1.12 } },
 };
 
 export const ratioText = (r: [number, number] | null) => (r ? `${r[0]}:${r[1]}` : 'livre');

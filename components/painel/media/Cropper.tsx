@@ -2,25 +2,47 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SLOTS, ratioText, type SlotKey } from '@/lib/studio/slots';
 import type { MediaPick } from '@/lib/studio/media-types';
-import { exportCrop, loadImage } from './crop';
+import { exportCrop, exportOrig, loadImage, type Rect } from './crop';
 import { usePainel } from './ctx';
 import { PainelPortal } from './portal';
 
 type Ratio = [number, number] | null;
 
+const same = (a: number, b: number) => Math.abs(a - b) / b < 0.02;
+
+/** Área visível (centralizada) de uma moldura W×H quando a tela mostra a proporção r. */
+function visible(W: number, H: number, r: number) {
+  return r < W / H ? { w: H * r, h: H } : { w: W, h: W / r };
+}
+
 /**
  * Recorte com proporção travada no espaço do app: arrastar para reposicionar, zoom pela
- * barra ou roda do mouse. Ao confirmar, gera só o recorte (nas larguras do espaço) e envia.
+ * barra ou roda do mouse. Mostra o que aparece no celular e no computador (os cards cortam as
+ * bordas conforme a tela). Ao confirmar, gera o recorte (nas larguras do espaço) e guarda
+ * também o original reduzido, para recortar de novo depois sem perder a foto inteira.
  */
-export function Cropper({ src, slot, alt = '', credit = '', audio, onDone, onCancel }: {
+export function Cropper({ src, slot, alt = '', credit = '', audio, isOrig, initial, ratio: fixed, onDone, onCancel }: {
   src: string; slot: SlotKey; alt?: string; credit?: string;
   /** áudio que vai junto: a foto recortada vira a capa dele */
   audio?: File;
+  /** `src` já é o original guardado (reenvia como está, sem reduzir de novo) */
+  isOrig?: boolean;
+  /** recorte anterior (px de `src`): abre na mesma posição */
+  initial?: Rect;
+  /** proporção imposta por quem usa (ex.: todas as fotos de um carrossel iguais) */
+  ratio?: [number, number];
   onDone: (m: MediaPick) => void; onCancel: () => void;
 }) {
   const { k } = usePainel();
   const spec = SLOTS[slot];
-  const [ratio, setRatio] = useState<Ratio>(spec.ratio);
+  const startRatio = (): Ratio => {
+    if (fixed) return fixed;
+    if (initial && spec.alt) return spec.alt.find((r) => r && same(r[0] / r[1], initial.sw / initial.sh)) || spec.ratio;
+    return spec.ratio;
+  };
+  const [ratio, setRatio] = useState<Ratio>(startRatio);
+  const restored = useRef(false);
+  const initialRef = useRef(initial);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [box, setBox] = useState({ W: 400, H: 500 });
   const [z, setZ] = useState(1);
@@ -46,6 +68,20 @@ export function Cropper({ src, slot, alt = '', credit = '', audio, onDone, onCan
     W = Math.round(W); H = Math.round(H);
     setBox({ W, H });
     const s = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+    // reabrir: volta para o recorte anterior (se a proporção for a mesma)
+    const initial = initialRef.current;
+    if (initial && !restored.current && same(W / H, initial.sw / initial.sh)) {
+      restored.current = true;
+      const zi = Math.min(5, Math.max(1, W / initial.sw / s));
+      const si = s * zi;
+      setZ(zi);
+      setPos({
+        x: Math.min(0, Math.max(W - img.naturalWidth * si, -initial.sx * si)),
+        y: Math.min(0, Math.max(H - img.naturalHeight * si, -initial.sy * si)),
+      });
+      return;
+    }
+    restored.current = true;
     setZ(1);
     setPos({ x: (W - img.naturalWidth * s) / 2, y: (H - img.naturalHeight * s) / 2 });
   }, [img, ratio]);
@@ -79,6 +115,18 @@ export function Cropper({ src, slot, alt = '', credit = '', audio, onDone, onCan
     return () => el.removeEventListener('wheel', onWheel);
   }, [z, zoomTo]);
 
+  // o que aparece de fato no app (os cards cortam as bordas conforme a tela)
+  const R = box.W / box.H;
+  const vs: { key: 'm' | 'd'; label: string; r: number | null }[] = spec.view && !fixed
+    ? [{ key: 'm', label: 'Celular', r: spec.view.mobile }, { key: 'd', label: 'Computador', r: spec.view.desktop }]
+    : [];
+  const views = vs.flatMap((v) => (v.r && !same(v.r, R) ? [{ key: v.key, label: v.label, ...visible(box.W, box.H, v.r) }] : []));
+  const viewNote = !spec.view || fixed
+    ? 'A imagem aparece inteira, exatamente como recortada.'
+    : views.length
+      ? `As linhas mostram o que aparece no ${views.map((v) => v.label.toLowerCase()).join(' e no ')}: o resto do recorte só aparece em telas maiores. Deixe o principal dentro das linhas.`
+      : 'Nesta proporção, a imagem aparece inteira no celular e no computador.';
+
   const rect = img ? { sx: -pos.x / s, sy: -pos.y / s, sw: box.W / s, sh: box.H / s } : null;
   const want = spec.widths[spec.widths.length - 1];
   const outW = rect ? Math.min(want, Math.floor(rect.sw)) : 0;
@@ -90,11 +138,20 @@ export function Cropper({ src, slot, alt = '', credit = '', audio, onDone, onCan
     setError(''); setBusy('Gerando o recorte…');
     try {
       const out = await exportCrop(img, rect, spec.widths);
-      const kb = Math.round(out.files.reduce((a, f) => a + f.blob.size, 0) / 1024);
+      // original para recortar de novo: o próprio (se já é o guardado) ou reduzido a 2400 px
+      const orig = isOrig
+        ? { blob: await fetch(src).then((r) => (r.ok ? r.blob() : Promise.reject(new Error('Não foi possível ler o original.')))), scale: 1 }
+        : await exportOrig(img);
+      const f2 = (v: number) => Math.round(v * orig.scale * 100) / 100;
+      const kb = Math.round((out.files.reduce((a, f) => a + f.blob.size, 0) + orig.blob.size) / 1024);
       setBusy(audio ? `Enviando ${((kb * 1024 + audio.size) / 1048576).toFixed(1)} MB…` : `Enviando ${kb} KB…`);
       const form = new FormData();
-      form.set('meta', JSON.stringify({ width: out.width, height: out.height, color: out.color, thumb: out.thumb, alt, credit, kind: audio ? 'audio' : 'photo' }));
+      form.set('meta', JSON.stringify({
+        width: out.width, height: out.height, color: out.color, thumb: out.thumb, alt, credit, kind: audio ? 'audio' : 'photo',
+        rect: [rect.sx, rect.sy, rect.sw, rect.sh].map(f2).join(','),
+      }));
       for (const f of out.files) form.append(`f${f.w}`, f.blob, `f${f.w}`);
+      form.append('orig', orig.blob, 'orig');
       if (audio) form.append('main', audio, 'main');
       const res = await fetch(`/${k}/api/midia`, { method: 'POST', body: form });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
@@ -121,10 +178,10 @@ export function Cropper({ src, slot, alt = '', credit = '', audio, onDone, onCan
           <div>
             <h2 className="d" style={{ margin: 0, fontSize: 28, lineHeight: 1 }}>{audio ? 'Capa do áudio' : 'Recortar imagem'}</h2>
             <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>
-              {spec.where} · proporção {ratioText(ratio)} · ideal {want} px de largura. Só o recorte é salvo.
+              {spec.where} · proporção {ratioText(ratio)} · ideal {want} px de largura. A foto inteira fica guardada para recortar de novo depois.
             </p>
           </div>
-          {spec.alt && (
+          {spec.alt && !fixed && (
             <div className="hrow" role="group" aria-label="Proporção">
               {spec.alt.map((r) => (
                 <button key={ratioText(r)} type="button" className={`chip${ratioText(r) === ratioText(ratio) ? ' on' : ''}`} onClick={() => setRatio(r)}>
@@ -150,7 +207,13 @@ export function Cropper({ src, slot, alt = '', credit = '', audio, onDone, onCan
               <img src={src} alt="" draggable={false} style={{ position: 'absolute', left: pos.x, top: pos.y, width: img.naturalWidth * s, height: img.naturalHeight * s, maxWidth: 'none' }} />
             ) : !error ? <span className="muted" style={{ margin: 'auto' }}>Abrindo…</span> : null}
             <div className="crop-grid" aria-hidden="true" />
+            {views.map((v) => (
+              <div key={v.key} className={`crop-view ${v.key}`} aria-hidden="true" style={{ width: v.w, height: v.h, left: (box.W - v.w) / 2, top: (box.H - v.h) / 2 }}>
+                <span>{v.label}</span>
+              </div>
+            ))}
           </div>
+          {viewNote && <p className="muted crop-note">{viewNote}</p>}
           <label className="hrow" style={{ gap: 10, fontSize: 13, fontWeight: 600 }}>
             Zoom
             <input type="range" min={1} max={5} step={0.01} value={z} onChange={(e) => zoomTo(Number(e.target.value))} style={{ flex: 1 }} aria-label="Zoom" />
