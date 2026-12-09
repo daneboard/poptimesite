@@ -1,7 +1,8 @@
 name: Deploy
 
 # Publica o Worker (OpenNext) na Cloudflare.
-# Segredos do repositório: CLOUDFLARE_API_TOKEN (Workers, R2, D1 = Edit) e CLOUDFLARE_ACCOUNT_ID.
+# Segredos do repositório: CLOUDFLARE_API_TOKEN (Workers, R2, D1 = Edit), CLOUDFLARE_ACCOUNT_ID e
+# NEXT_SERVER_ACTIONS_ENCRYPTION_KEY (gerar uma vez com: openssl rand -base64 32).
 on:
   push:
     branches: [main]
@@ -21,6 +22,9 @@ jobs:
       NEXT_PUBLIC_SITE_URL: https://poptime.ayrtondanielcontato.workers.dev
       NEXT_PUBLIC_GA_ID: G-FB93CKMW73 # ID de medição do GA4 (público; só carrega após "Aceitar tudo")
       NEXT_TELEMETRY_DISABLED: '1'
+      # chave fixa das Server Actions: os IDs das ações não mudam a cada deploy, então uma aba do
+      # painel aberta antes de publicar continua salvando (sem o segredo, o Next sorteia uma por build)
+      NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: ${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }}
       WRANGLER_SEND_METRICS: 'false'
     steps:
       - uses: actions/checkout@v4

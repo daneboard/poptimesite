@@ -64,9 +64,10 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
   const set: SetFn = useCallback((path, v) => { setD((x) => ({ ...x, data: setIn(x.data, path, v) as Rec })); setDirty(true); }, []);
 
   // aviso ao sair com alterações não salvas: fechar/recarregar a aba e links do próprio painel
+  const reloading = useRef(false);
   useEffect(() => {
     if (!dirty) return;
-    const on = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    const on = (e: BeforeUnloadEvent) => { if (reloading.current) return; e.preventDefault(); e.returnValue = ''; };
     const click = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
@@ -164,7 +165,14 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
       say(mode === 'publish' ? 'Publicado no feed' : mode === 'schedule' ? `Agendado para ${fmtWhen(r.publishAt!)}` : r.status === 'published' ? 'Alterações publicadas' : 'Rascunho salvo');
       if (isNew) window.history.replaceState(null, '', `/${k}/studio/${d.id}`);
     } catch {
-      say('Sem conexão. Tente de novo.');
+      if (!navigator.onLine) { say('Sem conexão. Tente de novo.'); return; }
+      // online e a chamada falhou: quase sempre o painel foi atualizado (deploy) com esta aba
+      // aberta, e as ações antigas não existem mais. Guarda a cópia e recarrega.
+      try { localStorage.setItem(LS + d.id, JSON.stringify({ d, at: Date.now(), isNew: isNew && !savedOnce.current })); } catch { /* */ }
+      if (window.confirm('O painel foi atualizado enquanto esta aba estava aberta, e por isso não deu para salvar.\n\nRecarregar agora? Suas alterações ficam guardadas neste navegador e aparecem para recuperar.')) {
+        reloading.current = true;
+        window.location.reload();
+      } else say('Não foi possível salvar. Recarregue a página para tentar de novo.');
     } finally {
       setBusy(false);
     }
