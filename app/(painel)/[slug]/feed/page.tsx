@@ -3,7 +3,7 @@ import { FeedEditor, type FeedRow, type PollOpt } from '@/components/painel/admi
 import { requireStage } from '@/lib/painel/session';
 import { authClient } from '@/lib/painel/supabase';
 import { can } from '@/lib/painel/admin';
-import { toneFromColor, type ToneKey } from '@/lib/color';
+import { isHex, toneFromColor, type ToneKey } from '@/lib/color';
 import { pollInfo, type FeedSave, type PillCfg } from '@/lib/painel/admin-shared';
 import { SEED_FEED } from '@/lib/content/seed';
 import type { Format } from '@/lib/content/types';
@@ -16,7 +16,7 @@ export default async function Feed({ params }: { params: Promise<{ slug: string 
   const nowIso = new Date().toISOString();
 
   const [contentsQ, slotsQ, settingsQ, placementQ, pollsQ, popularQ] = await Promise.all([
-    sb.from('contents').select('id,title,format,tone,color_mode,cover_id,categories,media:cover_id(dominant_color)')
+    sb.from('contents').select('id,title,format,tone,color_mode,cover_id,categories,toneHex:data->>toneHex,media:cover_id(dominant_color)')
       .eq('status', 'published').lte('published_at', nowIso).order('published_at', { ascending: false }).limit(40),
     sb.from('feed_slots').select('content_id,position,hidden,tone_override'),
     sb.from('settings').select('data').eq('id', 1).single(),
@@ -26,12 +26,12 @@ export default async function Feed({ params }: { params: Promise<{ slug: string 
   ]);
 
   const slots = new Map((slotsQ.data || []).map((s) => [s.content_id as string, s]));
-  type CRow = { id: string; title: string; format: Format; tone: ToneKey | null; color_mode: string; categories: string[]; media: { dominant_color: string | null } | null };
+  type CRow = { id: string; title: string; format: Format; tone: ToneKey | null; toneHex: string | null; color_mode: string; categories: string[]; media: { dominant_color: string | null } | null };
   const rows: FeedRow[] = ((contentsQ.data || []) as unknown as CRow[]).map((c) => {
     const s = slots.get(c.id);
     return {
       id: c.id, title: c.title, format: c.format, cats: c.categories || [],
-      tone: c.tone || 'graphite', contentPreset: c.color_mode === 'preset',
+      tone: c.tone || 'graphite', toneHex: isHex(c.toneHex) ? c.toneHex : null, contentPreset: c.color_mode === 'preset',
       photoBg: c.media?.dominant_color ? toneFromColor(c.media.dominant_color).bg : null,
       position: typeof s?.position === 'number' ? s.position : null,
       hidden: !!s?.hidden, override: (s?.tone_override as ToneKey | null) || null,

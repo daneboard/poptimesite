@@ -3,7 +3,7 @@ import { headers } from 'next/headers';
 import { db } from '@/lib/supabase/server';
 import { need, patchSettings, refreshSite } from '@/lib/painel/admin';
 import { isUuid } from '@/lib/studio/store';
-import { slugify } from '@/lib/studio/formats';
+import { cleanReactions, slugify } from '@/lib/studio/formats';
 import { adminKey } from '@/lib/painel/key';
 import {
   AD_KINDS, PILL_KEYS, clamp, isPlacement, isTone, type Campaign, type FeedSave, type PlacementKey, type Result,
@@ -294,4 +294,16 @@ export async function apagarAutor(k: string, id: string): Promise<Result> {
   const { error } = await t.sb.from('authors').delete().eq('id', id);
   if (error) return fail('Não foi possível apagar o autor.');
   return { ok: true };
+}
+
+// ---------------------------------------------------------------- Reações padrão do guide
+
+/** Reações que as páginas novas do guide já trazem (cada página ainda pode trocar no Studio). */
+export async function salvarReacoes(k: string, labels: string[]): Promise<Result> {
+  const t = await need(k, 'editor');
+  if ('error' in t) return t;
+  const list = cleanReactions(labels);
+  if (!list) return fail('Escolha de 2 a 4 reações diferentes.');
+  const err = await patchSettings(t.sb, { guideReactions: list });
+  return err ? fail('Não foi possível salvar: ' + err) : { ok: true };
 }

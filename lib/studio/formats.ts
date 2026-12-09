@@ -2,9 +2,10 @@
  * Modelo do Studio (usado no navegador e no servidor): os 10 formatos, o rascunho em edição,
  * a prévia (rascunho → card do app) e a gravação (rascunho → linha do banco).
  * Mídia no rascunho = MediaPick (tem `$media`); no banco vira só {"$media": id}.
- * Cores das páginas do guide ficam como nome do preset ("lilac"); a prévia e o feed trocam pela cor.
+ * Cores (card e páginas do guide) ficam como preset ("lilac") ou cor livre ("#7B2CBF"); a prévia e o
+ * feed trocam pela cor. Toda tela com foto pega a cor da foto, a não ser que tenha cor fixa.
  */
-import { PRESETS, autoPageTones, toneFromColor, type Tone, type ToneKey } from '@/lib/color';
+import { PRESETS, autoPageTones, isToneValue, nearestPreset, toneFromColor, toneOf, type Tone, type ToneKey } from '@/lib/color';
 import type { Category, ContentCard, Format, Media } from '@/lib/content/types';
 import { isPick, type MediaPick } from './media-types';
 import type { SlotKey } from './slots';
@@ -22,8 +23,10 @@ export interface Draft {
   seoTitle: string;
   seoDescription: string;
   cover?: MediaPick;
+  /** auto = cor da foto (sem foto, vale `tone`); preset = `tone` fixo */
   colorMode: 'auto' | 'preset';
-  tone: ToneKey;
+  /** preset ou cor livre (#RRGGBB) */
+  tone: string;
   cats: Category[];
   keywords: string;
   authors: string[];
@@ -61,6 +64,15 @@ export const isFormat = (f: unknown): f is Format => typeof f === 'string' && f 
 
 export const CATS: [Category, string][] = [['alta', 'Em alta'], ['musica', 'Música'], ['realities', 'Realities'], ['cinema', 'Cinema'], ['internet', 'Internet']];
 export const REACTION_LABELS = ['Real demais', 'Hmm', 'Discordo'];
+/** Sugestões rápidas de reação (o editor pode escrever qualquer outra). */
+export const RX_SUGGEST = ['Real demais', 'Hmm', 'Discordo', 'Concordo', 'Amei', 'Hino', 'Flop', 'Ranço', 'Chorei', 'Socorro', '🔥', '😭', '💀', '👏'];
+
+/** Reações válidas (Configurações e Studio): de 2 a 4, sem repetir, até 24 caracteres. */
+export function cleanReactions(v: unknown): string[] | null {
+  if (!Array.isArray(v)) return null;
+  const out = [...new Set(v.map((x) => (typeof x === 'string' ? x.replace(/\s+/g, ' ').trim().slice(0, 24) : '')).filter(Boolean))];
+  return out.length >= 2 && out.length <= 4 ? out : null;
+}
 export const TERMO_LABELS = ['Concordo', 'Em partes', 'Discordo'];
 export const STAR_LABELS = ['1', '2', '3', '4', '5'];
 
@@ -76,17 +88,17 @@ export const GUIDE_PAGES: [GuidePageType, string][] = [
 export const TF_LABELS = ['Verdadeiro', 'Falso'];
 export const GUIDE_LABEL: Record<GuidePageType, string> = { cover: 'Capa', ...Object.fromEntries(GUIDE_PAGES) } as Record<GuidePageType, string>;
 
-export function guidePage(id: string, type: GuidePageType, tone: ToneKey = 'graphite'): Record<string, unknown> {
+export function guidePage(id: string, type: GuidePageType, tone: ToneKey = 'graphite', rx: string[] = REACTION_LABELS): Record<string, unknown> {
   switch (type) {
     case 'cover': return { type, tone, media: ph('photo', 'Foto de capa'), chaptersLabel: '' };
-    case 'text': return { type, tone, media: ph('photo', 'Foto do capítulo'), label: '', title: '', text: '', reactions: { key: pollKey(id), labels: REACTION_LABELS } };
+    case 'text': return { type, tone, media: ph('photo', 'Foto do capítulo'), label: '', title: '', text: '', reactions: { key: pollKey(id), labels: [...rx] } };
     case 'data': return { type, tone, media: ph('photo', 'Imagem do gráfico'), label: '', title: '', bars: [{ h: 30, op: 0.25 }, { h: 48, op: 0.45 }, { h: 72, op: 0.7 }, { h: 96, op: 1 }], source: '' };
     case 'ad': return { type, tone: 'graphite' };
     case 'poll': return { type, tone, media: ph('photo', 'Foto da enquete'), label: '', title: '', poll: { key: pollKey(id), labels: ['', ''] } };
     case 'truefalse': return { type, tone, media: ph('photo', 'Foto da afirmação'), label: '', title: '', poll: { key: pollKey(id), labels: TF_LABELS }, answer: null, explain: '' };
     case 'embed': return { type, tone, label: '', title: '', embed: { url: '', caption: '' } };
     case 'versus': return { type, tone, label: '', title: '', a: { name: '', line: '', media: ph('photo', 'Foto A') }, b: { name: '', line: '', media: ph('photo', 'Foto B') }, poll: { key: pollKey(id), labels: ['', ''] } };
-    case 'opinion': return { type, tone, media: ph('photo', 'Foto da opinião'), label: '', quote: '', reactions: { key: pollKey(id), labels: REACTION_LABELS } };
+    case 'opinion': return { type, tone, media: ph('photo', 'Foto da opinião'), label: '', quote: '', reactions: { key: pollKey(id), labels: [...rx] } };
     case 'community': return { type, tone, label: '', title: '', poll: { key: pollKey(id), labels: TERMO_LABELS }, highlight: { handle: '', text: '' } };
   }
 }
@@ -107,7 +119,7 @@ export function materiaBlock(id: string, type: BlockType): Record<string, unknow
 }
 
 /** Campos iniciais de cada formato. */
-export function blank(id: string, format: Format): Record<string, unknown> {
+export function blank(id: string, format: Format, rx?: string[]): Record<string, unknown> {
   const poll = (labels: string[]) => ({ key: pollKey(id), labels });
   switch (format) {
     case 'enquete': return { poll: poll(['', '', '']) };
@@ -123,16 +135,16 @@ export function blank(id: string, format: Format): Record<string, unknown> {
     case 'album': return { scoreLabel: '', rating: { key: pollKey(id), rating: true } };
     case 'paredao': return { options: [0, 1, 2].map((i) => ({ name: '', media: ph('photo', 'Foto ' + 'ABC'[i]) })), poll: poll(['', '', '']), note: 'Toque na foto. Opinião de quem votou na POPTime, não o voto oficial.' };
     case 'radar': return { items: ['01 · Para ouvir', '02 · Para maratonar', '03 · A internet não esquece'].map((label) => ({ label, title: '', media: ph('photo', 'Capa') })) };
-    case 'guide': return { pages: [guidePage(id, 'cover', 'lilac'), guidePage(id, 'text', 'lemon'), guidePage(id, 'poll', 'coral'), guidePage(id, 'ad'), guidePage(id, 'community', 'sand')] };
+    case 'guide': return { pages: [guidePage(id, 'cover', 'lilac', rx), guidePage(id, 'text', 'lemon', rx), guidePage(id, 'poll', 'coral', rx), guidePage(id, 'ad'), guidePage(id, 'community', 'sand', rx)] };
   }
 }
 
-export function newDraft(id: string, format: Format): Draft {
+export function newDraft(id: string, format: Format, rx?: string[]): Draft {
   const f = FORMAT[format];
   return {
     id, format, status: 'draft', title: '', kicker: f.kicker, dek: '', slug: '', seoTitle: '', seoDescription: '',
-    colorMode: 'preset', tone: f.tone, cats: [], keywords: '', authors: [], publishAt: null, publishedAt: null,
-    data: blank(id, format),
+    colorMode: 'auto', tone: f.tone, cats: [], keywords: '', authors: [], publishAt: null, publishedAt: null,
+    data: blank(id, format, rx),
   };
 }
 
@@ -192,8 +204,13 @@ export function readMinutes(d: Draft): number {
 }
 
 export function draftTone(d: Draft): Tone {
-  const c = d.colorMode === 'auto' ? (d.cover || firstPick(d.data))?.color : undefined;
-  return c ? toneFromColor(c) : PRESETS[d.tone] || PRESETS.graphite;
+  const c = d.colorMode === 'auto' ? photoColor(d) : undefined;
+  return c ? toneFromColor(c) : toneOf(d.tone);
+}
+
+/** Cor da foto principal do card (destaque ou a primeira imagem do formato), se houver. */
+export function photoColor(d: Draft): string | undefined {
+  return (d.cover || firstPick(d.data))?.color || undefined;
 }
 
 /** Para a prévia: troca nomes de preset por cores e põe contagens zeradas nas votações. */
@@ -202,7 +219,7 @@ function toPreview(v: unknown): unknown {
   if (!v || typeof v !== 'object' || isPick(v)) return v;
   const o = v as Rec;
   const out: Rec = {};
-  for (const [k, x] of Object.entries(o)) out[k] = k === 'tone' && typeof x === 'string' && x in PRESETS ? PRESETS[x as ToneKey] : toPreview(x);
+  for (const [k, x] of Object.entries(o)) out[k] = k === 'tone' && isToneValue(x) ? toneOf(x) : toPreview(x);
   if (typeof o.key === 'string') {
     out.key = 'previa:' + o.key; // votos de teste na prévia não se misturam com os de verdade
     if (o.rating === true) out.counts = [0, 0, 0, 0, 0];
@@ -221,7 +238,7 @@ export function draftToCard(d: Draft, authors: AuthorOpt[]): ContentCard {
   if (d.format === 'guide') {
     // na prévia o espaço de anúncio aparece com o criativo da casa (no ar, sai da campanha ativa)
     data.pages = ((data.pages as Rec[]) || []).map((p) => (p.type === 'ad' ? { ...p, creative: { id: 'previa-ad', kind: 'house', label: 'Anúncio entre capítulos' } } : p));
-    if (d.colorMode === 'auto') data.pages = autoPageTones(data.pages as Rec[], draftTone(d));
+    data.pages = autoPageTones(data.pages as Rec[], draftTone(d), d.colorMode === 'auto');
   }
   if (d.format === 'quiz') {
     const qs = (data.questions as Rec[]) || [];
@@ -231,7 +248,7 @@ export function draftToCard(d: Draft, authors: AuthorOpt[]): ContentCard {
   }
   return {
     id: 'previa-' + d.id, slug: d.slug || slugify(d.title) || 'previa', format: d.format,
-    title: d.title || 'Título do conteúdo', kicker: d.kicker, tone: draftTone(d), toneKey: d.tone, cats: d.cats,
+    title: d.title || 'Título do conteúdo', kicker: d.kicker, tone: draftTone(d), toneKey: d.tone in PRESETS ? d.tone : nearestPreset(d.tone), cats: d.cats,
     keywords: [], publishedAt: d.publishedAt || new Date().toISOString(),
     authors: d.authors.map((id) => authors.find((a) => a.id === id)).filter(Boolean).map((a) => ({ id: a!.id, slug: a!.slug, name: a!.name, avatar: a!.avatar })),
     dek: d.dek, readMin: readMinutes(d), media: cover, hero: cover,

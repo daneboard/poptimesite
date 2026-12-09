@@ -9,7 +9,7 @@ import { Down, Rule, Stepper, Up, useAct } from './ui';
 
 export interface FeedRow {
   id: string; title: string; format: Format; cats: string[];
-  tone: ToneKey; contentPreset: boolean; photoBg: string | null;
+  tone: ToneKey; toneHex?: string | null; contentPreset: boolean; photoBg: string | null;
   position: number | null; hidden: boolean; override: ToneKey | null;
 }
 export interface PollOpt { key: string; label: string; q: string }
@@ -41,6 +41,7 @@ export function FeedEditor({ k, rows, initial, polls, popularAuto, canEdit }: {
     if (s.colorMode === 'neutro') return { bg: PRESETS.graphite.bg, key: 'graphite', name: 'Neutro' };
     if (o) return { bg: PRESETS[o].bg, key: o, name: PRESET_NAMES[o] };
     if (s.colorMode === 'auto' && !r.contentPreset && r.photoBg) return { bg: r.photoBg, key: null, name: 'Automática pela foto' };
+    if (r.toneHex) return { bg: r.toneHex, key: null, name: 'Cor escolhida no Studio' };
     return { bg: PRESETS[r.tone].bg, key: r.tone, name: PRESET_NAMES[r.tone] };
   };
   const cycle = (id: string) => {

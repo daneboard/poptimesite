@@ -201,3 +201,28 @@
 .painel .crop-view.m{border-color:#7DE2FF}.painel .crop-view.m>span{background:#7DE2FF}
 .painel .crop-view.d{border-color:#FFB3D9}.painel .crop-view.d>span{background:#FFB3D9;left:auto;right:4px;top:auto;bottom:4px}
 .painel .crop-note{margin:0;font-size:12px;line-height:1.4}
+
+/* seletor de cor de cada tela (Studio): bolinha que abre a paleta */
+.studio .tpick{position:relative;display:inline-flex}
+.studio .tpick-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px 0 5px;border:0;border-radius:20px;background:#ECE9E6;color:#121014;font:inherit;cursor:pointer;text-align:left}
+.studio .tpick.compact .tpick-btn{height:30px;padding:0 8px 0 3px;border-radius:15px;gap:4px}
+.studio .tpick-btn:hover{background:#E2DED9}
+.studio .tpick-dot{width:30px;height:30px;flex:none;border-radius:15px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);display:inline-flex;align-items:center;justify-content:center}
+.studio .tpick.compact .tpick-dot{width:24px;height:24px}
+.studio .tpick-dot i{font-style:normal;font-size:11px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.studio .tpick-txt{display:flex;flex-direction:column;line-height:1.15}
+.studio .tpick-txt b{font-size:12px}
+.studio .tpick-txt small{font-size:11px;color:#5F5A63}
+.studio .tpick-pop{position:absolute;top:calc(100% + 8px);right:0;z-index:30;width:268px;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:18px;background:#FFFFFF;box-shadow:0 12px 40px rgba(18,16,20,.18),0 0 0 1px rgba(18,16,20,.06)}
+.studio .tpick:not(.compact) .tpick-pop{left:0;right:auto}
+.studio .tpick-grid{display:grid;grid-template-columns:repeat(7,30px);gap:7px}
+.studio .tpick-auto{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;border:0;border-radius:14px;background:#F4F3F1;color:#121014;font:inherit;text-align:left;cursor:pointer}
+.studio .tpick-auto span:last-child{display:flex;flex-direction:column;line-height:1.2}
+.studio .tpick-auto b{font-size:13px}
+.studio .tpick-auto small{font-size:11px;color:#5F5A63}
+.studio .tpick-auto.on{box-shadow:0 0 0 2px #121014}
+.studio .tpick-custom{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;cursor:pointer}
+.studio .tpick-custom input{width:30px;height:30px;padding:0;border:0;border-radius:15px;background:none;cursor:pointer}
+.studio .tpick-custom input::-webkit-color-swatch-wrapper{padding:0}
+.studio .tpick-custom input::-webkit-color-swatch{border:0;border-radius:15px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.studio .tpick-note{margin:0;font-size:11px;line-height:1.4}
