@@ -15,7 +15,7 @@ export async function buscarMidia(k: string, q: string): Promise<GalleryItem[]> 
   const { data, error } = await t.sb.rpc('search_media', { p_q: String(q || '').slice(0, 80), p_limit: 120, p_kind: null });
   if (error) { console.error('search_media', error.message); return []; }
   return ((data || []) as Row[]).filter((r) => r.variants?.src).map((r) => ({
-    id: r.id, kind: r.kind, src: r.variants.src, webp: r.variants.webp, video: r.variants.video, poster: r.variants.poster, audio: r.variants.audio, w: r.width, h: r.height, color: r.dominant_color,
+    id: r.id, kind: r.kind, src: r.variants.src, webp: r.variants.webp, video: r.variants.video, poster: r.variants.poster, audio: r.variants.audio, youtube: r.variants.youtube, w: r.width, h: r.height, color: r.dominant_color,
     thumb: r.thumb, alt: r.alt, credit: r.credit, createdAt: r.created_at, usedIn: r.used_in || [],
   }));
 }

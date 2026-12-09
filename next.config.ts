@@ -12,6 +12,7 @@ const securityHeaders = [
 /**
  * CSP. Sem nonce (as páginas são estáticas/ISR, e nonce obrigaria renderizar cada pedido):
  * scripts só do próprio site + GA4 (após consentimento) + Turnstile (login do painel).
+ * Vídeos do YouTube e posts de redes entram só como iframe (frame-src), nunca como script.
  * Tags de anúncio rodam em /anuncio/<id> (CSP própria, iframe sandbox).
  */
 const csp = (frameAncestors: string) => [
@@ -22,7 +23,8 @@ const csp = (frameAncestors: string) => [
   "font-src 'self' data:",
   "media-src 'self' blob:",
   "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
-  "frame-src 'self' https://challenges.cloudflare.com",
+  // iframes de vídeo e posts colados no Studio (os mesmos de parseEmbed em lib/embed.ts)
+  "frame-src 'self' https://challenges.cloudflare.com https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://platform.twitter.com https://www.instagram.com https://www.tiktok.com https://www.threads.net https://www.threads.com https://open.spotify.com https://embed.music.apple.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

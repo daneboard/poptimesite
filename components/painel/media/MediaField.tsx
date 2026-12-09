@@ -5,7 +5,8 @@ import { SLOTS, ratioText, recommendedSize, type SlotKey } from '@/lib/studio/sl
 import { isPick, pickFromGallery, type MediaPick } from '@/lib/studio/media-types';
 import { atualizarMidia } from '@/app/(painel)/[slug]/midia-actions';
 import { Cropper } from './Cropper';
-import { exportCrop, firstFrame } from './crop';
+import { exportCrop, firstFrame, loadImage } from './crop';
+import { youtubeId } from '@/lib/embed';
 import { Gallery } from './Gallery';
 import { usePainel } from './ctx';
 import { VIDEO_MAX, type VideoUpload } from '@/lib/studio/video-upload';
@@ -16,6 +17,7 @@ const VIDEO = ['video/mp4', 'video/webm'];
 const AUDIO = ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/ogg'];
 const LIMIT = { gif: 10, video: VIDEO_MAX / 1048576, audio: 15 } as const;
 const KIND_LABEL = { photo: 'Foto', gif: 'GIF', video: 'Vídeo', audio: 'Áudio' } as Record<string, string>;
+const kindLabel = (m: { kind: string; youtube?: string }) => (m.youtube ? 'YouTube' : KIND_LABEL[m.kind]);
 
 /**
  * Campo de mídia de um espaço do app: envia (com recorte obrigatório na proporção certa),
@@ -35,6 +37,7 @@ export function MediaField({ slot, value, onChange, label, compact }: {
   const [gallery, setGallery] = useState(false);
   const [drag, setDrag] = useState(false);
   const [error, setError] = useState('');
+  const [yt, setYt] = useState<string | null>(null); // campo do link do YouTube aberto
   const fileRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLInputElement>(null);
 
@@ -92,6 +95,46 @@ export function MediaField({ slot, value, onChange, label, compact }: {
     }
   }
 
+  /**
+   * YouTube: o servidor busca a miniatura; aqui ela é recortada (sem as faixas pretas das
+   * versões 4:3), vira as larguras do espaço e sobe como a imagem do vídeo.
+   */
+  async function sendYouTube(link: string) {
+    setError('');
+    const id = youtubeId(link);
+    if (!id) { setError('Link do YouTube não reconhecido. Cole o link do vídeo (youtube.com/watch?v=…, youtu.be/…, /shorts/…).'); return; }
+    setBusy('Buscando o vídeo no YouTube…');
+    let url = '';
+    try {
+      const r = await fetch(`/${k}/api/midia/youtube?id=${id}`);
+      if (!r.ok) { const j = (await r.json().catch(() => ({}))) as { error?: string }; throw new Error(j.error || 'Não foi possível buscar o vídeo.'); }
+      const title = decodeURIComponent(r.headers.get('x-yt-title') || '');
+      const author = decodeURIComponent(r.headers.get('x-yt-author') || '');
+      url = URL.createObjectURL(await r.blob());
+      const img = await loadImage(url);
+      const w = img.naturalWidth, h = img.naturalHeight;
+      const bars = r.headers.get('x-yt-letterbox') === '1' ? Math.round((h - (w * 9) / 16) / 2) : 0;
+      const out = await exportCrop(img, { sx: 0, sy: Math.max(0, bars), sw: w, sh: h - 2 * Math.max(0, bars) }, spec.widths);
+      setBusy('Enviando…');
+      const form = new FormData();
+      form.set('meta', JSON.stringify({
+        width: out.width, height: out.height, color: out.color, thumb: out.thumb, kind: 'youtube', youtube: id,
+        alt: pick?.alt || title, credit: pick?.credit || (author ? `Vídeo: ${author} / YouTube` : 'YouTube'),
+      }));
+      for (const x of out.files) form.append(`f${x.w}`, x.blob, `f${x.w}`);
+      const res = await fetch(`/${k}/api/midia`, { method: 'POST', body: form });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(data.error || 'Não foi possível salvar.');
+      setYt(null);
+      onChange(data as unknown as MediaPick);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Não foi possível salvar.');
+    } finally {
+      if (url) URL.revokeObjectURL(url);
+      setBusy('');
+    }
+  }
+
   /** Vídeo: sobe em partes de 8 MB (com nova tentativa por parte) e mostra o progresso. */
   async function sendVideoParts(f: File): Promise<VideoUpload> {
     const api = `/${k}/api/midia/envio`;
@@ -133,7 +176,7 @@ export function MediaField({ slot, value, onChange, label, compact }: {
   const persist = (next?: MediaPick) => { if (next) atualizarMidia(k, next.$media, next.alt || '', next.credit || '').then((r) => r.error && setError(r.error)); };
 
   const ar = spec.ratio ? `${spec.ratio[0]} / ${spec.ratio[1]}` : pick?.w && pick?.h ? `${pick.w} / ${pick.h}` : '16 / 9';
-  const formats = ['JPG, PNG ou WebP', rich.includes('gif') ? `GIF (até ${LIMIT.gif} MB)` : '', rich.includes('video') ? `vídeo MP4/WebM (até ${LIMIT.video} MB)` : '', rich.includes('audio') ? 'áudio com capa' : ''].filter(Boolean).join(' · ');
+  const formats = ['JPG, PNG ou WebP', rich.includes('gif') ? `GIF (até ${LIMIT.gif} MB)` : '', rich.includes('video') ? `vídeo MP4/WebM (até ${LIMIT.video} MB)` : '', rich.includes('audio') ? 'áudio com capa' : '', rich.includes('youtube') ? 'link do YouTube' : ''].filter(Boolean).join(' · ');
   const hint = `${spec.ratio ? 'Recomendado' : 'Largura ideal'}: ${recommendedSize(spec)}${spec.ratio ? ` (${ratioText(spec.ratio)})` : ''} · ${formats}`;
   const isRich = !!pick && pick.kind !== 'photo' && pick.kind !== 'archive';
 
@@ -148,14 +191,15 @@ export function MediaField({ slot, value, onChange, label, compact }: {
               ? <video src={pick.video} poster={pick.poster} muted loop playsInline autoPlay className="mf-img" style={{ aspectRatio: ar, background: pick.color || '#ECE9E6', objectFit: 'cover' }} />
               // eslint-disable-next-line @next/next/no-img-element
               : <img src={pick.src} alt={pick.alt || ''} className="mf-img" style={{ aspectRatio: ar, background: pick.color || '#ECE9E6' }} />}
-            {isRich && <span className="mf-kind">{KIND_LABEL[pick.kind]}</span>}
+            {isRich && <span className="mf-kind">{kindLabel(pick)}</span>}
           </div>
           <div className="mf-side">
             {pick.audio && <audio src={pick.audio} controls preload="none" style={{ width: '100%', height: 36 }} aria-label="Ouvir o áudio" />}
             <div className="hrow" style={{ gap: 6 }}>
               <button type="button" className="chip" onClick={() => fileRef.current?.click()} disabled={!!busy}>Trocar</button>
+              {rich.includes('youtube') && <button type="button" className="chip" onClick={() => setYt(pick.youtube ? `https://youtu.be/${pick.youtube}` : '')} disabled={!!busy}>{pick.youtube ? 'Outro vídeo' : 'YouTube'}</button>}
               {!isRich && <button type="button" className="chip" onClick={() => setCrop({ src: pick.src!, alt: pick.alt, credit: pick.credit })}>Recortar de novo</button>}
-              {rich.includes('audio') && !pick.video && !pick.audio && pick.kind !== 'gif' && (
+              {rich.includes('audio') && !pick.video && !pick.youtube && !pick.audio && pick.kind !== 'gif' && (
                 <button type="button" className="chip" onClick={() => audioRef.current?.click()} disabled={!!busy}>+ Áudio</button>
               )}
               <button type="button" className="chip" onClick={() => setGallery(true)}>Galeria</button>
@@ -180,11 +224,21 @@ export function MediaField({ slot, value, onChange, label, compact }: {
             <span className="muted">{audio ? 'A foto vira a capa do áudio no card.' : hint}</span>
           </button>
           {audio && <button type="button" className="chip" onClick={() => setAudio(null)}>Cancelar áudio</button>}
-          <button type="button" className="chip" onClick={() => setGallery(true)}>Escolher da galeria</button>
+          <div className="hrow" style={{ gap: 6 }}>
+            <button type="button" className="chip" onClick={() => setGallery(true)}>Escolher da galeria</button>
+            {rich.includes('youtube') && !audio && <button type="button" className="chip" onClick={() => setYt('')} disabled={!!busy}>Link do YouTube</button>}
+          </div>
         </div>
       )}
       <input ref={fileRef} type="file" accept={audio ? ACCEPT : accept} hidden onChange={(e) => { openFile(e.target.files?.[0]); e.target.value = ''; }} />
       <input ref={audioRef} type="file" accept={AUDIO.join(',') + ',.mp3,.m4a,.ogg'} hidden onChange={(e) => { openFile(e.target.files?.[0]); e.target.value = ''; }} />
+      {yt !== null && (
+        <div className="mf-yt">
+          <input className="in" autoFocus value={yt} onChange={(e) => setYt(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (yt.trim()) void sendYouTube(yt); } }} placeholder="Cole o link: youtube.com/watch?v=… · youtu.be/… · /shorts/…" aria-label="Link do vídeo do YouTube" disabled={!!busy} />
+          <button type="button" className="chip on" onClick={() => void sendYouTube(yt)} disabled={!!busy || !yt.trim()}>Usar vídeo</button>
+          <button type="button" className="chip" onClick={() => { setYt(null); setError(''); }} disabled={!!busy}>Cancelar</button>
+        </div>
+      )}
       {busy && <div className="ok" role="status">{busy}</div>}
       {error && <div className="err" role="alert">{error}</div>}
       {crop && (

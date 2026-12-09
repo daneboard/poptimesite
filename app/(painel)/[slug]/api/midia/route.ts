@@ -46,7 +46,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
 
   let form: FormData;
   try { form = await req.formData(); } catch { return NextResponse.json({ error: 'Envio inválido.' }, { status: 400 }); }
-  let meta: { width?: unknown; height?: unknown; color?: unknown; thumb?: unknown; alt?: unknown; credit?: unknown; kind?: unknown; upload?: unknown };
+  let meta: { width?: unknown; height?: unknown; color?: unknown; thumb?: unknown; alt?: unknown; credit?: unknown; kind?: unknown; upload?: unknown; youtube?: unknown };
   try { meta = JSON.parse(String(form.get('meta') || '{}')); } catch { return NextResponse.json({ error: 'Envio inválido.' }, { status: 400 }); }
 
   const width = Number(meta.width), height = Number(meta.height);
@@ -58,11 +58,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
   const alt = typeof meta.alt === 'string' ? meta.alt.trim().slice(0, 300) : '';
   const credit = typeof meta.credit === 'string' ? meta.credit.trim().slice(0, 120) || null : null;
 
-  const kind: 'photo' | RichKind = meta.kind === 'gif' || meta.kind === 'video' || meta.kind === 'audio' ? meta.kind : 'photo';
+  // YouTube: só a miniatura (recortada no navegador) vai para o R2; o vídeo fica no YouTube
+  const youtube = meta.kind === 'youtube' && typeof meta.youtube === 'string' && /^[A-Za-z0-9_-]{11}$/.test(meta.youtube) ? meta.youtube : null;
+  if (meta.kind === 'youtube' && !youtube) return NextResponse.json({ error: 'Link do YouTube inválido.' }, { status: 400 });
+  const kind: 'photo' | RichKind = meta.kind === 'gif' || meta.kind === 'video' || meta.kind === 'audio' ? meta.kind : youtube ? 'video' : 'photo';
   let main: { ext: string; bytes: Uint8Array } | null = null;
   // vídeo: já subiu em partes para o R2 (api/midia/envio); aqui só fecha o envio
   let video: (VideoUpload & { id: string; ext: string }) | null = null;
-  if (kind === 'video') {
+  if (youtube) {
+    // nada além das imagens
+  } else if (kind === 'video') {
     const u = meta.upload as Partial<VideoUpload> | undefined;
     const m = u && typeof u.key === 'string' ? VIDEO_KEY_RE.exec(u.key) : null;
     const parts = Array.isArray(u?.parts) ? u.parts.filter((x) => Number.isInteger(x?.partNumber) && typeof x?.etag === 'string') : [];
@@ -108,6 +113,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     const webps = files.map((f, i) => (f.ext === 'webp' ? `${mediaUrl(put[i])} ${f.w}w` : null)).filter(Boolean);
     const variants: Record<string, string> = { src: mediaUrl(largest) };
     if (webps.length > 1) variants.webp = webps.join(', ');
+    if (youtube) { variants.youtube = youtube; variants.poster = variants.src; }
     if (video) {
       const obj = await bucket.resumeMultipartUpload(video.key, video.uploadId).complete(video.parts);
       put.push(video.key);
@@ -135,7 +141,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     });
     if (error) throw new Error(error.message);
     const pick: MediaPick = {
-      $media: id, kind, src: variants.src, webp: variants.webp, video: variants.video, poster: variants.poster, audio: variants.audio, w: width, h: height,
+      $media: id, kind, src: variants.src, webp: variants.webp, video: variants.video, poster: variants.poster, audio: variants.audio, youtube: variants.youtube, w: width, h: height,
       color: color || undefined, thumb: thumb || undefined, alt, credit: credit || undefined,
     };
     return NextResponse.json(pick);

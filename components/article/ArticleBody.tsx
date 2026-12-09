@@ -2,9 +2,11 @@ import type { AdCreative, MateriaCard } from '@/lib/content/types';
 import { AuthorPill, MediaBox } from '@/components/base/Media';
 import { PollOptions } from '@/components/blocks/PollOptions';
 import { AdSlot } from '@/components/blocks/AdSlot';
+import { EmbedFrame } from '@/components/blocks/EmbedFrame';
 
 /** Corpo da matéria completa (servidor). Medidas = bloco "MATÉRIA COMPLETA" do protótipo. */
 export function ArticleBody({ it, ads }: { it: MateriaCard; ads: { mid?: AdCreative; end?: AdCreative } }) {
+  const preview = it.id.startsWith('previa-');
   return (
     <>
       <div style={{ position: 'relative' }}>
@@ -18,6 +20,15 @@ export function ArticleBody({ it, ads }: { it: MateriaCard; ads: { mid?: AdCreat
           switch (b.type) {
             case 'p': return <p key={i} className="p">{b.text}</p>;
             case 'media':
+              // YouTube no corpo: 16:9 com a miniatura; o player entra no toque
+              if (b.media.youtube) {
+                return (
+                  <figure key={i} style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <MediaBox media={b.media} className="round" credit={false} style={{ width: '100%', aspectRatio: '16 / 9' }} />
+                    {b.media.credit && <figcaption style={{ fontSize: 11, fontWeight: 600, opacity: 0.7, textAlign: 'right' }}>{b.media.credit}</figcaption>}
+                  </figure>
+                );
+              }
               // vídeo no corpo: tamanho real (sem corte), com play/pausa, som e barra para avançar
               if (b.media.video) {
                 return (
@@ -33,6 +44,7 @@ export function ArticleBody({ it, ads }: { it: MateriaCard; ads: { mid?: AdCreat
                 );
               }
               return <MediaBox key={i} media={b.media} className="round fade" style={{ height: b.height || 210 }} />;
+            case 'embed': return <EmbedFrame key={i} embed={b.embed} preview={preview} />;
             case 'quote': return <blockquote key={i} className="H6 glass" style={{ position: 'relative', margin: 0, fontSize: 34, padding: 20, borderRadius: 20, background: 'rgba(255,255,255,.1)' }}>{b.text}</blockquote>;
             case 'termometro':
               return (

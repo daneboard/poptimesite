@@ -9,6 +9,7 @@ import {
   type BlockType, type Draft, type GuidePageType,
 } from '@/lib/studio/formats';
 import { MediaField } from '@/components/painel/media/MediaField';
+import { parseEmbed } from '@/lib/embed';
 
 type Path = (string | number)[];
 export type SetFn = (path: Path, v: unknown) => void;
@@ -240,6 +241,22 @@ function Radar({ d, set }: P) {
   );
 }
 
+/** Link de post de rede social: diz na hora se o link foi reconhecido. */
+function EmbedFields({ v, base, set }: { v: Rec; base: Path; set: SetFn }) {
+  const url = s(v.url);
+  const info = url.trim() ? parseEmbed(url) : null;
+  return (
+    <>
+      <Txt label="Link do post" value={url} onChange={(x) => set([...base, 'url'], x.trim())} placeholder="https://x.com/… · instagram.com/p/… · tiktok.com/@…/video/…" />
+      {url.trim()
+        ? info ? <p className="ok note" role="status">✓ {info.name} reconhecido</p>
+          : <p className="err note" role="alert">Link não reconhecido. Use o link completo do post (no TikTok, o que tem /video/ e o número).</p>
+        : <p className="muted note">Aceita X (Twitter), Instagram (post e reels), TikTok, Threads, Spotify, Apple Music, YouTube e Vimeo.</p>}
+      <Txt label="Legenda (opcional)" value={s(v.caption)} onChange={(x) => set([...base, 'caption'], x)} />
+    </>
+  );
+}
+
 const BLOCK_LABEL = Object.fromEntries(MATERIA_BLOCKS) as Record<BlockType, string>;
 
 function Materia({ d, set }: P) {
@@ -256,6 +273,7 @@ function Materia({ d, set }: P) {
           {b.type === 'p' && <Txt label="Texto" value={s(b.text)} onChange={(x) => set(['body', i, 'text'], x)} area rows={4} />}
           {b.type === 'quote' && <Txt label="Citação" value={s(b.text)} onChange={(x) => set(['body', i, 'text'], x)} area rows={2} placeholder="“A frase que resume a matéria.”" />}
           {b.type === 'media' && <Media_ slot="article" value={b.media} onChange={(m) => set(['body', i, 'media'], m)} />}
+          {b.type === 'embed' && <EmbedFields v={(b.embed as Rec) || {}} base={['body', i, 'embed']} set={set} />}
           {b.type === 'termometro' && (
             <div className="two3">
               {arr<string>((b.poll as Rec)?.labels).map((l, j) => (
@@ -327,6 +345,30 @@ function GuidePageFields({ p, i, set, id }: { p: Rec; i: number; set: SetFn; id:
         {labelTitle}
         {media('guideTall')}
         <Strings label="Opções" list={arr<string>((p.poll as Rec)?.labels)} min={2} max={4} onChange={(l) => set([...b, 'poll', 'labels'], l)} />
+      </>
+    );
+    case 'truefalse': return (
+      <>
+        <div className="two">
+          <Txt label="Rótulo" value={s(p.label)} onChange={(x) => set([...b, 'label'], x)} placeholder="Verdadeiro ou falso?" />
+          <Txt label="Afirmação" value={s(p.title)} onChange={(x) => set([...b, 'title'], x)} placeholder="Ex.: A cantora já ganhou um Grammy." />
+        </div>
+        {media('guideWide')}
+        <div className="fl">
+          <span className="lbl">Resposta certa</span>
+          <div className="chips">
+            {([[null, 'Sem resposta (só opinião)'], [0, 'Verdadeiro'], [1, 'Falso']] as const).map(([v, l]) => (
+              <button key={String(v)} type="button" className={`chip${(p.answer ?? null) === v ? ' on' : ''}`} onClick={() => set([...b, 'answer'], v)}>{l}</button>
+            ))}
+          </div>
+        </div>
+        {(p.answer === 0 || p.answer === 1) && <Txt label="Explicação (aparece depois do voto)" value={s(p.explain)} onChange={(x) => set([...b, 'explain'], x)} area rows={2} />}
+      </>
+    );
+    case 'embed': return (
+      <>
+        {labelTitle}
+        <EmbedFields v={(p.embed as Rec) || {}} base={[...b, 'embed']} set={set} />
       </>
     );
     case 'versus': return (

@@ -23,10 +23,19 @@ export interface Media {
   video?: string;
   poster?: string;
   audio?: string;
+  /** vídeo do YouTube (id de 11 caracteres): a imagem é a miniatura; o player só carrega ao tocar */
+  youtube?: string;
   /** cor dominante extraída no upload */
   color?: string;
   /** placeholder minúsculo (data URI) enquanto carrega */
   thumb?: string;
+}
+
+/** Post de rede social colado por link (X, Instagram, TikTok, Threads, Spotify, YouTube…). */
+export interface Embed {
+  url: string;
+  /** legenda opcional embaixo */
+  caption?: string;
 }
 
 export interface Author {
@@ -79,13 +88,17 @@ export type GuidePage =
   | { type: 'poll'; tone: Tone; media: Media; label: string; title: string; poll: PollRef }
   | { type: 'versus'; tone: Tone; label: string; title: string; a: Side; b: Side; poll: PollRef }
   | { type: 'opinion'; tone: Tone; media: Media; label: string; quote: string; reactions?: ReactionsRef }
-  | { type: 'community'; tone: Tone; label: string; title: string; poll?: PollRef; highlight?: { handle: string; text: string } };
+  | { type: 'community'; tone: Tone; label: string; title: string; poll?: PollRef; highlight?: { handle: string; text: string } }
+  /** afirmação para votar Verdadeiro/Falso; `answer` (0 = verdadeiro, 1 = falso) e a explicação aparecem depois do voto */
+  | { type: 'truefalse'; tone: Tone; media: Media; label: string; title: string; poll: PollRef; answer?: 0 | 1 | null; explain?: string }
+  | { type: 'embed'; tone: Tone; label: string; title: string; embed: Embed };
 
 export type ArticleBlock =
   | { type: 'p'; text: string }
   | { type: 'media'; media: Media; height?: number }
   | { type: 'quote'; text: string }
   | { type: 'termometro'; poll: PollRef }
+  | { type: 'embed'; embed: Embed }
   | { type: 'ad'; slot: 'article_mid' | 'article_end'; creative?: AdCreative };
 
 export interface GuideCard extends CardBase { format: 'guide'; pages: GuidePage[]; /** linha fina: aparece na capa */ dek?: string }

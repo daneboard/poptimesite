@@ -24,7 +24,7 @@ export function Gallery({ slot, onUse, onRecrop, onClose }: {
   const spec = SLOTS[slot];
   const kinds = new Set<string>(['photo', ...(spec.rich || [])]);
   const [only, setOnly] = useState<string>('all');
-  const shown = items?.filter((g) => kinds.has(g.kind) && (only === 'all' || g.kind === only));
+  const shown = items?.filter((g) => kinds.has(g.kind) && (!g.youtube || kinds.has('youtube')) && (only === 'all' || g.kind === only));
   const isRich = (g: GalleryItem) => g.kind === 'gif' || g.kind === 'video' || g.kind === 'audio';
 
   useEffect(() => {
@@ -73,7 +73,7 @@ export function Gallery({ slot, onUse, onRecrop, onClose }: {
                     ? <video src={g.video + '#t=0.1'} poster={g.poster} muted playsInline preload="metadata" style={{ background: g.color || '#ECE9E6' }} />
                     // eslint-disable-next-line @next/next/no-img-element
                     : <img src={g.src} alt={g.alt} loading="lazy" style={{ background: g.color || '#ECE9E6' }} />}
-                  {isRich(g) && <b className="mf-kind">{g.kind === 'gif' ? 'GIF' : g.kind === 'video' ? 'Vídeo' : 'Áudio'}</b>}
+                  {isRich(g) && <b className="mf-kind">{g.youtube ? 'YouTube' : g.kind === 'gif' ? 'GIF' : g.kind === 'video' ? 'Vídeo' : 'Áudio'}</b>}
                 </i>
                 <span>{g.usedIn[0] || g.alt || 'sem post'}</span>
               </button>
@@ -84,7 +84,7 @@ export function Gallery({ slot, onUse, onRecrop, onClose }: {
           {sel && (
             <div className="panel" style={{ background: '#F4F3F1', padding: 14, gap: 8 }}>
               <div style={{ fontSize: 13 }}>
-                <b>{sel.kind === 'photo' ? '' : (sel.kind === 'gif' ? 'GIF' : sel.kind === 'video' ? 'Vídeo' : 'Áudio') + ' · '}{sel.w}×{sel.h} px</b>{sel.credit ? ` · ${sel.credit}` : ''}
+                <b>{sel.kind === 'photo' ? '' : (sel.youtube ? 'YouTube' : sel.kind === 'gif' ? 'GIF' : sel.kind === 'video' ? 'Vídeo' : 'Áudio') + ' · '}{sel.w}×{sel.h} px</b>{sel.credit ? ` · ${sel.credit}` : ''}
                 {sel.video && <video src={sel.video} poster={sel.poster} muted loop playsInline autoPlay controls style={{ display: 'block', width: '100%', maxHeight: 220, borderRadius: 12, marginTop: 8, background: '#121014' }} />}
                 {sel.audio && <audio src={sel.audio} controls preload="none" style={{ display: 'block', width: '100%', marginTop: 8 }} />}
                 <div className="muted">{sel.usedIn.length ? `Usada em: ${sel.usedIn.slice(0, 4).join(' · ')}${sel.usedIn.length > 4 ? '…' : ''}` : 'Ainda não está em nenhum post.'}</div>

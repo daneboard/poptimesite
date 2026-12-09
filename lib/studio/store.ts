@@ -19,7 +19,7 @@ export interface MediaRow {
 }
 export const MEDIA_COLS = 'id,kind,variants,width,height,dominant_color,thumb,alt,credit';
 export const toPick = (r: MediaRow): MediaPick => ({
-  $media: r.id, kind: r.kind, src: r.variants.src, webp: r.variants.webp, video: r.variants.video, poster: r.variants.poster, audio: r.variants.audio,
+  $media: r.id, kind: r.kind, src: r.variants.src, webp: r.variants.webp, video: r.variants.video, poster: r.variants.poster, audio: r.variants.audio, youtube: r.variants.youtube,
   w: r.width || undefined, h: r.height || undefined,
   color: r.dominant_color || undefined, thumb: r.thumb || undefined, alt: r.alt, credit: r.credit || undefined,
 });

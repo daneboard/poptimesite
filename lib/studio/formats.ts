@@ -68,11 +68,12 @@ export const STAR_LABELS = ['1', '2', '3', '4', '5'];
 export const pollKey = (id: string) => `${id}:${Math.random().toString(36).slice(2, 8)}`;
 export const ph = (kind: Media['kind'], label: string): Media => ({ kind, label });
 
-export type GuidePageType = 'cover' | 'text' | 'data' | 'ad' | 'poll' | 'versus' | 'opinion' | 'community';
+export type GuidePageType = 'cover' | 'text' | 'data' | 'ad' | 'poll' | 'truefalse' | 'versus' | 'opinion' | 'embed' | 'community';
 export const GUIDE_PAGES: [GuidePageType, string][] = [
-  ['text', 'Capítulo de texto'], ['data', 'Capítulo de dados'], ['poll', 'Enquete'], ['versus', 'Versus'],
-  ['opinion', 'Opinião'], ['community', 'Comunidade'], ['ad', 'Publicidade'],
+  ['text', 'Capítulo de texto'], ['data', 'Capítulo de dados'], ['poll', 'Enquete'], ['truefalse', 'Verdadeiro ou falso'], ['versus', 'Versus'],
+  ['opinion', 'Opinião'], ['embed', 'Post de rede social'], ['community', 'Comunidade'], ['ad', 'Publicidade'],
 ];
+export const TF_LABELS = ['Verdadeiro', 'Falso'];
 export const GUIDE_LABEL: Record<GuidePageType, string> = { cover: 'Capa', ...Object.fromEntries(GUIDE_PAGES) } as Record<GuidePageType, string>;
 
 export function guidePage(id: string, type: GuidePageType, tone: ToneKey = 'graphite'): Record<string, unknown> {
@@ -82,19 +83,22 @@ export function guidePage(id: string, type: GuidePageType, tone: ToneKey = 'grap
     case 'data': return { type, tone, media: ph('photo', 'Imagem do gráfico'), label: '', title: '', bars: [{ h: 30, op: 0.25 }, { h: 48, op: 0.45 }, { h: 72, op: 0.7 }, { h: 96, op: 1 }], source: '' };
     case 'ad': return { type, tone: 'graphite' };
     case 'poll': return { type, tone, media: ph('photo', 'Foto da enquete'), label: '', title: '', poll: { key: pollKey(id), labels: ['', ''] } };
+    case 'truefalse': return { type, tone, media: ph('photo', 'Foto da afirmação'), label: '', title: '', poll: { key: pollKey(id), labels: TF_LABELS }, answer: null, explain: '' };
+    case 'embed': return { type, tone, label: '', title: '', embed: { url: '', caption: '' } };
     case 'versus': return { type, tone, label: '', title: '', a: { name: '', line: '', media: ph('photo', 'Foto A') }, b: { name: '', line: '', media: ph('photo', 'Foto B') }, poll: { key: pollKey(id), labels: ['', ''] } };
     case 'opinion': return { type, tone, media: ph('photo', 'Foto da opinião'), label: '', quote: '', reactions: { key: pollKey(id), labels: REACTION_LABELS } };
     case 'community': return { type, tone, label: '', title: '', poll: { key: pollKey(id), labels: TERMO_LABELS }, highlight: { handle: '', text: '' } };
   }
 }
 
-export type BlockType = 'p' | 'media' | 'quote' | 'termometro' | 'ad';
-export const MATERIA_BLOCKS: [BlockType, string][] = [['p', 'Texto'], ['media', 'Mídia'], ['quote', 'Citação'], ['termometro', 'Termômetro POP'], ['ad', 'Publicidade']];
+export type BlockType = 'p' | 'media' | 'embed' | 'quote' | 'termometro' | 'ad';
+export const MATERIA_BLOCKS: [BlockType, string][] = [['p', 'Texto'], ['media', 'Mídia'], ['embed', 'Post de rede social'], ['quote', 'Citação'], ['termometro', 'Termômetro POP'], ['ad', 'Publicidade']];
 
 export function materiaBlock(id: string, type: BlockType): Record<string, unknown> {
   switch (type) {
     case 'p': return { type, text: '' };
     case 'media': return { type, media: ph('photo', 'Mídia no meio do texto') };
+    case 'embed': return { type, embed: { url: '', caption: '' } };
     case 'quote': return { type, text: '' };
     case 'termometro': return { type, poll: { key: pollKey(id), labels: TERMO_LABELS } };
     case 'ad': return { type, slot: 'article_mid' };
@@ -153,6 +157,7 @@ export function derive(format: Format, data: Record<string, unknown>): Record<st
     const chapters = pages.filter((p) => p.type !== 'cover' && p.type !== 'ad').length + 1;
     d.pages = pages.map((p) => {
       if (p.type === 'cover') return { ...p, chaptersLabel: `${chapters} capítulos` };
+      if (p.type === 'truefalse' && p.poll) return { ...p, poll: { ...(p.poll as Rec), labels: TF_LABELS } };
       if (p.type === 'versus' && p.poll) return { ...p, poll: { ...(p.poll as Rec), labels: [str((p.a as Rec)?.name) || 'Lado A', str((p.b as Rec)?.name) || 'Lado B'] } };
       return p;
     });
