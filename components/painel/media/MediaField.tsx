@@ -8,12 +8,13 @@ import { Cropper } from './Cropper';
 import { exportCrop, firstFrame } from './crop';
 import { Gallery } from './Gallery';
 import { usePainel } from './ctx';
+import { VIDEO_MAX, type VideoUpload } from '@/lib/studio/video-upload';
 
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/avif';
 const MAX_SOURCE = 40 * 1024 * 1024;
 const VIDEO = ['video/mp4', 'video/webm'];
 const AUDIO = ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/ogg'];
-const LIMIT = { gif: 10, video: 40, audio: 15 } as const;
+const LIMIT = { gif: 10, video: VIDEO_MAX / 1048576, audio: 15 } as const;
 const KIND_LABEL = { photo: 'Foto', gif: 'GIF', video: 'Vídeo', audio: 'Áudio' } as Record<string, string>;
 
 /**
@@ -74,10 +75,11 @@ export function MediaField({ slot, value, onChange, label, compact }: {
       url = fr.url;
       const out = await exportCrop(fr.frame, { sx: 0, sy: 0, sw: fr.w, sh: fr.h }, spec.widths);
       setBusy(`Enviando ${(f.size / 1048576).toFixed(1)} MB…`);
+      const upload = kind === 'video' ? await sendVideoParts(f) : undefined;
       const form = new FormData();
-      form.set('meta', JSON.stringify({ width: out.width, height: out.height, color: out.color, thumb: out.thumb, alt: pick?.alt || '', credit: pick?.credit || '', kind }));
+      form.set('meta', JSON.stringify({ width: out.width, height: out.height, color: out.color, thumb: out.thumb, alt: pick?.alt || '', credit: pick?.credit || '', kind, upload }));
       for (const x of out.files) form.append(`f${x.w}`, x.blob, `f${x.w}`);
-      form.append('main', f, 'main');
+      if (kind === 'gif') form.append('main', f, 'main');
       const res = await fetch(`/${k}/api/midia`, { method: 'POST', body: form });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(data.error || (res.status === 413 ? 'Arquivo grande demais.' : 'Não foi possível enviar.'));
@@ -88,6 +90,38 @@ export function MediaField({ slot, value, onChange, label, compact }: {
       if (url) URL.revokeObjectURL(url);
       setBusy('');
     }
+  }
+
+  /** Vídeo: sobe em partes de 8 MB (com nova tentativa por parte) e mostra o progresso. */
+  async function sendVideoParts(f: File): Promise<VideoUpload> {
+    const api = `/${k}/api/midia/envio`;
+    const start = await fetch(api, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ext: f.type === 'video/webm' ? 'webm' : 'mp4', size: f.size }) });
+    const s0 = (await start.json().catch(() => ({}))) as { key?: string; uploadId?: string; partSize?: number; error?: string };
+    if (!start.ok || !s0.key || !s0.uploadId || !s0.partSize) throw new Error(s0.error || 'Não foi possível começar o envio.');
+    const { key, uploadId, partSize } = s0;
+    const total = Math.ceil(f.size / partSize);
+    const parts: VideoUpload['parts'] = [];
+    try {
+      for (let n = 1; n <= total; n++) {
+        const chunk = f.slice((n - 1) * partSize, Math.min(f.size, n * partSize));
+        let last = '';
+        for (let tryN = 0; tryN < 3; tryN++) {
+          const r = await fetch(`${api}?key=${encodeURIComponent(key)}&upload=${encodeURIComponent(uploadId)}&part=${n}`, { method: 'PUT', body: chunk }).catch(() => null);
+          const j = (await r?.json().catch(() => ({}))) as { partNumber?: number; etag?: string; error?: string } | undefined;
+          if (r?.ok && j?.etag) { parts.push({ partNumber: n, etag: j.etag }); last = ''; break; }
+          last = j?.error || 'Sem conexão durante o envio.';
+          if (r && r.status === 400) break;
+          await new Promise((ok) => setTimeout(ok, 800 * (tryN + 1)));
+        }
+        if (last) throw new Error(last);
+        setBusy(`Enviando vídeo… ${Math.round((n / total) * 100)}%`);
+      }
+    } catch (e) {
+      fetch(`${api}?key=${encodeURIComponent(key)}&upload=${encodeURIComponent(uploadId)}`, { method: 'DELETE' }).catch(() => {});
+      throw e;
+    }
+    setBusy('Finalizando…');
+    return { key, uploadId, parts };
   }
 
   const save = (patch: Partial<MediaPick>) => {

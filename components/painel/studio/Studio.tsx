@@ -28,6 +28,12 @@ const at = (day: Date, hm: string) => new Date(`${ymd(day)}T${hm}:00-03:00`);
 const fmtWhen = (iso: string) => new Intl.DateTimeFormat('pt-BR', { timeZone: SP, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 
 const STATUS_LABEL: Record<Draft['status'], string> = { draft: 'rascunho', scheduled: 'agendado', published: 'publicado', archived: 'arquivado' };
+// cópia local do que ainda não foi salvo (some ao salvar; vale 14 dias)
+const LS = 'poptime-studio:';
+const LS_DAYS = 14;
+interface LocalCopy { d: Draft; at: number; isNew: boolean }
+const fmtAt = (t: number) => new Intl.DateTimeFormat('pt-BR', { timeZone: SP, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(t));
+
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://poptime.com.br').replace(/^https?:\/\//, '');
 
 export function Studio({ initial, authors: initialAuthors, isNew }: { initial: Draft; authors: AuthorOpt[]; isNew: boolean }) {
@@ -57,13 +63,59 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
   const patch = useCallback((p: Partial<Draft>) => { setD((x) => ({ ...x, ...p })); setDirty(true); }, []);
   const set: SetFn = useCallback((path, v) => { setD((x) => ({ ...x, data: setIn(x.data, path, v) as Rec })); setDirty(true); }, []);
 
-  // aviso ao sair com alterações não salvas
+  // aviso ao sair com alterações não salvas: fechar/recarregar a aba e links do próprio painel
   useEffect(() => {
     if (!dirty) return;
-    const on = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    const on = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    const click = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+      const u = new URL(a.href, window.location.href);
+      if (u.origin !== window.location.origin || (u.pathname === window.location.pathname && u.hash)) return;
+      if (!window.confirm('Você tem alterações não salvas. Sair mesmo assim?\n\nUma cópia fica guardada neste navegador e aparece quando você abrir o conteúdo de novo.')) {
+        e.preventDefault(); e.stopPropagation();
+      }
+    };
     window.addEventListener('beforeunload', on);
-    return () => window.removeEventListener('beforeunload', on);
+    document.addEventListener('click', click, true);
+    return () => { window.removeEventListener('beforeunload', on); document.removeEventListener('click', click, true); };
   }, [dirty]);
+
+  // cópia automática no navegador enquanto há alteração não salva
+  const savedOnce = useRef(false);
+  const [recover, setRecover] = useState<LocalCopy | null>(null);
+  useEffect(() => {
+    // enquanto a pessoa não decide recuperar/descartar, a cópia antiga não é sobrescrita
+    if (!dirty || recover?.d.id === d.id) return;
+    const write = () => { try { localStorage.setItem(LS + d.id, JSON.stringify({ d, at: Date.now(), isNew: isNew && !savedOnce.current })); } catch { /* sem espaço/privado */ } };
+    const t = setTimeout(write, 500);
+    window.addEventListener('pagehide', write);
+    return () => { clearTimeout(t); window.removeEventListener('pagehide', write); };
+  }, [d, dirty, isNew, recover]);
+  useEffect(() => {
+    try {
+      let found: LocalCopy | null = null;
+      const old = Date.now() - LS_DAYS * 86_400_000;
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const key = localStorage.key(i);
+        if (!key?.startsWith(LS)) continue;
+        const x = JSON.parse(localStorage.getItem(key) || 'null') as LocalCopy | null;
+        if (!x?.d || x.at < old) { localStorage.removeItem(key); continue; }
+        // o mesmo conteúdo; ou, num conteúdo novo, um novo que nunca chegou a ser salvo
+        const mine = x.d.id === initial.id || (isNew && x.isNew && x.d.format === initial.format);
+        if (mine && (!found || x.at > found.at)) found = x;
+      }
+      if (found && JSON.stringify(found.d) !== JSON.stringify(initial)) setRecover(found);
+    } catch { /* localStorage indisponível */ }
+  }, [initial, isNew]);
+  const recoverNow = () => {
+    if (!recover) return;
+    setD(recover.d); setDirty(true); setRecover(null);
+    if (recover.d.id !== initial.id) window.history.replaceState(null, '', `/${k}/studio/${recover.d.id}`);
+    say('Alterações recuperadas. Lembre de salvar.');
+  };
+  const discard = () => { if (recover) try { localStorage.removeItem(LS + recover.d.id); } catch { /* */ } setRecover(null); };
 
   // ---------- prévia (iframe com os componentes do app) ----------
   const card = useMemo(() => draftToCard(d, authors), [d, authors]);
@@ -105,6 +157,8 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
       if (r.error) { say(r.error); return; }
       setD((x) => ({ ...x, status: r.status!, slug: r.slug!, publishAt: r.publishAt ?? null, publishedAt: r.status === 'published' ? x.publishedAt || r.savedAt! : x.publishedAt }));
       setDirty(false);
+      savedOnce.current = true;
+      try { localStorage.removeItem(LS + d.id); } catch { /* */ }
       const hm = new Intl.DateTimeFormat('pt-BR', { timeZone: SP, hour: '2-digit', minute: '2-digit' }).format(new Date());
       setSaved(`Salvo às ${hm}`);
       say(mode === 'publish' ? 'Publicado no feed' : mode === 'schedule' ? `Agendado para ${fmtWhen(r.publishAt!)}` : r.status === 'published' ? 'Alterações publicadas' : 'Rascunho salvo');
@@ -198,6 +252,14 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
         {canPublish && !published && <button type="button" className="btn" disabled={busy} onClick={() => (tab === 'publish' && slot !== 'agora' ? save('schedule') : (setTab('publish'), say('Escolha o horário e toque em Agendar')))}>Agendar</button>}
         {canPublish && <button type="button" className="btn ink" onClick={() => save('publish')} disabled={busy}>{published ? 'Republicar' : 'Publicar'}</button>}
       </header>
+
+      {recover && (
+        <div role="alert" className="st-recover pop">
+          <span>Há alterações não salvas {recover.d.id === d.id ? 'deste conteúdo' : `de um conteúdo novo (${recover.d.title || 'sem título'})`} de {fmtAt(recover.at)}, guardadas neste navegador.</span>
+          <button type="button" className="btn ink" onClick={recoverNow}>Recuperar</button>
+          <button type="button" className="btn" onClick={discard}>Descartar</button>
+        </div>
+      )}
 
       {tab === 'editor' ? (
         <div className="st-grid">

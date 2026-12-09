@@ -333,6 +333,8 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
                 )}
               </label>
               {searching && <div className="pop" style={{ fontSize: 12, fontWeight: 600, opacity: 0.75, padding: '0 6px' }}>{resultCount} “{query}”</div>}
+            </section>
+            <section className="wcard" style={{ background: '#24212A', color: '#FFFFFF', padding: 12, gap: 8 }}>
               <nav aria-label="Editorias" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>{chipsEl('pill sidepill')}</nav>
             </section>
             {sideAd && (
