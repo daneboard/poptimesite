@@ -4,6 +4,7 @@ import { SLOTS, ratioText, type SlotKey } from '@/lib/studio/slots';
 import type { MediaPick } from '@/lib/studio/media-types';
 import { exportCrop, loadImage } from './crop';
 import { usePainel } from './ctx';
+import { PainelPortal } from './portal';
 
 type Ratio = [number, number] | null;
 
@@ -111,58 +112,60 @@ export function Cropper({ src, slot, alt = '', credit = '', onDone, onCancel }: 
   };
 
   return (
-    <div className="modal-bg" role="dialog" aria-modal="true" aria-label="Recortar imagem" onKeyDown={(e) => e.key === 'Escape' && !busy && onCancel()}>
-      <div className="modal" style={{ width: Math.max(box.W, 360) + 48 }}>
-        <div>
-          <h2 className="d" style={{ margin: 0, fontSize: 28, lineHeight: 1 }}>Recortar imagem</h2>
-          <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>
-            {spec.where} · proporção {ratioText(ratio)} · ideal {want} px de largura. Só o recorte é salvo.
-          </p>
-        </div>
-        {spec.alt && (
-          <div className="hrow" role="group" aria-label="Proporção">
-            {spec.alt.map((r) => (
-              <button key={ratioText(r)} type="button" className={`chip${ratioText(r) === ratioText(ratio) ? ' on' : ''}`} onClick={() => setRatio(r)}>
-                {ratioText(r)}
-              </button>
-            ))}
+    <PainelPortal>
+      <div className="modal-bg" role="dialog" aria-modal="true" aria-label="Recortar imagem" onKeyDown={(e) => e.key === 'Escape' && !busy && onCancel()}>
+        <div className="modal" style={{ width: Math.max(box.W, 360) + 48 }}>
+          <div>
+            <h2 className="d" style={{ margin: 0, fontSize: 28, lineHeight: 1 }}>Recortar imagem</h2>
+            <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>
+              {spec.where} · proporção {ratioText(ratio)} · ideal {want} px de largura. Só o recorte é salvo.
+            </p>
           </div>
-        )}
-        <div
-          ref={frameRef}
-          className="crop-frame"
-          tabIndex={0}
-          aria-label="Área do recorte: arraste para reposicionar, setas movem, + e − dão zoom"
-          style={{ width: box.W, height: box.H }}
-          onKeyDown={onKey}
-          onPointerDown={(e) => { (e.target as HTMLElement).setPointerCapture(e.pointerId); drag.current = { px: e.clientX, py: e.clientY, ...pos }; }}
-          onPointerMove={(e) => { const d = drag.current; if (d) setPos(clamp(d.x + e.clientX - d.px, d.y + e.clientY - d.py, s)); }}
-          onPointerUp={() => { drag.current = null; }}
-          onPointerCancel={() => { drag.current = null; }}
-        >
-          {img ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={src} alt="" draggable={false} style={{ position: 'absolute', left: pos.x, top: pos.y, width: img.naturalWidth * s, height: img.naturalHeight * s, maxWidth: 'none' }} />
-          ) : !error ? <span className="muted" style={{ margin: 'auto' }}>Abrindo…</span> : null}
-          <div className="crop-grid" aria-hidden="true" />
-        </div>
-        <label className="hrow" style={{ gap: 10, fontSize: 13, fontWeight: 600 }}>
-          Zoom
-          <input type="range" min={1} max={5} step={0.01} value={z} onChange={(e) => zoomTo(Number(e.target.value))} style={{ flex: 1 }} aria-label="Zoom" />
-        </label>
-        {img && (
-          <div className={lowRes ? 'err' : 'ok'} role="status">
-            {lowRes
-              ? `Foto pequena para este espaço: o recorte sai com ${outW}×${outH} px (o ideal é ${want} px de largura). Pode ficar borrada; tire o zoom ou use uma foto maior.`
-              : `Recorte final: ${outW}×${outH} px.`}
+          {spec.alt && (
+            <div className="hrow" role="group" aria-label="Proporção">
+              {spec.alt.map((r) => (
+                <button key={ratioText(r)} type="button" className={`chip${ratioText(r) === ratioText(ratio) ? ' on' : ''}`} onClick={() => setRatio(r)}>
+                  {ratioText(r)}
+                </button>
+              ))}
+            </div>
+          )}
+          <div
+            ref={frameRef}
+            className="crop-frame"
+            tabIndex={0}
+            aria-label="Área do recorte: arraste para reposicionar, setas movem, + e − dão zoom"
+            style={{ width: box.W, height: box.H }}
+            onKeyDown={onKey}
+            onPointerDown={(e) => { (e.target as HTMLElement).setPointerCapture(e.pointerId); drag.current = { px: e.clientX, py: e.clientY, ...pos }; }}
+            onPointerMove={(e) => { const d = drag.current; if (d) setPos(clamp(d.x + e.clientX - d.px, d.y + e.clientY - d.py, s)); }}
+            onPointerUp={() => { drag.current = null; }}
+            onPointerCancel={() => { drag.current = null; }}
+          >
+            {img ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={src} alt="" draggable={false} style={{ position: 'absolute', left: pos.x, top: pos.y, width: img.naturalWidth * s, height: img.naturalHeight * s, maxWidth: 'none' }} />
+            ) : !error ? <span className="muted" style={{ margin: 'auto' }}>Abrindo…</span> : null}
+            <div className="crop-grid" aria-hidden="true" />
           </div>
-        )}
-        {error && <div className="err" role="alert">{error}</div>}
-        <div className="hrow" style={{ justifyContent: 'flex-end' }}>
-          <button type="button" className="btn soft" onClick={onCancel} disabled={!!busy}>Cancelar</button>
-          <button type="button" className="btn ink" onClick={confirm} disabled={!img || !!busy}>{busy || 'Usar recorte'}</button>
+          <label className="hrow" style={{ gap: 10, fontSize: 13, fontWeight: 600 }}>
+            Zoom
+            <input type="range" min={1} max={5} step={0.01} value={z} onChange={(e) => zoomTo(Number(e.target.value))} style={{ flex: 1 }} aria-label="Zoom" />
+          </label>
+          {img && (
+            <div className={lowRes ? 'err' : 'ok'} role="status">
+              {lowRes
+                ? `Foto pequena para este espaço: o recorte sai com ${outW}×${outH} px (o ideal é ${want} px de largura). Pode ficar borrada; tire o zoom ou use uma foto maior.`
+                : `Recorte final: ${outW}×${outH} px.`}
+            </div>
+          )}
+          {error && <div className="err" role="alert">{error}</div>}
+          <div className="hrow" style={{ justifyContent: 'flex-end' }}>
+            <button type="button" className="btn soft" onClick={onCancel} disabled={!!busy}>Cancelar</button>
+            <button type="button" className="btn ink" onClick={confirm} disabled={!img || !!busy}>{busy || 'Usar recorte'}</button>
+          </div>
         </div>
       </div>
-    </div>
+    </PainelPortal>
   );
 }

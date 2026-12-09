@@ -6,6 +6,7 @@ import type {
   AdCard, AlbumCard, EnqueteCard, FeedItem, FlashCard, MateriaCard, RadarCard, RankingCard,
 } from '@/lib/content/types';
 import { AuthorPill, MediaBox } from '@/components/base/Media';
+import { Pager } from './Pager';
 import { toneStyle } from './tone';
 import { PollOptions } from './PollOptions';
 import { AdSlot } from './AdSlot';
@@ -99,14 +100,14 @@ function Radar({ it }: { it: RadarCard }) {
   return (
     <article className="card" style={toneStyle(it.tone, { padding: '18px 0 16px', gap: 12 })}>
       <div style={{ padding: '0 18px' }}><span className="kick" style={{ opacity: 0.7 }}>{it.kicker}</span><h2 className="H" style={{ fontSize: 38, marginTop: 4 }}>{it.title}</h2></div>
-      <div className="sb" style={{ flex: 1, minHeight: 0, display: 'flex', gap: 10, overflowX: 'auto', padding: '0 18px', scrollSnapType: 'x mandatory' }}>
+      <Pager style={{ flex: 1, minHeight: 0, display: 'flex', gap: 10, overflowX: 'auto', padding: '0 18px', scrollSnapType: 'x mandatory', scrollBehavior: 'smooth' }}>
         {it.items.map((x, i) => (
           <div key={i} style={{ flex: '0 0 78%', scrollSnapAlign: 'center', display: 'flex', flexDirection: 'column', gap: 10 }}>
             <MediaBox media={x.media} className="round" style={{ flex: 1 }} badge={RADAR_BADGE[x.media.kind] || true} sizes="(min-width: 1150px) 350px, 78vw" />
             <div><div className="kick" style={{ opacity: 0.7 }}>{x.label}</div><div className="H" style={{ fontSize: 26 }}>{x.title}</div></div>
           </div>
         ))}
-      </div>
+      </Pager>
     </article>
   );
 }

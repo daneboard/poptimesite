@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Barlow_Condensed, Mona_Sans } from 'next/font/google';
 import '@/styles/base.css';
+import '@/styles/fade-midia.css';
 
 // Mona Sans: todo o texto. Títulos: Thunder (quando a licença chegar) com Barlow Condensed de reserva.
 const mona = Mona_Sans({ subsets: ['latin', 'latin-ext'], weight: 'variable', display: 'swap', variable: '--font-mona' });

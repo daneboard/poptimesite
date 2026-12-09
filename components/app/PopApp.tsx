@@ -240,7 +240,7 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
   }, [searching, query, count]);
 
   const art = openId ? articles[openId] : null;
-  const stageCls = 'pt stage' + (settings.glass ? '' : ' no-glass') + (settings.photoBlend ? '' : ' no-blend');
+  const stageCls = 'pt stage' + (settings.glass ? '' : ' no-glass') + (settings.photoBlend ? ' blend' : '');
 
   const chipsEl = (cls: string) => pills.map((p, i) => (
     <button key={p.key} type="button" onClick={() => { setChip(i); toTop(); }} className={cls + (chip === i ? ' on' : '')}>{p.label}</button>
@@ -255,9 +255,6 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
         <div className="dwrap">
           {/* ---------- lateral esquerda (desktop) ---------- */}
           <aside className="dside l d-only" aria-label="Navegação">
-            <button type="button" onClick={goHome} aria-label="POPTime, voltar ao início" style={{ border: 0, background: 'transparent', padding: 0, height: 38, alignSelf: 'flex-start', display: 'flex', alignItems: 'center', position: 'relative', zIndex: 3 }}>
-              <img src={LOGO} alt="poptime" width={103} height={28} style={{ height: 28, width: 'auto', display: 'block' }} />
-            </button>
             <section className="wcard" style={{ background: '#24212A', color: '#FFFFFF', padding: 12, gap: 8 }}>
               <label style={{ height: 42, boxSizing: 'border-box', borderRadius: 21, background: 'rgba(255,255,255,.08)', color: '#FFFFFF', padding: '0 4px 0 14px', display: 'flex', alignItems: 'center', gap: 8, position: 'relative' }}>
                 {SEARCH_ICON}
@@ -287,8 +284,8 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
           <div className="app">
             <div className="m-only" aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 62, zIndex: 3, pointerEvents: 'none', background: bandTop }} />
             <header style={{ height: 56, position: 'absolute', left: 0, right: 0, top: 0, zIndex: 4, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <button type="button" className="m-only" onClick={goHome} aria-label="POPTime, voltar ao início" style={{ border: 0, background: 'transparent', padding: 6, display: 'flex' }}>
-                <img src={LOGO} alt="poptime" width={95} height={26} style={{ height: 26, width: 'auto', display: 'block' }} />
+              <button type="button" onClick={goHome} aria-label="POPTime, voltar ao início" style={{ border: 0, background: 'transparent', padding: 6, display: 'flex' }}>
+                <img src={LOGO} alt="poptime" width={95} height={26} className="logo" />
               </button>
             </header>
 

@@ -140,7 +140,7 @@ export const SEED_FEED: Omit<FeedData, 'items'> = {
     tintPercent: 30,
     hintSeconds: 4,
     glass: true,
-    photoBlend: true,
+    photoBlend: false,
     toss: true,
     desktopKeys: true,
     colorMode: 'preset',

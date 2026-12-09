@@ -36,6 +36,12 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
   const [authors, setAuthors] = useState(initialAuthors);
   const [tab, setTab] = useState<'editor' | 'publish'>('editor');
   const [pv, setPv] = useState<'card' | 'full'>('card');
+  // parte do guide que está sendo editada: a prévia vai junto para a mesma tela
+  const [part, setPart] = useState(0);
+  const trackPart = (e: { target: EventTarget | null }) => {
+    const el = e.target instanceof Element ? e.target.closest('[id^="parte-"]') : null;
+    if (el) setPart(Number(el.id.slice(6)) || 0);
+  };
   const [saved, setSaved] = useState(isNew ? '' : 'Sem alterações');
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -62,8 +68,8 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
   // ---------- prévia (iframe com os componentes do app) ----------
   const card = useMemo(() => draftToCard(d, authors), [d, authors]);
   const send = useCallback(() => {
-    frame.current?.contentWindow?.postMessage({ type: 'poptime-preview', card, mode: pv }, window.location.origin);
-  }, [card, pv]);
+    frame.current?.contentWindow?.postMessage({ type: 'poptime-preview', card, mode: pv, page: d.format === 'guide' ? part : 0 }, window.location.origin);
+  }, [card, pv, part, d.format]);
   useEffect(() => { const t = setTimeout(send, 120); return () => clearTimeout(t); }, [send]);
   useEffect(() => {
     const on = (e: MessageEvent) => {
@@ -172,7 +178,7 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
             <section className="panel" style={{ padding: 14 }}>
               <span className="lbl">{st.t}</span>
               {st.items.map((b, i) => (
-                <a key={i} className="row" href={`#parte-${d.format === 'materia' ? i - 1 : i}`} style={{ background: i === 0 ? '#ECE9E6' : '#F4F3F1', textDecoration: 'none', color: 'inherit' }}>
+                <a key={i} className="row" href={`#parte-${d.format === 'materia' ? i - 1 : i}`} onClick={() => d.format === 'guide' && setPart(i)} style={{ background: i === 0 ? '#ECE9E6' : '#F4F3F1', textDecoration: 'none', color: 'inherit' }}>
                   <span style={{ width: 20, opacity: 0.6 }}>{i + 1}</span><span style={{ flex: 1 }}>{b.label}</span><span className="muted" style={{ fontSize: 11 }}>{b.note}</span>
                 </a>
               ))}
@@ -181,7 +187,7 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
           </aside>
 
           {/* EDITOR */}
-          <main className="st-col" style={{ minWidth: 0 }}>
+          <main className="st-col" style={{ minWidth: 0 }} onFocusCapture={trackPart} onPointerDownCapture={trackPart}>
             <section className="panel">
               <div className="two-title">
                 <label className="fl"><span className="lbl">Título · {d.title.length}/60</span>

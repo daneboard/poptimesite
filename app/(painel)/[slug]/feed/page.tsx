@@ -55,7 +55,7 @@ export default async function Feed({ params }: { params: Promise<{ slug: string 
     pinGuide: sd.pinGuide !== false, mixFormats: sd.mixFormats !== false,
     colorMode: (['auto', 'preset', 'neutro'].includes(sd.colorMode as string) ? sd.colorMode : 'auto') as FeedSave['colorMode'],
     tintPercent: Number(sd.tintPercent ?? 30), hintSeconds: Number(sd.hintSeconds ?? 4),
-    glass: sd.glass !== false, photoBlend: sd.photoBlend !== false, toss: sd.toss !== false, desktopKeys: sd.desktopKeys !== false,
+    glass: sd.glass !== false, photoBlend: sd.photoBlend === true, toss: sd.toss !== false, desktopKeys: sd.desktopKeys !== false,
     pills: (Array.isArray(sd.pills) ? sd.pills : SEED_FEED.settings.pills) as PillCfg[],
     popularMode: sd.popularMode === 'manual' ? 'manual' : 'auto',
     popularManual: Array.isArray(sd.popularManual) ? (sd.popularManual as string[]) : [],

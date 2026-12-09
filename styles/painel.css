@@ -30,7 +30,7 @@
 .painel .logo span{color:#FF21ED}
 .painel :focus-visible{outline:2px solid #121014;outline-offset:2px}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.painel .rise{animation:rise .35s cubic-bezier(.2,.8,.2,1) both}
+.painel .rise{animation:rise .35s cubic-bezier(.2,.8,.2,1) backwards}
 @media (prefers-reduced-motion: reduce){.painel *{animation:none!important}}
 
 /* ================= Studio (studio.dc.html) ================= */
@@ -91,7 +91,7 @@
 .studio .slugin .in{flex:1}
 .studio .st-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#121014;color:#FFFFFF;border-radius:14px;padding:12px 18px;font-size:14px;font-weight:600;z-index:60}
 @keyframes stpop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
-.studio .pop{animation:stpop .3s cubic-bezier(.2,.8,.2,1) both}
+.studio .pop{animation:stpop .3s cubic-bezier(.2,.8,.2,1) backwards}
 .studio .st-toast.pop{animation:none}
 @media (max-width:1180px){.studio .st-grid{grid-template-columns:200px minmax(0,1fr)}.studio .st-pv{grid-column:1/-1;position:static}.studio .pv{max-width:400px}}
 @media (max-width:760px){.studio .st-grid,.studio .st-grid.pub{grid-template-columns:minmax(0,1fr)}.studio .two-title{grid-template-columns:1fr}}
