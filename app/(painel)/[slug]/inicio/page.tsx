@@ -19,7 +19,8 @@ export default async function Inicio({ params }: { params: Promise<{ slug: strin
   const nowIso = new Date().toISOString();
   const week = new Date(Date.now() - 7 * 86_400_000).toISOString();
 
-  const [feedQ, slotsQ, settingsQ, draftsQ, schedQ, pubQ, alertsQ, plQ, campQ, adQ, votesQ] = await Promise.all([
+  const day7 = new Date(Date.now() - 6 * 86_400_000).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const [feedQ, slotsQ, settingsQ, draftsQ, schedQ, pubQ, alertsQ, plQ, campQ, adQ, votesQ, pvQ] = await Promise.all([
     sb.from('contents').select('id,title,format').eq('status', 'published').lte('published_at', nowIso).order('published_at', { ascending: false }).limit(40),
     sb.from('feed_slots').select('content_id,position,hidden'),
     sb.from('settings').select('data').eq('id', 1).single(),
@@ -32,7 +33,11 @@ export default async function Inicio({ params }: { params: Promise<{ slug: strin
     sb.from('ad_stats').select('impressions,clicks').gte('day', week.slice(0, 10)),
     // votos não ficam visíveis para a equipe (só contagens); o total vem com a chave de serviço
     db().from('votes').select('key', { count: 'exact', head: true }).gte('updated_at', week),
+    sb.from('content_views').select('views,ms').gte('day', day7),
   ]);
+  const pvRows = (pvQ.data || []) as { views: number; ms: number }[];
+  const pvs = pvRows.reduce((a, r) => a + Number(r.views), 0);
+  const pvMs = pvRows.reduce((a, r) => a + Number(r.ms), 0);
 
   const slots = new Map((slotsQ.data || []).map((s) => [s.content_id as string, s]));
   const sd = (settingsQ.data?.data || {}) as Record<string, unknown>;
@@ -46,6 +51,8 @@ export default async function Inicio({ params }: { params: Promise<{ slug: strin
   const liveCamps = (campQ.data || []).length;
 
   const kpis: [string, string, string][] = [
+    ['Pageviews', pvQ.error ? '—' : nf.format(pvs), 'últimos 7 dias · cada card visto = 1'],
+    ['Tempo médio na tela', pvQ.error || !pvs ? '—' : `${Math.round(pvMs / pvs / 1000)} s`, 'por pageview · últimos 7 dias'],
     ['Votos e participações', votesQ.error ? '—' : nf.format(votesQ.count || 0), 'últimos 7 dias'],
     ['Conteúdos publicados', nf.format(pubQ.count || 0), 'últimos 7 dias'],
     ['Impressões de anúncio', nf.format(imp), 'últimos 7 dias'],

@@ -119,3 +119,19 @@ em cache gasta 9–19 ms com a instância aquecida e ~160 ms na primeira carga d
   por aparelho e teto de 600/min por IP (CGNAT das operadoras), 120/min por IP para aparelhos novos.
 - **Supabase Free**: aguenta algumas centenas de votos/s; para eventos grandes (BBB, premiações),
   subir para o Pro (sem pausa, mais CPU e conexões) uns dias antes.
+
+## Métricas: pageview por card
+
+- **Pageview = conteúdo visto.** Cada card conta 1 quando fica ≥50% na tela por 1 s, uma vez por
+  sessão (aba). Abrir a matéria do mesmo card não conta de novo; capítulos do guide também não.
+  Link direto (/slug) conta a página daquele conteúdo. A home em si não conta pageview.
+- **GA4** (só com "Aceitar tudo"): `page_view` com `page_location` = endereço do conteúdo, mais
+  `content_id`, `content_format`, `feed_position`, `feed_list`. O page_view automático do
+  carregamento está desligado. Eventos antes da decisão do aviso esperam e só vão com o aceite.
+  No GA4: desligar "Alterações de página com base em eventos do histórico do navegador"
+  (Fluxo de dados → Medição otimizada → Visualizações de página → Configurações avançadas) e
+  registrar as 4 dimensões personalizadas acima.
+- **Contagem própria** (todos os leitores, sem cookie): `lib/client/views.ts` junta e manda em
+  lote para `/api/view` → `track_views` → `content_views` (total por conteúdo e dia + tempo na
+  tela). Aparece em Conteúdos e na Visão geral; o "Em alta" usa pageviews + 5 × votos (7 dias).
+  Migração: `supabase/migrations/20261211090000_content_views.sql`.
