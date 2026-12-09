@@ -16,12 +16,13 @@ const securityHeaders = [
 /**
  * CSP. Sem nonce (as páginas são estáticas/ISR, e nonce obrigaria renderizar cada pedido):
  * scripts só do próprio site + GA4 (após consentimento) + Turnstile (login do painel).
- * Vídeos do YouTube e posts de redes entram só como iframe (frame-src), nunca como script.
+ * Posts de redes entram só como iframe (frame-src). YouTube: iframe + a API de iframe
+ * (www.youtube.com/iframe_api), que o player do Video.js carrega só depois do toque em Assistir.
  * Tags de anúncio rodam em /anuncio/<id> (CSP própria, iframe sandbox).
  */
 const csp = (frameAncestors: string) => [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://challenges.cloudflare.com",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://challenges.cloudflare.com https://www.youtube.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://www.googletagmanager.com https://*.google-analytics.com",
   "font-src 'self' data:",

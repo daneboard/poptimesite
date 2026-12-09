@@ -43,21 +43,8 @@
 .yt-frame{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:7;background:#000}
 .media[data-yt]::before,.media[data-yt]>.badge,.media[data-yt]>.credit{display:none}
 
-/* player do vídeo no meio da matéria: bloco arredondado com borda + controles do site */
-.vplayer{width:100%;background:#000}
-.media.vplayer>video{object-fit:contain;cursor:pointer}
-.vp-big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;width:60px;height:60px;border:0;border-radius:30px;display:flex;align-items:center;justify-content:center;
-  background:rgba(11,11,11,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);color:#FFFFFF;cursor:pointer}
-.vp-big:active{transform:translate(-50%,-50%) scale(.96)!important}
-.vp-big svg{width:26px;height:26px;margin-left:3px}
-.vp-bar{position:absolute;left:10px;right:10px;bottom:10px;z-index:6;height:44px;border-radius:22px;padding:0 6px;display:flex;align-items:center;gap:8px;
-  background:rgba(11,11,11,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:#FFFFFF;
-  opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;pointer-events:none}
-.vplayer.ctl>.vp-bar{opacity:1;transform:none;pointer-events:auto}
-.vp-btn{width:34px;height:34px;flex:none;border:0;border-radius:17px;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.vp-track{position:relative;flex:1;min-width:0;height:28px;cursor:pointer;touch-action:none}
-.vp-track::before{content:'';position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:rgba(255,255,255,.28)}
-.vp-fill{position:absolute;left:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:#FFFFFF}
-.vp-knob{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:7px;background:#FFFFFF;box-shadow:0 1px 4px rgba(0,0,0,.4)}
-.vp-track:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px;border-radius:6px}
-.vp-time{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.9}
+/* players do Video.js (skin padrão): vídeo da matéria e YouTube depois do toque */
+.vjs-box{position:relative;width:100%;border-radius:20px;overflow:hidden;background:#000}
+.vjs-skin{width:100%;height:100%;--media-border-radius:20px}
+.vjs-yt{position:absolute;inset:0;z-index:7;background:#000}
+.vjs-yt .vjs-skin{--media-border-radius:0}
