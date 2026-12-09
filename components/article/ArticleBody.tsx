@@ -15,7 +15,7 @@ export function ArticleBody({ it, ads }: { it: MateriaCard; ads: { mid?: AdCreat
   return (
     <>
       <div style={{ position: 'relative' }}>
-        <MediaBox media={it.hero} className="fade heroIn" style={{ aspectRatio: it.hero.w && it.hero.h ? `${it.hero.w} / ${it.hero.h}` : '4 / 5', minHeight: 380, maxHeight: '60svh' }} badgeStyle={{ top: 64 }} priority sizes="(min-width: 1150px) 480px, 100vw" sound />
+        <MediaBox media={it.hero} className="fade heroIn" style={{ aspectRatio: it.hero.w && it.hero.h ? `${it.hero.w} / ${it.hero.h}` : '4 / 5', minHeight: 380, maxHeight: 'calc(var(--apph, 100svh) * .6)' }} badgeStyle={{ top: 64 }} priority sizes="(min-width: 1150px) 480px, 100vw" sound />
         <AuthorPill authors={it.authors} style={{ top: 64 }} />
       </div>
       <div style={{ padding: '0 20px 40px', marginTop: -70, position: 'relative', zIndex: 4, display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -48,7 +48,7 @@ export function ArticleBody({ it, ads }: { it: MateriaCard; ads: { mid?: AdCreat
               const ar = b.media.w && b.media.h ? `${b.media.w} / ${b.media.h}` : null;
               return (
                 <figure key={i} className={`amedia ${size}`}>
-                  <MediaBox media={b.media} className="round" credit={false} sizes={SIZES[size]} style={ar ? { width: `min(100%, calc(75svh * ${(b.media.w! / b.media.h!).toFixed(4)}))`, aspectRatio: ar, alignSelf: 'center' } : { width: '100%', height: b.height || 210 }} />
+                  <MediaBox media={b.media} className="round" credit={false} sizes={SIZES[size]} style={ar ? { width: `min(100%, calc(var(--apph, 100svh) * .75 * ${(b.media.w! / b.media.h!).toFixed(4)}))`, aspectRatio: ar, alignSelf: 'center' } : { width: '100%', height: b.height || 210 }} />
                   {b.media.credit && <figcaption>{b.media.credit}</figcaption>}
                 </figure>
               );
