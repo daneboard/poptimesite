@@ -191,3 +191,7 @@
 .painel .check{display:flex;gap:8px;align-items:center;font-size:13px}
 .painel .check input{width:18px;height:18px;accent-color:#121014}
 .painel .linkbtn{border:0;padding:0;background:transparent;color:#121014;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+
+/* celular: campos com 16px+ (abaixo disso o iPhone dá zoom ao focar) */
+@media (pointer:coarse){.painel :is(input,textarea,select):not(.title){font-size:16px!important}}
+.painel img,.painel video{-webkit-touch-callout:default;-webkit-user-drag:auto}

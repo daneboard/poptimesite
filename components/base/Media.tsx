@@ -56,7 +56,7 @@ export function MediaBox({
   return (
     <div data-picture-slot="" className={('media ' + className).trim()} style={bg ? { ...bg, ...style } : style}>
       {hasVideo ? (
-        <AutoVideo src={media!.video!} poster={media!.poster} label={media!.alt || ''} sound={sound} />
+        <AutoVideo src={media!.video!} poster={media!.poster} label={media!.alt || ''} sound={sound} blur={/(^|\s)fade(\s|$)/.test(className)} />
       ) : hasImage ? (
         <picture>
           {media!.avif && <source type="image/avif" srcSet={media!.avif} sizes={sizes} />}
@@ -72,11 +72,11 @@ export function MediaBox({
           />
         </picture>
       ) : null}
-      {hasImage && !hasVideo && /(^|\s)fade(\s|$)/.test(className) ? (
-        // desfoque suave só na parte de baixo, por trás do degradê (ver .fadeblur no CSS)
+      {hasImage && /(^|\s)fade(\s|$)/.test(className) ? (
+        // desfoque suave só na parte de baixo, por trás do degradê (ver .fadeblur no CSS);
+        // no vídeo, vale até ele começar (depois o canvas .fadeback cobre com o quadro atual)
         <img className="fadeblur" src={media!.thumb || media!.src} alt="" aria-hidden="true" decoding="async" loading={priority ? 'eager' : 'lazy'} />
       ) : null}
-      {hasVideo && /(^|\s)fade(\s|$)/.test(className) ? <span className="fadeback" aria-hidden="true" /> : null}
       {b && (
         <span className={'badge ' + b[0]} role="img" aria-label={typeof badge === 'string' ? badge : b[1]} style={badgeStyle} />
       )}

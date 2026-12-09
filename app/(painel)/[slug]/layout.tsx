@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   referrer: 'no-referrer',
 };
 
-export const viewport: Viewport = { themeColor: '#F4F3F1', colorScheme: 'light' };
+export const viewport: Viewport = { themeColor: '#F4F3F1', colorScheme: 'light', maximumScale: 5, userScalable: true };
 
 /** Qualquer segmento diferente do segredo responde o mesmo 404 do site. */
 export default async function PainelLayout({ children, params }: { children: React.ReactNode; params: Promise<{ slug: string }> }) {

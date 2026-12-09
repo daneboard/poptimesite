@@ -3,6 +3,7 @@ import { AuthorPill, MediaBox } from '@/components/base/Media';
 import { PollOptions } from '@/components/blocks/PollOptions';
 import { AdSlot } from '@/components/blocks/AdSlot';
 import { EmbedFrame } from '@/components/blocks/EmbedFrame';
+import { InlineVideo } from '@/components/base/InlineVideo';
 
 /** Corpo da matéria completa (servidor). Medidas = bloco "MATÉRIA COMPLETA" do protótipo. */
 export function ArticleBody({ it, ads }: { it: MateriaCard; ads: { mid?: AdCreative; end?: AdCreative } }) {
@@ -29,16 +30,11 @@ export function ArticleBody({ it, ads }: { it: MateriaCard; ads: { mid?: AdCreat
                   </figure>
                 );
               }
-              // vídeo no corpo: tamanho real (sem corte), com play/pausa, som e barra para avançar
+              // vídeo no corpo: tamanho real (sem corte), no bloco arredondado, com o player do site
               if (b.media.video) {
                 return (
                   <figure key={i} style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    <video
-                      src={b.media.video} poster={b.media.poster} controls playsInline preload="metadata"
-                      controlsList="nodownload nofullscreen noremoteplayback noplaybackrate" disablePictureInPicture
-                      aria-label={b.media.alt || 'Vídeo'}
-                      style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: b.media.w && b.media.h ? `${b.media.w} / ${b.media.h}` : '16 / 9', borderRadius: 20, background: '#000', objectFit: 'contain' }}
-                    />
+                    <InlineVideo src={b.media.video} poster={b.media.poster} label={b.media.alt || ''} ratio={b.media.w && b.media.h ? `${b.media.w} / ${b.media.h}` : '16 / 9'} />
                     {b.media.credit && <figcaption style={{ fontSize: 11, fontWeight: 600, opacity: 0.7, textAlign: 'right' }}>{b.media.credit}</figcaption>}
                   </figure>
                 );
