@@ -15,7 +15,7 @@ export function ArticleBody({ it, ads }: { it: MateriaCard; ads: { mid?: AdCreat
   return (
     <>
       <div style={{ position: 'relative' }}>
-        <MediaBox media={it.hero} className="fade heroIn" style={{ aspectRatio: it.hero.w && it.hero.h ? `${it.hero.w} / ${it.hero.h}` : '4 / 5', minHeight: 380, maxHeight: 'calc(var(--apph, 100svh) * .6)' }} badgeStyle={{ top: 64 }} priority sizes="(min-width: 1150px) 480px, 100vw" sound />
+        <MediaBox media={it.hero} className="fade heroIn" style={{ width: '100%', aspectRatio: it.hero.w && it.hero.h ? `${it.hero.w} / ${it.hero.h}` : '4 / 5', minHeight: 380, maxHeight: 'calc(var(--apph, 100svh) * .6)' }} badgeStyle={{ top: 64 }} priority sizes="(min-width: 1150px) 480px, 100vw" sound />
         <AuthorPill authors={it.authors} style={{ top: 64 }} />
       </div>
       <div style={{ padding: '0 20px 40px', marginTop: -70, position: 'relative', zIndex: 4, display: 'flex', flexDirection: 'column', gap: 16 }}>
