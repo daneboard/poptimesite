@@ -325,7 +325,7 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
               <label style={{ height: 42, boxSizing: 'border-box', borderRadius: 21, background: 'rgba(255,255,255,.08)', color: '#FFFFFF', padding: '0 4px 0 14px', display: 'flex', alignItems: 'center', gap: 8, position: 'relative' }}>
                 {SEARCH_ICON}
                 <span className="u-hidden-label">Buscar no POPTime</span>
-                <input type="search" value={query} onChange={(e) => onQuery(e.target.value)} placeholder="Buscar artista, assunto, BBB…" enterKeyHint="search" style={{ flex: 1, minWidth: 0, border: 0, background: 'transparent', color: '#FFFFFF', fontSize: 14, outline: 'none' }} />
+                <input type="search" value={query} onChange={(e) => onQuery(e.target.value)} placeholder="Buscar artista, assunto, BBB…" enterKeyHint="search" style={{ flex: 1, minWidth: 0, border: 0, background: 'transparent', color: '#FFFFFF', fontSize: 16, outline: 'none' }} />
                 {searching && (
                   <button type="button" onClick={clearSearch} aria-label="Limpar busca" style={{ width: 34, height: 34, border: 0, borderRadius: 17, background: 'rgba(255,255,255,.1)', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -402,7 +402,7 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
               <label style={{ margin: '0 14px', height: 44, boxSizing: 'border-box', borderRadius: 22, background: 'rgba(255,255,255,.88)', WebkitBackdropFilter: 'blur(18px)', backdropFilter: 'blur(18px)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.6)', color: '#121014', padding: '0 4px 0 14px', display: 'flex', alignItems: 'center', gap: 8, position: 'relative' }}>
                 {SEARCH_ICON}
                 <span className="u-hidden-label">Buscar no POPTime</span>
-                <input type="search" value={query} onChange={(e) => onQuery(e.target.value)} placeholder="Buscar artista, assunto, BBB…" enterKeyHint="search" style={{ flex: 1, minWidth: 0, border: 0, background: 'transparent', color: '#121014', fontSize: 14, outline: 'none' }} />
+                <input type="search" value={query} onChange={(e) => onQuery(e.target.value)} placeholder="Buscar artista, assunto, BBB…" enterKeyHint="search" style={{ flex: 1, minWidth: 0, border: 0, background: 'transparent', color: '#121014', fontSize: 16, outline: 'none' }} />
                 {searching && (
                   <button type="button" onClick={clearSearch} aria-label="Limpar busca e voltar ao início" className="pop" style={{ width: 36, height: 36, border: 0, borderRadius: 18, background: 'rgba(18,16,20,.08)', color: '#121014', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>

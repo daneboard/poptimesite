@@ -12,6 +12,11 @@
 
 html,body{margin:0;height:100%;background:#0B0B0B}
 body{overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+/* sem zoom de toque duplo; campos com 16px+ (abaixo disso o iPhone dá zoom ao focar) */
+html{touch-action:manipulation}
+:where(input,textarea,select){font-size:16px}
+/* toque longo/arrastar em imagem e vídeo não abre "salvar" (o painel libera) */
+img,video{-webkit-touch-callout:none;-webkit-user-drag:none}
 
 .pt{--brand:#FF21ED;font-family:var(--font-mona),'Mona Sans','Inter',system-ui,sans-serif;color:#FFFFFF;transition:background-color .7s ease}
 :where(.pt) :is(button,a,input){font:inherit;color:inherit}

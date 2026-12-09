@@ -15,8 +15,9 @@ const SPEAKER_ON = (
  * Com `sound` (vídeo de capa): "Toque para ativar o som" no centro; depois, tocar no
  * vídeo liga/desliga o som. Só um vídeo com som por vez.
  */
-export function AutoVideo({ src, poster, label, sound }: { src: string; poster?: string; label: string; sound?: boolean }) {
+export function AutoVideo({ src, poster, label, sound, blur }: { src: string; poster?: string; label: string; sound?: boolean; blur?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
   const [muted, setMuted] = useState(true);
   const [flash, setFlash] = useState(0);
 
@@ -42,6 +43,38 @@ export function AutoVideo({ src, poster, label, sound }: { src: string; poster?:
     return () => { io.disconnect(); box?.removeAttribute('data-playing'); window.removeEventListener('poptime-sound', other); };
   }, []);
 
+  // desfoque da base (degradê): o vídeo é copiado, pequeno, num canvas desfocado com máscara.
+  // (backdrop-filter com máscara vira um retângulo cortado no Safari)
+  useEffect(() => {
+    const v = ref.current, c = canvas.current;
+    if (!blur || !v || !c) return;
+    const ctx = c.getContext('2d', { alpha: false });
+    if (!ctx) return;
+    let raf = 0, last = 0, alive = true;
+    const draw = () => {
+      const box = c.getBoundingClientRect();
+      if (!v.videoWidth || !box.width) return;
+      const w = 36, h = Math.max(1, Math.round((w * box.height) / box.width));
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+      // mesmo corte do object-fit: cover do vídeo
+      const s = Math.max(w / v.videoWidth, h / v.videoHeight);
+      const dw = v.videoWidth * s, dh = v.videoHeight * s;
+      ctx.drawImage(v, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    };
+    const tick = (t: number) => {
+      if (!alive) return;
+      if (t - last > 66) { last = t; try { draw(); } catch { /* quadro ainda indisponível */ } }
+      if (!v.paused) raf = requestAnimationFrame(tick);
+    };
+    const start = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); };
+    const once = () => { try { draw(); } catch { /* */ } };
+    v.addEventListener('play', start);
+    v.addEventListener('loadeddata', once);
+    v.addEventListener('seeked', once);
+    if (!v.paused) start();
+    return () => { alive = false; cancelAnimationFrame(raf); v.removeEventListener('play', start); v.removeEventListener('loadeddata', once); v.removeEventListener('seeked', once); };
+  }, [blur]);
+
   const toggle = (e: MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -59,6 +92,7 @@ export function AutoVideo({ src, poster, label, sound }: { src: string; poster?:
   return (
     <>
       <video ref={ref} src={src} poster={poster} muted loop playsInline preload="none" aria-label={label} />
+      {blur && <canvas ref={canvas} className="fadeback" aria-hidden="true" width={36} height={40} />}
       {sound && (muted && !flash ? (
         <button type="button" className="snd" onClick={toggle} aria-label="Ativar o som do vídeo">
           {SPEAKER_OFF}<span><span className="t-touch">Toque</span><span className="t-mouse">Clique</span> para ativar o som</span>

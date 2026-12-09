@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Barlow_Condensed, Mona_Sans } from 'next/font/google';
 import '@/styles/base.css';
 import '@/styles/fade-midia.css';
+import { NoZoom } from '@/components/app/NoZoom';
 
 // Mona Sans: todo o texto. Títulos: Thunder (quando a licença chegar) com Barlow Condensed de reserva.
 const mona = Mona_Sans({ subsets: ['latin', 'latin-ext'], weight: 'variable', display: 'swap', variable: '--font-mona' });
@@ -24,6 +25,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  // site como app: sem zoom (o painel libera no layout dele)
+  maximumScale: 1,
+  userScalable: false,
   viewportFit: 'cover',
   themeColor: '#0B0B0B',
   colorScheme: 'dark',
@@ -32,7 +36,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className={`${mona.variable} ${title.variable}`}>
-      <body>{children}</body>
+      <body>{children}<NoZoom /></body>
     </html>
   );
 }

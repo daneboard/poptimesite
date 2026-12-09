@@ -6,17 +6,18 @@
  * limpa; o admin pode ligar lá também em "Fotos mescladas" (põe .blend no palco).
  *
  *  - <MediaBox className="fade" …/> desenha a <img class="fadeblur"> (miniatura
- *    desfocada) em foto e a <span class="fadeback"> (desfoque do que está atrás) em vídeo;
+ *    desfocada) em foto e o <canvas class="fadeback"> (cópia pequena do vídeo) em vídeo;
  *  - o card precisa de --tone (a cor de destino do degradê).
  *
- * Foto: miniatura desfocada com máscara gradual (backdrop-filter com máscara vira uma
- * faixa reta e escapa do canto arredondado em vários navegadores). Vídeo: a imagem
- * se mexe, então o desfoque é do próprio vídeo (backdrop-filter) com máscara gradual.
+ * Foto: miniatura desfocada com máscara gradual. Vídeo: a imagem se mexe, então o
+ * vídeo é copiado ~15 vezes por segundo num canvas de 36px, desfocado com a mesma máscara.
+ * (Nada de backdrop-filter: com máscara ele vira um retângulo cortado no Safari.)
  */
 .media>.fadeblur,.media>.fadeback{display:none}
 :is(.fade:not(.round),.blend .fade)::before{content:'';position:absolute;left:0;right:0;bottom:-1px;height:58%;background:linear-gradient(to bottom,rgba(0,0,0,0),var(--tone) 94%);z-index:3;pointer-events:none}
 :is(.fade:not(.round),.blend .fade)>.fadeblur{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;filter:blur(7px);transform:scale(1.08);-webkit-mask-image:linear-gradient(to bottom,transparent 48%,#000 88%);mask-image:linear-gradient(to bottom,transparent 48%,#000 88%);z-index:2;pointer-events:none}
-:is(.fade:not(.round),.blend .fade)>.fadeback{position:absolute;left:0;right:0;bottom:0;height:52%;display:block;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask-image:linear-gradient(to bottom,transparent 8%,#000 80%);mask-image:linear-gradient(to bottom,transparent 8%,#000 80%);z-index:2;pointer-events:none}
+:is(.fade:not(.round),.blend .fade)>.fadeback{position:absolute;inset:0;width:100%;height:100%;display:block;filter:blur(7px);transform:scale(1.08);-webkit-mask-image:linear-gradient(to bottom,transparent 48%,#000 88%);mask-image:linear-gradient(to bottom,transparent 48%,#000 88%);z-index:2;pointer-events:none;opacity:0;transition:opacity .4s}
+.media[data-playing]>.fadeback{opacity:1}
 
 /* som do vídeo de capa: começa mudo; toque no centro ativa, toque no vídeo alterna */
 .snd{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;height:40px;padding:0 16px 0 12px;border:0;border-radius:20px;display:none;align-items:center;gap:8px;white-space:nowrap;
@@ -39,3 +40,22 @@
 .yt-ic{width:32px;height:32px;border-radius:16px;background:#FF0033;display:flex;align-items:center;justify-content:center}
 .yt-frame{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:7;background:#000}
 .media[data-yt]::before,.media[data-yt]>.badge,.media[data-yt]>.credit{display:none}
+
+/* player do vídeo no meio da matéria: bloco arredondado com borda + controles do site */
+.vplayer{width:100%;background:#000}
+.media.vplayer>video{object-fit:contain;cursor:pointer}
+.vp-big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;width:60px;height:60px;border:0;border-radius:30px;display:flex;align-items:center;justify-content:center;
+  background:rgba(11,11,11,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);color:#FFFFFF;cursor:pointer}
+.vp-big:active{transform:translate(-50%,-50%) scale(.96)!important}
+.vp-big svg{width:26px;height:26px;margin-left:3px}
+.vp-bar{position:absolute;left:10px;right:10px;bottom:10px;z-index:6;height:44px;border-radius:22px;padding:0 6px;display:flex;align-items:center;gap:8px;
+  background:rgba(11,11,11,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:#FFFFFF;
+  opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;pointer-events:none}
+.vplayer.ctl>.vp-bar{opacity:1;transform:none;pointer-events:auto}
+.vp-btn{width:34px;height:34px;flex:none;border:0;border-radius:17px;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.vp-track{position:relative;flex:1;min-width:0;height:28px;cursor:pointer;touch-action:none}
+.vp-track::before{content:'';position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:rgba(255,255,255,.28)}
+.vp-fill{position:absolute;left:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:#FFFFFF}
+.vp-knob{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:7px;background:#FFFFFF;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.vp-track:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px;border-radius:6px}
+.vp-time{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.9}
