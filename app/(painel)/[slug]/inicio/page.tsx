@@ -49,9 +49,9 @@ export default async function Inicio({ params }: { params: Promise<{ slug: strin
     ['Votos e participações', votesQ.error ? '—' : nf.format(votesQ.count || 0), 'últimos 7 dias'],
     ['Conteúdos publicados', nf.format(pubQ.count || 0), 'últimos 7 dias'],
     ['Impressões de anúncio', nf.format(imp), 'últimos 7 dias'],
-    ['Sessões vindas das redes', '—', 'aguardando GA4'],
-    ['Conclusão de guides', '—', 'aguardando GA4'],
-    ['Retenção D7', '—', 'aguardando GA4'],
+    ['Sessões vindas das redes', '—', 'no GA4 · Data API pendente'],
+    ['Conclusão de guides', '—', 'no GA4 · Data API pendente'],
+    ['Retenção D7', '—', 'no GA4 · Data API pendente'],
   ];
   const todo: [string, number, string][] = [
     ['Rascunhos para revisar', draftsQ.count || 0, 'conteudos?s=draft'],

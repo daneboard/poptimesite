@@ -94,3 +94,22 @@ export async function exportCrop(img: CanvasImageSource, r: Rect, widths: number
   const t = draw(big, { sx: 0, sy: 0, sw: big.width, sh: big.height }, 16, Math.max(1, Math.round(16 * ratio)));
   return { files, width: big.width, height: big.height, color: dominant(big), thumb: t.toDataURL('image/jpeg', 0.6) };
 }
+
+/** Primeiro quadro de um GIF ou vídeo (para gerar a capa/pôster), com as medidas originais. */
+export async function firstFrame(file: File, kind: 'gif' | 'video'): Promise<{ frame: CanvasImageSource; w: number; h: number; url: string }> {
+  const url = URL.createObjectURL(file);
+  if (kind === 'gif') {
+    const img = await loadImage(url);
+    return { frame: img, w: img.naturalWidth, h: img.naturalHeight, url };
+  }
+  const v = document.createElement('video');
+  v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+  await new Promise<void>((ok, fail) => {
+    v.onloadeddata = () => ok();
+    v.onerror = () => fail(new Error('Não foi possível abrir o vídeo. Use MP4 (H.264) ou WebM.'));
+  });
+  const t = Math.min(0.5, (v.duration || 1) * 0.1);
+  if (t > 0) await new Promise<void>((ok) => { v.onseeked = () => ok(); v.currentTime = t; setTimeout(ok, 3000); });
+  if (!v.videoWidth) throw new Error('Não foi possível ler o vídeo. Use MP4 (H.264) ou WebM.');
+  return { frame: v, w: v.videoWidth, h: v.videoHeight, url };
+}

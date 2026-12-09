@@ -190,7 +190,8 @@ export async function loadFeedFromDb(opts: { slug?: string } = {}): Promise<Feed
 
 function pop(c: ContentCard): PopularItem {
   const m = (c as { media?: Media }).media || { kind: 'photo' as const, label: '' };
-  return { id: c.id, formatLabel: FORMAT_LABEL[c.format], title: c.title, media: { ...m, label: '' } };
+  // miniatura: só a imagem (sem player de áudio/vídeo dentro do botão da lista)
+  return { id: c.id, formatLabel: FORMAT_LABEL[c.format], title: c.title, media: { ...m, label: '', audio: undefined, video: undefined, src: m.video ? m.poster || m.src : m.src } };
 }
 
 /** Todos os publicados (sitemap): slug e data, mais novos primeiro. */

@@ -102,6 +102,8 @@
 .painel .mf-row{display:flex;gap:12px;align-items:flex-start}
 .painel .mf-img{width:160px;max-height:260px;object-fit:cover;border-radius:12px;flex:none;display:block}
 .painel .mf.compact .mf-img{width:96px;max-height:180px}
+.painel .mf-pv{position:relative;flex:none}
+.painel .mf-kind{position:absolute;left:6px;top:6px;height:22px;padding:0 8px;border-radius:11px;background:rgba(18,16,20,.72);color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center}
 .painel .mf-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
 .painel .mf .chip{height:30px;font-size:12px;padding:0 11px}
 .painel .drop{min-height:160px;border-radius:16px;background:#ECE9E6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;box-sizing:border-box;text-align:center;border:2px dashed transparent;transition:border-color .2s,background-color .2s}

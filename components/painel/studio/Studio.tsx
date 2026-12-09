@@ -224,11 +224,6 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
             {fmt.cover && (
               <section className="panel">
                 <div className="subhead"><span className="lbl">{fmt.cover === 'album' ? 'Capa do álbum' : 'Mídia de destaque'}</span>
-                  <div className="chips">
-                    {[['Foto', 'F', true], ['GIF', 'G', false], ['Vídeo', '▶', false], ['Áudio', '♪', false]].map(([l, ic, on]) => (
-                      <button key={l as string} type="button" className={`chip${on ? ' on' : ''}`} disabled={!on} title={on ? (l as string) : `${l}: em breve`} aria-label={l as string} style={{ width: 40, padding: 0, justifyContent: 'center' }}>{ic}</button>
-                    ))}
-                  </div>
                 </div>
                 <MediaField slot={fmt.cover} value={d.cover} onChange={(m) => patch({ cover: m })} />
               </section>

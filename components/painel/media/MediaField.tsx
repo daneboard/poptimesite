@@ -5,11 +5,16 @@ import { SLOTS, ratioText, recommendedSize, type SlotKey } from '@/lib/studio/sl
 import { isPick, pickFromGallery, type MediaPick } from '@/lib/studio/media-types';
 import { atualizarMidia } from '@/app/(painel)/[slug]/midia-actions';
 import { Cropper } from './Cropper';
+import { exportCrop, firstFrame } from './crop';
 import { Gallery } from './Gallery';
 import { usePainel } from './ctx';
 
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/avif';
 const MAX_SOURCE = 40 * 1024 * 1024;
+const VIDEO = ['video/mp4', 'video/webm'];
+const AUDIO = ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/ogg'];
+const LIMIT = { gif: 10, video: 40, audio: 15 } as const;
+const KIND_LABEL = { photo: 'Foto', gif: 'GIF', video: 'Vídeo', audio: 'Áudio' } as Record<string, string>;
 
 /**
  * Campo de mídia de um espaço do app: envia (com recorte obrigatório na proporção certa),
@@ -21,21 +26,68 @@ export function MediaField({ slot, value, onChange, label, compact }: {
   const { k } = usePainel();
   const spec = SLOTS[slot];
   const pick = isPick(value) ? value : undefined;
-  const [crop, setCrop] = useState<{ src: string; alt?: string; credit?: string; revoke?: boolean } | null>(null);
+  const [crop, setCrop] = useState<{ src: string; alt?: string; credit?: string; revoke?: boolean; audio?: File } | null>(null);
+  const [audio, setAudio] = useState<File | null>(null); // áudio esperando a foto da capa
+  const [busy, setBusy] = useState('');
+  const rich = spec.rich || [];
+  const accept = [ACCEPT, rich.includes('gif') ? 'image/gif' : '', rich.includes('video') ? VIDEO.join(',') : '', rich.includes('audio') && !audio ? AUDIO.join(',') + ',.mp3,.m4a,.ogg' : ''].filter(Boolean).join(',');
   const [gallery, setGallery] = useState(false);
   const [drag, setDrag] = useState(false);
   const [error, setError] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+  const audioRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => () => { if (crop?.revoke) URL.revokeObjectURL(crop.src); }, [crop]);
 
   function openFile(f: File | undefined) {
     setError('');
     if (!f) return;
-    if (f.type === 'image/gif' || f.type.startsWith('video/')) { setError('GIF e vídeo entram na próxima etapa. Por enquanto: JPG, PNG ou WebP.'); return; }
+    const isAudio = f.type.startsWith('audio/') || /\.(mp3|m4a|ogg)$/i.test(f.name);
+    if (isAudio) {
+      if (!rich.includes('audio')) { setError('Este espaço não aceita áudio.'); return; }
+      if (f.size > LIMIT.audio * 1048576) { setError(`Áudio acima de ${LIMIT.audio} MB.`); return; }
+      // o áudio precisa de uma capa: a foto atual (recortada de novo) ou uma nova
+      if (pick?.src && pick.kind !== 'gif' && pick.kind !== 'video') setCrop({ src: pick.src, alt: pick.alt, credit: pick.credit, audio: f });
+      else setAudio(f);
+      return;
+    }
+    if (f.type === 'image/gif' || f.type.startsWith('video/')) {
+      const kind = f.type === 'image/gif' ? 'gif' : 'video';
+      if (!rich.includes(kind)) { setError(kind === 'gif' ? 'Este espaço não aceita GIF.' : 'Este espaço não aceita vídeo.'); return; }
+      if (kind === 'video' && !VIDEO.includes(f.type)) { setError('Vídeo em MP4 (H.264) ou WebM. MOV do iPhone: exporte como MP4.'); return; }
+      if (f.size > LIMIT[kind] * 1048576) { setError(`${kind === 'gif' ? 'GIF' : 'Vídeo'} acima de ${LIMIT[kind]} MB.`); return; }
+      void sendRich(f, kind);
+      return;
+    }
     if (!ACCEPT.split(',').includes(f.type)) { setError('Formato não aceito. Use JPG, PNG ou WebP.'); return; }
     if (f.size > MAX_SOURCE) { setError('Arquivo acima de 40 MB.'); return; }
-    setCrop({ src: URL.createObjectURL(f), alt: pick?.alt, credit: pick?.credit, revoke: true });
+    setCrop({ src: URL.createObjectURL(f), alt: pick?.alt, credit: pick?.credit, revoke: true, audio: audio || undefined });
+    setAudio(null);
+  }
+
+  /** GIF e vídeo: o primeiro quadro vira o pôster (cor do bloco e carregamento) e o arquivo sobe inteiro. */
+  async function sendRich(f: File, kind: 'gif' | 'video') {
+    setBusy('Preparando…');
+    let url = '';
+    try {
+      const fr = await firstFrame(f, kind);
+      url = fr.url;
+      const out = await exportCrop(fr.frame, { sx: 0, sy: 0, sw: fr.w, sh: fr.h }, spec.widths);
+      setBusy(`Enviando ${(f.size / 1048576).toFixed(1)} MB…`);
+      const form = new FormData();
+      form.set('meta', JSON.stringify({ width: out.width, height: out.height, color: out.color, thumb: out.thumb, alt: pick?.alt || '', credit: pick?.credit || '', kind }));
+      for (const x of out.files) form.append(`f${x.w}`, x.blob, `f${x.w}`);
+      form.append('main', f, 'main');
+      const res = await fetch(`/${k}/api/midia`, { method: 'POST', body: form });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(data.error || (res.status === 413 ? 'Arquivo grande demais.' : 'Não foi possível enviar.'));
+      onChange(data as unknown as MediaPick);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Não foi possível enviar.');
+    } finally {
+      if (url) URL.revokeObjectURL(url);
+      setBusy('');
+    }
   }
 
   const save = (patch: Partial<MediaPick>) => {
@@ -47,7 +99,9 @@ export function MediaField({ slot, value, onChange, label, compact }: {
   const persist = (next?: MediaPick) => { if (next) atualizarMidia(k, next.$media, next.alt || '', next.credit || '').then((r) => r.error && setError(r.error)); };
 
   const ar = spec.ratio ? `${spec.ratio[0]} / ${spec.ratio[1]}` : pick?.w && pick?.h ? `${pick.w} / ${pick.h}` : '16 / 9';
-  const hint = `${spec.ratio ? 'Recomendado' : 'Largura ideal'}: ${recommendedSize(spec)}${spec.ratio ? ` (${ratioText(spec.ratio)})` : ''} · JPG, PNG ou WebP`;
+  const formats = ['JPG, PNG ou WebP', rich.includes('gif') ? `GIF (até ${LIMIT.gif} MB)` : '', rich.includes('video') ? `vídeo MP4/WebM (até ${LIMIT.video} MB)` : '', rich.includes('audio') ? 'áudio com capa' : ''].filter(Boolean).join(' · ');
+  const hint = `${spec.ratio ? 'Recomendado' : 'Largura ideal'}: ${recommendedSize(spec)}${spec.ratio ? ` (${ratioText(spec.ratio)})` : ''} · ${formats}`;
+  const isRich = !!pick && pick.kind !== 'photo' && pick.kind !== 'archive';
 
   return (
     <div className={`mf${compact ? ' compact' : ''}`}>
@@ -55,11 +109,21 @@ export function MediaField({ slot, value, onChange, label, compact }: {
       {pick?.src ? (
         <div className="mf-row">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={pick.src} alt={pick.alt || ''} className="mf-img" style={{ aspectRatio: ar, background: pick.color || '#ECE9E6' }} />
+          <div className="mf-pv">
+            {pick.video
+              ? <video src={pick.video} poster={pick.poster} muted loop playsInline autoPlay className="mf-img" style={{ aspectRatio: ar, background: pick.color || '#ECE9E6', objectFit: 'cover' }} />
+              // eslint-disable-next-line @next/next/no-img-element
+              : <img src={pick.src} alt={pick.alt || ''} className="mf-img" style={{ aspectRatio: ar, background: pick.color || '#ECE9E6' }} />}
+            {isRich && <span className="mf-kind">{KIND_LABEL[pick.kind]}</span>}
+          </div>
           <div className="mf-side">
+            {pick.audio && <audio src={pick.audio} controls preload="none" style={{ width: '100%', height: 36 }} aria-label="Ouvir o áudio" />}
             <div className="hrow" style={{ gap: 6 }}>
-              <button type="button" className="chip" onClick={() => fileRef.current?.click()}>Trocar</button>
-              <button type="button" className="chip" onClick={() => setCrop({ src: pick.src!, alt: pick.alt, credit: pick.credit })}>Recortar de novo</button>
+              <button type="button" className="chip" onClick={() => fileRef.current?.click()} disabled={!!busy}>Trocar</button>
+              {!isRich && <button type="button" className="chip" onClick={() => setCrop({ src: pick.src!, alt: pick.alt, credit: pick.credit })}>Recortar de novo</button>}
+              {rich.includes('audio') && !pick.video && !pick.audio && pick.kind !== 'gif' && (
+                <button type="button" className="chip" onClick={() => audioRef.current?.click()} disabled={!!busy}>+ Áudio</button>
+              )}
               <button type="button" className="chip" onClick={() => setGallery(true)}>Galeria</button>
               <button type="button" className="chip" onClick={() => onChange(undefined)}>Remover</button>
             </div>
@@ -77,17 +141,20 @@ export function MediaField({ slot, value, onChange, label, compact }: {
           onDragLeave={() => setDrag(false)}
           onDrop={(e) => { e.preventDefault(); setDrag(false); openFile(e.dataTransfer.files[0]); }}
         >
-          <button type="button" className="drop-main" onClick={() => fileRef.current?.click()}>
-            <b>{compact ? 'Enviar foto' : 'Arraste a foto aqui ou clique para enviar'}</b>
-            <span className="muted">{hint}</span>
+          <button type="button" className="drop-main" onClick={() => fileRef.current?.click()} disabled={!!busy}>
+            <b>{busy || (audio ? `Áudio “${audio.name.slice(0, 40)}” pronto: agora escolha a foto da capa` : compact ? 'Enviar mídia' : 'Arraste o arquivo aqui ou clique para enviar')}</b>
+            <span className="muted">{audio ? 'A foto vira a capa do áudio no card.' : hint}</span>
           </button>
+          {audio && <button type="button" className="chip" onClick={() => setAudio(null)}>Cancelar áudio</button>}
           <button type="button" className="chip" onClick={() => setGallery(true)}>Escolher da galeria</button>
         </div>
       )}
-      <input ref={fileRef} type="file" accept={ACCEPT} hidden onChange={(e) => { openFile(e.target.files?.[0]); e.target.value = ''; }} />
+      <input ref={fileRef} type="file" accept={audio ? ACCEPT : accept} hidden onChange={(e) => { openFile(e.target.files?.[0]); e.target.value = ''; }} />
+      <input ref={audioRef} type="file" accept={AUDIO.join(',') + ',.mp3,.m4a,.ogg'} hidden onChange={(e) => { openFile(e.target.files?.[0]); e.target.value = ''; }} />
+      {busy && <div className="ok" role="status">{busy}</div>}
       {error && <div className="err" role="alert">{error}</div>}
       {crop && (
-        <Cropper src={crop.src} slot={slot} alt={crop.alt} credit={crop.credit}
+        <Cropper src={crop.src} slot={slot} alt={crop.alt} credit={crop.credit} audio={crop.audio}
           onCancel={() => setCrop(null)} onDone={(m) => { setCrop(null); onChange(m); }} />
       )}
       {gallery && (

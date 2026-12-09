@@ -12,8 +12,10 @@ type Ratio = [number, number] | null;
  * Recorte com proporção travada no espaço do app: arrastar para reposicionar, zoom pela
  * barra ou roda do mouse. Ao confirmar, gera só o recorte (nas larguras do espaço) e envia.
  */
-export function Cropper({ src, slot, alt = '', credit = '', onDone, onCancel }: {
+export function Cropper({ src, slot, alt = '', credit = '', audio, onDone, onCancel }: {
   src: string; slot: SlotKey; alt?: string; credit?: string;
+  /** áudio que vai junto: a foto recortada vira a capa dele */
+  audio?: File;
   onDone: (m: MediaPick) => void; onCancel: () => void;
 }) {
   const { k } = usePainel();
@@ -89,10 +91,11 @@ export function Cropper({ src, slot, alt = '', credit = '', onDone, onCancel }: 
     try {
       const out = await exportCrop(img, rect, spec.widths);
       const kb = Math.round(out.files.reduce((a, f) => a + f.blob.size, 0) / 1024);
-      setBusy(`Enviando ${kb} KB…`);
+      setBusy(audio ? `Enviando ${((kb * 1024 + audio.size) / 1048576).toFixed(1)} MB…` : `Enviando ${kb} KB…`);
       const form = new FormData();
-      form.set('meta', JSON.stringify({ width: out.width, height: out.height, color: out.color, thumb: out.thumb, alt, credit }));
+      form.set('meta', JSON.stringify({ width: out.width, height: out.height, color: out.color, thumb: out.thumb, alt, credit, kind: audio ? 'audio' : 'photo' }));
       for (const f of out.files) form.append(`f${f.w}`, f.blob, `f${f.w}`);
+      if (audio) form.append('main', audio, 'main');
       const res = await fetch(`/${k}/api/midia`, { method: 'POST', body: form });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(data.error || 'Não foi possível enviar.');
@@ -116,7 +119,7 @@ export function Cropper({ src, slot, alt = '', credit = '', onDone, onCancel }: 
       <div className="modal-bg" role="dialog" aria-modal="true" aria-label="Recortar imagem" onKeyDown={(e) => e.key === 'Escape' && !busy && onCancel()}>
         <div className="modal" style={{ width: Math.max(box.W, 360) + 48 }}>
           <div>
-            <h2 className="d" style={{ margin: 0, fontSize: 28, lineHeight: 1 }}>Recortar imagem</h2>
+            <h2 className="d" style={{ margin: 0, fontSize: 28, lineHeight: 1 }}>{audio ? 'Capa do áudio' : 'Recortar imagem'}</h2>
             <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>
               {spec.where} · proporção {ratioText(ratio)} · ideal {want} px de largura. Só o recorte é salvo.
             </p>
