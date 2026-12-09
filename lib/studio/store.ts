@@ -4,6 +4,11 @@ import { PRESETS, type ToneKey } from '@/lib/color';
 import type { Category, Format } from '@/lib/content/types';
 import { CATS, FORMAT, derive, firstPick, isFormat, newDraft, readMinutes, slugify, type AuthorOpt, type Draft, type Status } from './formats';
 import { isPick, type MediaPick } from './media-types';
+import { isAdminKey } from '@/lib/painel/key';
+
+/** Endereços que já são páginas/rotas do site: um post com esse slug ficaria inacessível. */
+const RESERVED_SLUGS = new Set(['privacidade', 'api', 'm', 'sitemap', 'robots', 'manifest', 'icon', 'favicon']);
+const slugTaken = (s: string) => RESERVED_SLUGS.has(s) || isAdminKey(s);
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export const isUuid = (v: unknown): v is string => typeof v === 'string' && UUID_RE.test(v);
@@ -123,7 +128,7 @@ export async function saveDraft(sb: SupabaseClient, userId: string, role: string
   let slug = slugify(d.slug || title) || 'conteudo';
   for (let n = 2; n < 50; n++) {
     const { data: other } = await sb.from('contents').select('id').eq('slug', slug).neq('id', d.id).maybeSingle();
-    if (!other) break;
+    if (!other && !slugTaken(slug)) break;
     slug = `${slugify(d.slug || title).slice(0, 76)}-${n}`;
   }
 
