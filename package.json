@@ -18,7 +18,8 @@
     "visual": "node tests/visual/compare.mjs",
     "test:db": "tools/db-test.sh",
     "admin:bootstrap": "node tools/bootstrap-admin.mjs",
-    "seed:exemplo": "node tools/seed-exemplo.mjs"
+    "seed:exemplo": "node tools/seed-exemplo.mjs",
+    "backup:restore": "node tools/restore-backup.mjs"
   },
   "engines": {
     "node": ">=20"

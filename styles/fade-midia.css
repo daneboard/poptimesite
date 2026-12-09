@@ -1,0 +1,20 @@
+/*
+ * GUARDADO: degradê + desfoque na base das fotos (a foto "se desfaz" na cor do card).
+ * Saiu dos cards em 09/12/2026 (fotos limpas), mas fica aqui para reaproveitar.
+ *
+ * Só vale dentro de um elemento com a classe .blend. Hoje o app só põe .blend no
+ * palco quando o admin liga "Fotos mescladas" (Home e feed → Experiência), que
+ * vem desligado.
+ *
+ * Como usar em outro lugar:
+ *  1. ponha .blend num ancestral;
+ *  2. use <MediaBox className="fade" …/>: o MediaBox já desenha a <img class="fadeblur">
+ *     (miniatura desfocada) quando a classe tem "fade" e há imagem;
+ *  3. o elemento precisa de --tone (a cor de destino do degradê).
+ *
+ * Por que não backdrop-filter: com máscara ele vira uma faixa reta e escapa do canto
+ * arredondado em vários navegadores. A miniatura desfocada com máscara gradual não.
+ */
+.blend .fade::before{content:'';position:absolute;left:0;right:0;bottom:-1px;height:58%;background:linear-gradient(to bottom,rgba(0,0,0,0),var(--tone) 94%);z-index:3;pointer-events:none}
+.media>.fadeblur{display:none}
+.blend .media>.fadeblur{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;filter:blur(7px);transform:scale(1.08);-webkit-mask-image:linear-gradient(to bottom,transparent 48%,#000 88%);mask-image:linear-gradient(to bottom,transparent 48%,#000 88%);z-index:2;pointer-events:none}

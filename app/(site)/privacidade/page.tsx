@@ -14,7 +14,7 @@ const H = ({ children }: { children: React.ReactNode }) => <h2 className="H" sty
 /** Política de privacidade no mesmo sistema visual do app (ver DESIGN.md §Páginas sem protótipo). */
 export default function Privacidade() {
   return (
-    <div className="pt stage" style={{ backgroundColor: '#1d1b20', overflowY: 'auto' }}>
+    <main className="pt stage" style={{ backgroundColor: '#1d1b20', overflowY: 'auto' }}>
       <div className="glow" aria-hidden="true" style={{ backgroundColor: '#24212A', position: 'fixed' }} />
       <article style={{ position: 'relative', maxWidth: 640, margin: '0 auto', padding: '20px 20px 80px', display: 'flex', flexDirection: 'column', gap: 16 }}>
         <header style={{ height: 56, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -35,6 +35,6 @@ export default function Privacidade() {
         <P>Você pode pedir acesso, correção ou eliminação de dados, e revogar o consentimento a qualquer momento, pelo e-mail [contato]. Para revogar agora, limpe os dados do site no navegador: o aviso de privacidade volta a aparecer.</P>
         <Link href="/" className="btn" style={{ background: '#FFFFFF', color: '#121014', alignSelf: 'flex-start', marginTop: 12 }}>Voltar ao POPTime</Link>
       </article>
-    </div>
+    </main>
   );
 }

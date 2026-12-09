@@ -29,11 +29,7 @@ body{overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-a
 .media{position:relative;flex:none;overflow:hidden;background:rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-size:11px;color:rgba(255,255,255,.7)}
 .media::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.24);pointer-events:none;z-index:5}
 .media.round{border-radius:20px}
-/* degradê da foto para a cor do card. O desfoque é uma cópia da foto (miniatura) com
-   máscara gradual atrás do degradê: backdrop-filter com máscara vira uma faixa reta
-   e escapa do canto arredondado em vários navegadores. */
-.fade::before{content:'';position:absolute;left:0;right:0;bottom:-1px;height:58%;background:linear-gradient(to bottom,rgba(0,0,0,0),var(--tone) 94%);z-index:3;pointer-events:none}
-.media>.fadeblur{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;filter:blur(7px);transform:scale(1.08);-webkit-mask-image:linear-gradient(to bottom,transparent 48%,#000 88%);mask-image:linear-gradient(to bottom,transparent 48%,#000 88%);z-index:2;pointer-events:none}
+/* cantos arredondados de verdade: a foto não escapa do canto (Safari/Chrome) */
 .media.round{isolation:isolate;clip-path:inset(0 round 20px)}
 .badge{position:absolute;left:12px;top:12px;width:32px;height:32px;border-radius:16px;background:rgba(11,11,11,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:4;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 .badge::before{content:'';position:absolute;inset:0;background:#FFFFFF;-webkit-mask:var(--ic) center/16px no-repeat;mask:var(--ic) center/16px no-repeat}
@@ -60,6 +56,7 @@ body{overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-a
 .credit{position:absolute;right:10px;bottom:8px;z-index:5;max-width:70%;font-size:9px;font-weight:600;letter-spacing:.2px;color:rgba(255,255,255,.82);text-shadow:0 1px 2px rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .hint{position:absolute;left:0;right:0;bottom:120px;height:56px;display:flex;align-items:flex-end;justify-content:center;gap:8px;padding-bottom:10px;box-sizing:border-box;font-size:13px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;z-index:0}
 .peek .hint{opacity:1}
+.slot.peek{content-visibility:visible;z-index:2}
 .peek .lift{animation:peek 2.2s cubic-bezier(.3,.7,.2,1) .2s 2}
 @keyframes peek{0%,100%{transform:translateY(0)}35%{transform:translateY(-52px)}55%{transform:translateY(-44px)}75%{transform:translateY(0)}}
 @keyframes tossF{0%{transform:translateY(24%) translateX(6%) scale(.88) rotate(5deg);opacity:.4}46%,60%{transform:none;opacity:1}100%{transform:translateY(-26%) translateX(-4%) scale(.84) rotate(-6deg);opacity:.3}}
@@ -91,7 +88,6 @@ body{overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-a
 
 /* ---------- regras globais do admin (Configurações → UX) ---------- */
 .no-glass .card::after,.no-glass .glass::after,.no-glass .media::after{display:none}
-.no-blend .fade::before,.no-blend .fadeblur{display:none}
 
 /* ---------- mídia real (img/vídeo dentro de .media) ---------- */
 .media>picture,.media>img,.media>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -131,12 +127,14 @@ body{overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-a
   .dwrap{display:flex;justify-content:center;gap:24px;padding:0 24px;box-sizing:border-box}
   .dwrap>.app{flex:0 1 480px;max-width:480px;margin:0!important}
   .dside{flex:0 0 300px;height:100%;padding:60px 0 28px;box-sizing:border-box;display:flex!important;flex-direction:column;gap:14px;overflow-y:auto}
-  .dside.l{padding-top:9px}
   .consent{bottom:24px!important}
 }
 .wcard{position:relative;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;overflow:hidden;background:rgba(24,22,28,.62)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 .wcard::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);pointer-events:none}
 .wcard .media::after{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+@media (hover:hover) and (pointer:fine){.pager{cursor:pointer}}
+.logo{height:26px;width:auto;display:block}
+@media (min-width:1150px){.logo{height:28px}}
 .dtopfade{position:absolute;left:0;right:0;top:0;height:62px;z-index:2;pointer-events:none}
 .sidepill{width:100%;height:38px;text-align:left;padding:0 14px;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;opacity:.8}
 .sidepill:hover{background:rgba(255,255,255,.08);opacity:1}

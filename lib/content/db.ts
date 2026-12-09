@@ -190,7 +190,8 @@ export async function loadFeedFromDb(opts: { slug?: string } = {}): Promise<Feed
 
 function pop(c: ContentCard): PopularItem {
   const m = (c as { media?: Media }).media || { kind: 'photo' as const, label: '' };
-  return { id: c.id, formatLabel: FORMAT_LABEL[c.format], title: c.title, media: { ...m, label: '' } };
+  // miniatura: só a imagem (sem player de áudio/vídeo dentro do botão da lista)
+  return { id: c.id, formatLabel: FORMAT_LABEL[c.format], title: c.title, media: { ...m, label: '', audio: undefined, video: undefined, src: m.video ? m.poster || m.src : m.src } };
 }
 
 /** Todos os publicados (sitemap): slug e data, mais novos primeiro. */
@@ -199,4 +200,12 @@ export async function listPublishedFromDb(): Promise<{ slug: string; publishedAt
     .eq('status', 'published').lte('published_at', new Date().toISOString()).order('published_at', { ascending: false }).limit(5000);
   if (error) throw new Error('Supabase: ' + error.message);
   return (data || []).map((r) => ({ slug: r.slug as string, publishedAt: r.published_at as string }));
+}
+
+/** Endereço atual de um conteúdo publicado que já teve `slug` como endereço (301). */
+export async function redirectFromDb(slug: string): Promise<string | null> {
+  const { data, error } = await db().from('slug_redirects').select('contents(slug,status)').eq('old_slug', slug).maybeSingle();
+  if (error) { console.error('slug_redirects', error.message); return null; }
+  const c = (data as { contents: { slug: string; status: string } | null } | null)?.contents;
+  return c && c.status === 'published' && c.slug !== slug ? c.slug : null;
 }

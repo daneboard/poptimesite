@@ -12,7 +12,8 @@
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "poptime" }],
   "r2_buckets": [
     { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "poptime-cache" },
-    { "binding": "MEDIA", "bucket_name": "poptime-media" }
+    { "binding": "MEDIA", "bucket_name": "poptime-media" },
+    { "binding": "BACKUPS", "bucket_name": "poptime-backups" }
   ],
   "d1_databases": [
     { "binding": "NEXT_TAG_CACHE_D1", "database_name": "poptime-tags", "database_id": "cb8b9249-b516-48e0-bcb8-f7db189ddb36" }

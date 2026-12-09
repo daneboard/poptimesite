@@ -5,7 +5,7 @@ import { publicFromDb } from '@/lib/env';
 import { assembleFeed } from './feed';
 import { SEED_FEED, SEED_FEED_AD, SEED_ITEMS } from './seed';
 import type { ContentCard, FeedData } from './types';
-import { listPublishedFromDb, loadFeedFromDb } from './db';
+import { listPublishedFromDb, loadFeedFromDb, redirectFromDb } from './db';
 
 /**
  * Edição atual do feed. Com Supabase: lê do banco (em cache, invalidado pelas tags
@@ -37,6 +37,14 @@ export const getContentBySlug = (slug: string) =>
     },
     ['content-v1', slug],
     { tags: ['feed', 'settings'], revalidate: 3600 },
+  )();
+
+/** Endereço novo de um post que trocou de slug depois de publicado (null se não houver). */
+export const getRedirectSlug = (slug: string) =>
+  unstable_cache(
+    async (): Promise<string | null> => (publicFromDb() && /^[a-z0-9-]{1,90}$/.test(slug) ? redirectFromDb(slug) : null),
+    ['redirect-v1', slug],
+    { tags: ['feed'], revalidate: 3600 },
   )();
 
 /** Endereços de todos os conteúdos publicados (sitemap). */

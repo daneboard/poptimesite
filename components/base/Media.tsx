@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { Media } from '@/lib/content/types';
 import { AutoVideo } from './AutoVideo';
+import { AudioPlay } from './AudioPlay';
 
 const BADGE: Record<Media['kind'], [string, string] | null> = {
   video: ['i-video', 'Vídeo'],
@@ -75,7 +76,7 @@ export function MediaBox({
       {b && (
         <span className={'badge ' + b[0]} role="img" aria-label={typeof badge === 'string' ? badge : b[1]} style={badgeStyle} />
       )}
-      {showPlay && <PlayIcon />}
+      {media?.audio ? <AudioPlay src={media.audio} label={media.alt || 'a prévia em áudio'} /> : showPlay && <PlayIcon />}
       {credit && media?.credit ? <span className="credit">{media.credit}</span> : null}
       {!hasVideo && !hasImage ? (placeholder ?? media?.label ?? null) : null}
     </div>

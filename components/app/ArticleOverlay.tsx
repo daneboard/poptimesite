@@ -30,7 +30,7 @@ export function ArticleOverlay({ tone, closing, onClose, onShare, children }: {
   const glassBtn: CSSProperties = { position: 'relative', width: 40, height: 40, border: 0, borderRadius: 20, background: 'rgba(11,11,11,.35)', WebkitBackdropFilter: 'blur(10px)', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center', justifyContent: 'center' };
 
   return (
-    <div className={closing ? 'closeA' : 'openA'} style={{ ['--tone' as string]: opBg, position: 'absolute', inset: 0, zIndex: 30, background: opBg, color: '#FFFFFF', display: 'flex', flexDirection: 'column' } as CSSProperties}>
+    <section aria-label="Matéria" className={closing ? 'closeA' : 'openA'} style={{ ['--tone' as string]: opBg, position: 'absolute', inset: 0, zIndex: 30, background: opBg, color: '#FFFFFF', display: 'flex', flexDirection: 'column' } as CSSProperties}>
       <article className="sb" onScroll={onScroll} style={{ flex: 1, minHeight: 0, overflowY: 'auto', position: 'relative' }}>
         {children}
       </article>
@@ -53,6 +53,6 @@ export function ArticleOverlay({ tone, closing, onClose, onShare, children }: {
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5" /><path d="M5 13v7h14v-7" /></svg>
         </button>
       </div>
-    </div>
+    </section>
   );
 }

@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { FeedCtx, Slot, type FeedCtxValue } from '@/components/app/context';
 import { ArticleOverlay } from '@/components/app/ArticleOverlay';
 import { Block } from '@/components/blocks/Cards';
@@ -22,7 +22,7 @@ const LOGO = '/logo-poptime-branco.png';
 const PILLS = ['Para você', 'Em alta', 'Música', 'Realities', 'Cinema'];
 const HOUSE = (label: string) => ({ id: 'previa-' + label, kind: 'house' as const, label });
 
-export interface PreviewMsg { type: 'poptime-preview'; card: ContentCard; mode: 'card' | 'full' }
+export interface PreviewMsg { type: 'poptime-preview'; card: ContentCard; mode: 'card' | 'full'; page?: number }
 
 /** Um card do app, como no feed do celular, atualizado a cada mudança no Studio. */
 export function PreviewApp() {
@@ -30,18 +30,31 @@ export function PreviewApp() {
   const [mode, setMode] = useState<'card' | 'full'>('card');
   const [guideTone, setGuideToneState] = useState<Tone | null>(null);
   const [msg, setMsg] = useState('');
+  const [page, setPage] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const on = (e: MessageEvent) => {
       if (e.origin !== window.location.origin || e.source !== window.parent) return;
       const d = e.data as PreviewMsg;
       if (d?.type !== 'poptime-preview') return;
-      setCard(d.card); setMode(d.mode);
+      setCard(d.card); setMode(d.mode); setPage(d.page || 0);
     };
     window.addEventListener('message', on);
     window.parent.postMessage({ type: 'poptime-preview-ready' }, window.location.origin);
     return () => window.removeEventListener('message', on);
   }, []);
+
+  // o Studio diz qual tela do guide está sendo editada: o carrossel vai até ela
+  const kind = card?.format;
+  useEffect(() => {
+    if (kind !== 'guide') return;
+    const t = setTimeout(() => {
+      const el = root.current?.querySelector<HTMLElement>('.pager');
+      if (el) el.scrollTo({ left: page * el.clientWidth, behavior: 'smooth' });
+    }, 60);
+    return () => clearTimeout(t);
+  }, [page, kind]);
 
   const say = useCallback((m: string) => { setMsg(m); setTimeout(() => setMsg(''), 1800); }, []);
   const ctx: FeedCtxValue = useMemo(() => ({
@@ -60,7 +73,7 @@ export function PreviewApp() {
 
   return (
     <FeedCtx.Provider value={ctx}>
-      <div className="pt stage" style={{ backgroundColor: c.bgBase } as CSSProperties}>
+      <div ref={root} className="pt stage" style={{ backgroundColor: c.bgBase } as CSSProperties}>
         <div className="glow" aria-hidden="true" style={{ backgroundColor: c.bgGlow }} />
         <div className="topdark" aria-hidden="true" />
         <div className="dwrap">

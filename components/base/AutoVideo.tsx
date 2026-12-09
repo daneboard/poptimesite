@@ -24,7 +24,7 @@ export function AutoVideo({ src, poster, label }: { src: string; poster?: string
       { threshold: [0, 0.6, 1] },
     );
     io.observe(v);
-    return () => io.disconnect();
+    return () => { io.disconnect(); box?.removeAttribute('data-playing'); };
   }, []);
   return <video ref={ref} src={src} poster={poster} muted loop playsInline preload="none" aria-label={label} />;
 }
