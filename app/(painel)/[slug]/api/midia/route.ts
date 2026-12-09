@@ -4,6 +4,7 @@ import { teamMember } from '@/lib/painel/guard';
 import { MEDIA_TYPES, mediaUrl } from '@/lib/studio/media-key';
 import type { MediaPick } from '@/lib/studio/media-types';
 import { toneFromColor } from '@/lib/color';
+import { VIDEO_KEY_RE, VIDEO_MAX, type VideoUpload } from '@/lib/studio/video-upload';
 
 const MAX_FILE = 4 * 1024 * 1024;
 const THUMB_RE = /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/=]{1,6000}$/;
@@ -12,7 +13,7 @@ const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
 /** Arquivo principal (GIF, vídeo, áudio) junto com a capa/poster: limite e tipos aceitos. */
 const RICH = {
   gif: { max: 10 * 1024 * 1024, slot: 'anim' },
-  video: { max: 40 * 1024 * 1024, slot: 'video' },
+  video: { max: VIDEO_MAX, slot: 'video' },
   audio: { max: 15 * 1024 * 1024, slot: 'audio' },
 } as const;
 type RichKind = keyof typeof RICH;
@@ -45,7 +46,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
 
   let form: FormData;
   try { form = await req.formData(); } catch { return NextResponse.json({ error: 'Envio inválido.' }, { status: 400 }); }
-  let meta: { width?: unknown; height?: unknown; color?: unknown; thumb?: unknown; alt?: unknown; credit?: unknown; kind?: unknown };
+  let meta: { width?: unknown; height?: unknown; color?: unknown; thumb?: unknown; alt?: unknown; credit?: unknown; kind?: unknown; upload?: unknown };
   try { meta = JSON.parse(String(form.get('meta') || '{}')); } catch { return NextResponse.json({ error: 'Envio inválido.' }, { status: 400 }); }
 
   const width = Number(meta.width), height = Number(meta.height);
@@ -59,7 +60,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
 
   const kind: 'photo' | RichKind = meta.kind === 'gif' || meta.kind === 'video' || meta.kind === 'audio' ? meta.kind : 'photo';
   let main: { ext: string; bytes: Uint8Array } | null = null;
-  if (kind !== 'photo') {
+  // vídeo: já subiu em partes para o R2 (api/midia/envio); aqui só fecha o envio
+  let video: (VideoUpload & { id: string; ext: string }) | null = null;
+  if (kind === 'video') {
+    const u = meta.upload as Partial<VideoUpload> | undefined;
+    const m = u && typeof u.key === 'string' ? VIDEO_KEY_RE.exec(u.key) : null;
+    const parts = Array.isArray(u?.parts) ? u.parts.filter((x) => Number.isInteger(x?.partNumber) && typeof x?.etag === 'string') : [];
+    if (!m || typeof u?.uploadId !== 'string' || !parts.length) return NextResponse.json({ error: 'Envio do vídeo incompleto.' }, { status: 400 });
+    video = { key: u.key!, uploadId: u.uploadId, parts: parts.map((x) => ({ partNumber: x.partNumber, etag: x.etag })), id: m[1], ext: m[2] };
+  } else if (kind !== 'photo') {
     const f = form.get('main');
     if (!f || typeof f === 'string') return NextResponse.json({ error: 'Arquivo ausente.' }, { status: 400 });
     if (f.size > RICH[kind].max) return NextResponse.json({ error: `Arquivo acima de ${RICH[kind].max / 1024 / 1024} MB.` }, { status: 400 });
@@ -84,9 +93,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
   files.sort((a, b) => a.w - b.w);
   if (files[files.length - 1].w !== width) return NextResponse.json({ error: 'Tamanho inválido.' }, { status: 400 });
 
-  const id = crypto.randomUUID();
+  const id = video ? video.id : crypto.randomUUID();
   const d = new Date();
-  const base = `${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${id}`;
+  const base = video ? video.key.replace(/-video\.(mp4|webm)$/, '') : `${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${id}`;
+  let videoBytes = 0;
   const put: string[] = [];
   try {
     for (const f of files) {
@@ -98,6 +108,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     const webps = files.map((f, i) => (f.ext === 'webp' ? `${mediaUrl(put[i])} ${f.w}w` : null)).filter(Boolean);
     const variants: Record<string, string> = { src: mediaUrl(largest) };
     if (webps.length > 1) variants.webp = webps.join(', ');
+    if (video) {
+      const obj = await bucket.resumeMultipartUpload(video.key, video.uploadId).complete(video.parts);
+      put.push(video.key);
+      if (obj.size > VIDEO_MAX) throw new Error('vídeo acima do limite');
+      videoBytes = obj.size;
+      variants.video = mediaUrl(video.key);
+      variants.poster = variants.src;
+    }
     if (main && kind !== 'photo') {
       const key = `${base}-${RICH[kind].slot}.${main.ext}`;
       await bucket.put(key, main.bytes, { httpMetadata: { contentType: MEDIA_TYPES[main.ext] } });
@@ -109,7 +127,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
       if (kind === 'audio') variants.audio = url;
     }
     variants.files = put.join(',');
-    const bytes = files.reduce((a, f) => a + f.bytes.length, 0) + (main?.bytes.length || 0);
+    const bytes = files.reduce((a, f) => a + f.bytes.length, 0) + (main?.bytes.length || 0) + videoBytes;
     const textColor = color ? toneFromColor(color).fg : null;
     const { error } = await t.sb.from('media').insert({
       id, kind, r2_key: base, variants, width, height, dominant_color: color, text_color: textColor,
@@ -124,6 +142,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
   } catch (e) {
     console.error('upload mídia', e instanceof Error ? e.message : e);
     if (put.length) await bucket.delete(put).catch(() => {});
+    if (video && !put.includes(video.key)) await bucket.resumeMultipartUpload(video.key, video.uploadId).abort().catch(() => {});
     return NextResponse.json({ error: 'Não foi possível salvar a mídia.' }, { status: 500 });
   }
 }
