@@ -1,20 +1,27 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { PRESETS, PRESET_NAMES, type ToneKey } from '@/lib/color';
+import { toneOf } from '@/lib/color';
 import type { Media } from '@/lib/content/types';
 import type { SlotKey } from '@/lib/studio/slots';
 import type { MediaPick } from '@/lib/studio/media-types';
 import {
-  GUIDE_LABEL, GUIDE_PAGES, MATERIA_BLOCKS, REACTION_LABELS, guidePage, materiaBlock, pollKey, ph,
+  GUIDE_LABEL, GUIDE_PAGES, MATERIA_BLOCKS, REACTION_LABELS, RX_SUGGEST, draftTone, guidePage, materiaBlock, pollKey, ph,
   type BlockType, type Draft, type GuidePageType,
 } from '@/lib/studio/formats';
 import { MediaField } from '@/components/painel/media/MediaField';
 import { parseEmbed } from '@/lib/embed';
+import { TonePicker } from './TonePicker';
 
 type Path = (string | number)[];
 export type SetFn = (path: Path, v: unknown) => void;
 type Rec = Record<string, unknown>;
-interface P { d: Draft; set: SetFn }
+interface P {
+  d: Draft; set: SetFn;
+  /** seletor de cor do card (no guide, fica na capa) */
+  cardPicker?: ReactNode;
+  /** reações padrão das páginas novas do guide (Configurações) */
+  reactions?: string[];
+}
 
 const s = (v: unknown) => (typeof v === 'string' ? v : '');
 const arr = <T = Rec,>(v: unknown) => (Array.isArray(v) ? (v as T[]) : []);
@@ -79,17 +86,6 @@ const Media_ = ({ slot, value, onChange, label, compact, ratio }: { slot: SlotKe
   <MediaField slot={slot} label={label} compact={compact} ratio={ratio} value={value as Media}
     onChange={(v) => onChange(v || ph('photo', ((value as Media)?.label) || ''))} />
 );
-
-function ToneSelect({ value, onChange }: { value: string; onChange: (t: ToneKey) => void }) {
-  return (
-    <label className="tonesel" title="Cor da página">
-      <span className="dot" style={{ background: PRESETS[value as ToneKey]?.bg || '#24212A' }} />
-      <select value={value} onChange={(e) => onChange(e.target.value as ToneKey)} aria-label="Cor da página">
-        {(Object.keys(PRESETS) as ToneKey[]).map((k) => <option key={k} value={k}>{PRESET_NAMES[k]}</option>)}
-      </select>
-    </label>
-  );
-}
 
 const NOTE_VOTE = '1 voto por aparelho, sem cadastro. O resultado aparece logo depois do voto.';
 
@@ -357,16 +353,35 @@ function Materia({ d, set }: P) {
   );
 }
 
-function ReactionsToggle({ v, on }: { v: unknown; on: (r: unknown) => void }) {
+/** Reações de uma página do guide: liga/desliga e escolhe quais são (de 2 a 4). */
+function ReactionsField({ v, on, rx, id }: { v: unknown; on: (r: Rec | undefined) => void; rx: string[]; id: string }) {
+  const r = v && typeof v === 'object' ? (v as Rec) : undefined;
+  const labels = arr<string>(r?.labels);
+  const put = (l: string[]) => on({ ...r, labels: l });
   return (
-    <label className="check">
-      <input type="checkbox" checked={!!v} onChange={(e) => on(e.target.checked ? { key: '', labels: REACTION_LABELS } : undefined)} />
-      Reações dos leitores (Real demais · Hmm · Discordo)
-    </label>
+    <div className="fl">
+      <label className="check">
+        <input type="checkbox" checked={!!r} onChange={(e) => on(e.target.checked ? { key: pollKey(id), labels: [...rx] } : undefined)} />
+        Reações dos leitores{r ? '' : ` (${rx.join(' · ')})`}
+      </label>
+      {r && (
+        <>
+          <Strings label="Reações · de 2 a 4" list={labels} min={2} max={4} add="+ reação" onChange={put}
+            note="Escreva o que quiser (emoji também). Depois que houver votos, trocar a ordem mistura as contagens." />
+          {labels.length < 4 && (
+            <div className="chips" aria-label="Sugestões de reação">
+              {RX_SUGGEST.filter((x) => !labels.includes(x)).map((x) => (
+                <button key={x} type="button" className="chip" style={{ height: 30, fontSize: 12 }} onClick={() => put([...labels.filter(Boolean), x].slice(0, 4))}>+ {x}</button>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </div>
   );
 }
 
-function GuidePageFields({ p, i, set, id }: { p: Rec; i: number; set: SetFn; id: string }) {
+function GuidePageFields({ p, i, set, id, rx }: { p: Rec; i: number; set: SetFn; id: string; rx: string[] }) {
   const b: Path = ['pages', i];
   const t = p.type as GuidePageType;
   const media = (slot: SlotKey, label?: string) => <Media_ slot={slot} label={label} value={p.media} onChange={(m) => set([...b, 'media'], m)} />;
@@ -377,7 +392,7 @@ function GuidePageFields({ p, i, set, id }: { p: Rec; i: number; set: SetFn; id:
     </div>
   );
   const reactions = (
-    <ReactionsToggle v={p.reactions} on={(r) => set([...b, 'reactions'], r && { ...(r as Rec), key: pollKey(id) })} />
+    <ReactionsField v={p.reactions} rx={rx} id={id} on={(r) => set([...b, 'reactions'], r)} />
   );
   switch (t) {
     case 'cover': return <>{media('guideCover', 'Capa do guide')}<p className="muted note">A contagem de capítulos aparece sozinha na capa.</p></>;
@@ -484,30 +499,45 @@ function InsertHere({ onPick }: { onPick: (t: GuidePageType) => void }) {
   );
 }
 
-function Guide({ d, set }: P) {
+function Guide({ d, set, cardPicker, reactions }: P) {
   const pages = arr(d.data.pages);
-  const insert = (at: number, t: GuidePageType) => set(['pages'], [...pages.slice(0, at), guidePage(d.id, t), ...pages.slice(at)]);
+  const rx = reactions?.length ? reactions : REACTION_LABELS;
+  const add = (t: GuidePageType) => guidePage(d.id, t, 'graphite', rx);
+  const insert = (at: number, t: GuidePageType) => set(['pages'], [...pages.slice(0, at), add(t), ...pages.slice(at)]);
+  const cardAuto = d.colorMode === 'auto';
+  const photoOf = (p: Rec) => ((p.media as Media | undefined)?.color as string | undefined) || null;
+  // a mesma regra do site (autoPageTones): com foto, a cor vem dela, a não ser que esteja fixa
+  const autoOf = (p: Rec) => (p.toneAuto === undefined ? cardAuto : p.toneAuto !== false);
+  const colorOf = (p: Rec) => {
+    const c = photoOf(p);
+    if (p.type === 'cover') return cardAuto && c ? c : draftTone(d).bg;
+    return autoOf(p) && c ? c : toneOf(p.tone).bg;
+  };
   return (
     <section className="panel pop">
-      <span className="lbl">Páginas do guide · cada uma com a sua cor</span>
+      <span className="lbl">Páginas do guide · a cor de cada uma vem da foto dela</span>
       {pages.map((p, i) => (
         <div key={i} style={{ display: 'contents' }}>
         {i > 0 && <InsertHere onPick={(t) => insert(i, t)} />}
-        <div className="sub" id={`parte-${i}`} style={{ boxShadow: `inset 4px 0 0 ${PRESETS[p.tone as ToneKey]?.bg || '#24212A'}` }}>
+        <div className="sub" id={`parte-${i}`} style={{ boxShadow: `inset 4px 0 0 ${colorOf(p)}` }}>
           <div className="subhead">
             <span className="lbl">{i + 1} · {GUIDE_LABEL[p.type as GuidePageType]}</span>
             <div className="tools">
-              {p.type !== 'ad' && <ToneSelect value={s(p.tone)} onChange={(t) => set(['pages', i, 'tone'], t)} />}
+              {p.type === 'cover' ? cardPicker : p.type !== 'ad' && (
+                <TonePicker compact label="Cor da página" value={s(p.tone) || 'graphite'} auto={autoOf(p)} photo={photoOf(p)}
+                  onAuto={() => set(['pages', i, 'toneAuto'], true)}
+                  onPick={(v) => { set(['pages', i, 'tone'], v); set(['pages', i, 'toneAuto'], !photoOf(p)); }} />
+              )}
               {i > 0 && <Tools i={i - 1} n={pages.length - 1} min={0} onMove={(to) => set(['pages'], [pages[0], ...move(pages.slice(1), i - 1, to)])} onDel={() => set(['pages'], without(pages, i))} />}
             </div>
           </div>
-          <GuidePageFields p={p} i={i} set={set} id={d.id} />
+          <GuidePageFields p={p} i={i} set={set} id={d.id} rx={rx} />
         </div>
         </div>
       ))}
       <div className="chips">
         {GUIDE_PAGES.map(([t, l]) => (
-          <button key={t} type="button" className="btn" style={{ height: 34 }} onClick={() => set(['pages'], [...pages, guidePage(d.id, t)])}>+ {l.toLowerCase()}</button>
+          <button key={t} type="button" className="btn" style={{ height: 34 }} onClick={() => set(['pages'], [...pages, add(t)])}>+ {l.toLowerCase()}</button>
         ))}
       </div>
     </section>

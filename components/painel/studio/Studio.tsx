@@ -1,16 +1,17 @@
 'use client';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { PRESETS, PRESET_NAMES, mix, type ToneKey } from '@/lib/color';
+import { PRESETS, mix } from '@/lib/color';
 import type { Format } from '@/lib/content/types';
 import {
-  CATS, FORMAT, FORMATS, blank, checklist, draftToCard, draftTone, slugify, type AuthorOpt, type Draft,
+  CATS, FORMAT, FORMATS, blank, checklist, draftToCard, draftTone, photoColor, slugify, type AuthorOpt, type Draft,
 } from '@/lib/studio/formats';
 import { MediaField } from '@/components/painel/media/MediaField';
 import { usePainel } from '@/components/painel/media/ctx';
 import { actionFailed, STALE_EVENT } from '@/components/painel/stale';
 import { criarAutor, salvarConteudo } from '@/app/(painel)/[slug]/studio/actions';
 import { FormatEditor, structure, Txt, type SetFn } from './editors';
+import { TonePicker } from './TonePicker';
 
 type Rec = Record<string, unknown>;
 
@@ -38,7 +39,7 @@ const fmtAt = (t: number) => new Intl.DateTimeFormat('pt-BR', { timeZone: SP, da
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://poptime.com.br').replace(/^https?:\/\//, '');
 
 export function Studio({ initial, authors: initialAuthors, isNew }: { initial: Draft; authors: AuthorOpt[]; isNew: boolean }) {
-  const { k, role } = usePainel();
+  const { k, role, reactions } = usePainel();
   const [d, setD] = useState<Draft>(initial);
   const [authors, setAuthors] = useState(initialAuthors);
   const [tab, setTab] = useState<'editor' | 'publish'>('editor');
@@ -172,7 +173,7 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
       try { localStorage.removeItem(LS + d.id); } catch { /* */ }
       const hm = new Intl.DateTimeFormat('pt-BR', { timeZone: SP, hour: '2-digit', minute: '2-digit' }).format(new Date());
       setSaved(`Salvo às ${hm}`);
-      say(mode === 'publish' ? 'Publicado no feed' : mode === 'schedule' ? `Agendado para ${fmtWhen(r.publishAt!)}` : r.status === 'published' ? 'Alterações publicadas' : 'Rascunho salvo');
+      say(mode === 'publish' ? (published ? 'Atualizado no ar' : 'Publicado no feed') : mode === 'schedule' ? `Agendado para ${fmtWhen(r.publishAt!)}` : r.status === 'published' ? 'Atualizado no ar' : 'Rascunho salvo');
       if (isNew) window.history.replaceState(null, '', `/${k}/studio/${d.id}`);
     } catch {
       if (!navigator.onLine) { say('Sem conexão. Tente de novo.'); return; }
@@ -192,7 +193,7 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
     if (f === d.format) return;
     if (d.status !== 'draft') { say('Formato não muda depois de publicado'); return; }
     if (dirty && !confirm('Trocar o formato apaga os campos específicos deste. Continuar?')) return;
-    patch({ format: f, tone: FORMAT[f].tone, kicker: FORMAT[f].kicker, data: blank(d.id, f), cover: FORMAT[f].cover ? d.cover : undefined });
+    patch({ format: f, tone: FORMAT[f].tone, kicker: FORMAT[f].kicker, data: blank(d.id, f, reactions), cover: FORMAT[f].cover ? d.cover : undefined });
   }
 
   async function addAuthor() {
@@ -217,28 +218,11 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
     ['agora', true], ['hoje 09:00', at(now, '09:00') > now], ['hoje 18:00', at(now, '18:00') > now], ['amanhã 09:00', true], ['outro', true],
   ];
 
-  const colorPanel = (
-    <section className="panel">
-      <span className="lbl">Cor do bloco</span>
-      <div>
-        <div className="chips">
-          {([['auto', 'Pela foto'], ['preset', 'Preset']] as const).map(([m, l]) => (
-            <button key={m} type="button" className={`chip${d.colorMode === m ? ' on' : ''}`} onClick={() => patch({ colorMode: m })}>{l}</button>
-          ))}
-        </div>
-      </div>
-      <div className="chips" style={{ gap: 10 }}>
-        {(Object.keys(PRESETS) as ToneKey[]).map((t) => (
-          <button key={t} type="button" aria-label={PRESET_NAMES[t]} title={PRESET_NAMES[t]} className={`sw${d.colorMode === 'preset' && d.tone === t ? ' on' : ''}`}
-            style={{ background: PRESETS[t].bg, opacity: d.colorMode === 'auto' ? 0.4 : 1 }} onClick={() => patch({ tone: t, colorMode: 'preset' })} />
-        ))}
-      </div>
-      <p className="muted note">
-        {d.colorMode === 'auto'
-          ? (d.cover || tone !== PRESETS[d.tone] ? `Cor tirada da foto (${tone.bg}); o texto fica ${tone.fg === '#FFFFFF' ? 'branco' : 'preto'} pelo contraste.` : `A cor sai da foto de destaque quando ela for enviada. Até lá, vale o preset ${PRESET_NAMES[d.tone]}.`)
-          : `Preset ${PRESET_NAMES[d.tone]}: o texto do bloco fica ${PRESETS[d.tone].fg === '#FFFFFF' ? 'branco' : 'preto'} pelo contraste.`}
-      </p>
-    </section>
+  // cor da tela: vem da foto; o seletor escolhe quando não há foto ou fixa uma cor por cima
+  const photo = photoColor(d) || null;
+  const cardPicker = (
+    <TonePicker value={d.tone} auto={d.colorMode === 'auto'} photo={photo} compact={d.format === 'guide'}
+      onAuto={() => patch({ colorMode: 'auto' })} onPick={(v) => patch({ tone: v, colorMode: photo ? 'preset' : 'auto' })} />
   );
   const catsPanel = (
     <section className="panel">
@@ -267,9 +251,12 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
         </div>
         <div style={{ flex: 1 }} />
         <span className="muted" style={{ fontSize: 12 }} role="status">{dirty ? 'Alterações não salvas' : saved}</span>
-        <button type="button" className="btn" onClick={() => save('draft')} disabled={busy}>{published ? 'Salvar' : 'Salvar rascunho'}</button>
+        {/* no ar: um botão só, Atualizar (as mudanças entram no site); fora do ar: rascunho, agendar, publicar */}
+        {!published && <button type="button" className="btn" onClick={() => save('draft')} disabled={busy}>Salvar rascunho</button>}
         {canPublish && !published && <button type="button" className="btn" disabled={busy} onClick={() => (tab === 'publish' && slot !== 'agora' ? save('schedule') : (setTab('publish'), say('Escolha o horário e toque em Agendar')))}>Agendar</button>}
-        {canPublish && <button type="button" className="btn ink" onClick={() => save('publish')} disabled={busy}>{published ? 'Republicar' : 'Publicar'}</button>}
+        {published
+          ? <button type="button" className="btn ink" onClick={() => save(canPublish ? 'publish' : 'draft')} disabled={busy}>Atualizar</button>
+          : canPublish && <button type="button" className="btn ink" onClick={() => save('publish')} disabled={busy}>Publicar</button>}
       </header>
 
       {recover && (
@@ -301,7 +288,6 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
               ))}
               <p className="muted" style={{ margin: 0, fontSize: 11 }}>A publicidade entra sozinha, conforme a regra do painel.</p>
             </section>}
-            {colorPanel}
             {catsPanel}
           </aside>
 
@@ -343,12 +329,19 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
             {fmt.cover && (
               <section className="panel">
                 <div className="subhead"><span className="lbl">{fmt.cover === 'album' ? 'Capa do álbum' : 'Mídia de destaque'}</span>
+                  {cardPicker}
                 </div>
                 <MediaField slot={fmt.cover} value={d.cover} onChange={(m) => patch({ cover: m })} />
               </section>
             )}
 
-            <FormatEditor d={d} set={set} />
+            {!fmt.cover && d.format !== 'guide' && (
+              <section className="panel">
+                <div className="subhead"><span className="lbl">Cor da tela · vem da primeira foto</span>{cardPicker}</div>
+              </section>
+            )}
+
+            <FormatEditor d={d} set={set} cardPicker={cardPicker} reactions={reactions} />
 
           </main>
 
@@ -392,7 +385,7 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
                 {slot === 'outro' && <input className="in" type="datetime-local" value={custom} min={new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 16)} onChange={(e) => setCustom(e.target.value)} aria-label="Data e hora (Brasília)" style={{ maxWidth: 260 }} />}
                 <div className="chips">
                   {slot === 'agora'
-                    ? <button type="button" className="btn ink" disabled={busy} onClick={() => save('publish')}>{published ? 'Republicar agora' : 'Publicar agora'}</button>
+                    ? <button type="button" className="btn ink" disabled={busy} onClick={() => save('publish')}>{published ? 'Atualizar agora' : 'Publicar agora'}</button>
                     : <button type="button" className="btn ink" disabled={busy || (slot === 'outro' && !custom)} onClick={() => save('schedule')}>Agendar {slot === 'outro' ? '' : slot}</button>}
                   {d.status === 'scheduled' && d.publishAt && <span className="muted note">Agendado para {fmtWhen(d.publishAt)} (Brasília).</span>}
                 </div>

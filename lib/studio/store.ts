@@ -1,6 +1,6 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { PRESETS, type ToneKey } from '@/lib/color';
+import { PRESETS, isHex, isToneValue, nearestPreset, type ToneKey } from '@/lib/color';
 import type { Category, Format } from '@/lib/content/types';
 import { CATS, FORMAT, derive, firstPick, isFormat, newDraft, readMinutes, slugify, type AuthorOpt, type Draft, type Status } from './formats';
 import { isPick, type MediaPick } from './media-types';
@@ -62,12 +62,14 @@ export async function loadDraft(sb: SupabaseClient, id: string): Promise<Draft |
   const m = new Map(rows.map((x) => [x.id, toPick(x)]));
   const base = newDraft(r.id, r.format as Format);
   const data = hydrate(r.data, m) as Record<string, unknown>;
+  const hex = isHex(data.toneHex) ? data.toneHex : null;
+  delete data.toneHex;
   return {
     ...base,
     status: r.status as Status, slug: r.slug, title: r.title, kicker: r.kicker || '', dek: r.dek || '',
     seoTitle: r.seo_title || '', seoDescription: r.seo_description || '',
     cover: FORMAT[base.format].cover && r.cover_id ? m.get(r.cover_id) : undefined,
-    colorMode: r.color_mode as Draft['colorMode'], tone: (r.tone as ToneKey) || base.tone,
+    colorMode: r.color_mode as Draft['colorMode'], tone: hex || (r.tone as ToneKey) || base.tone,
     cats: r.categories as Category[], keywords: (r.keywords as string[]).join(', '),
     authors: ((r.content_authors || []) as { author_id: string; position: number }[]).sort((a, b) => a.position - b.position).map((a) => a.author_id),
     publishAt: r.publish_at, publishedAt: r.published_at,
@@ -89,7 +91,7 @@ function clean(v: unknown, id: string, depth = 0): unknown {
   const out: Record<string, unknown> = {};
   for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
     if (!/^[a-zA-Z]{1,24}$/.test(k)) continue;
-    if (k === 'tone') { out.tone = typeof x === 'string' && x in PRESETS ? x : 'graphite'; continue; }
+    if (k === 'tone') { out.tone = isToneValue(x) ? x : 'graphite'; continue; }
     if (k === 'key') { out.key = typeof x === 'string' && x.startsWith(id + ':') && /^[\w.:-]{1,120}$/.test(x) ? x : null; continue; }
     if (k === 'counts') continue;
     out[k] = clean(x, id, depth + 1);
@@ -144,6 +146,9 @@ export async function saveDraft(sb: SupabaseClient, userId: string, role: string
   }
 
   const data = clean(derive(d.format, d.data), d.id) as Record<string, unknown>;
+  // cor livre do card fica no JSON (a coluna `tone` só aceita presets: guarda o mais próximo)
+  delete data.toneHex;
+  if (isHex(d.tone)) data.toneHex = d.tone.toUpperCase();
   // formatos com foto principal: a capa é a escolhida; nos outros, a primeira imagem do formato
   const cover = FORMAT[d.format].cover ? d.cover : firstPick(d.data);
   const keywords = [...new Set(d.keywords.split(/[,;\n]+/).map((k) => k.trim().toLowerCase()).filter(Boolean))].slice(0, 30).map((k) => k.slice(0, 40));
@@ -151,7 +156,7 @@ export async function saveDraft(sb: SupabaseClient, userId: string, role: string
     format: d.format, slug, title, kicker: trim(d.kicker, 80), dek: trim(d.dek, 400) || null,
     seo_title: trim(d.seoTitle, 70) || null, seo_description: trim(d.seoDescription, 170) || null,
     cover_id: cover && isUuid(cover.$media) ? cover.$media : null,
-    color_mode: d.colorMode === 'auto' ? 'auto' : 'preset', tone: d.tone in PRESETS ? d.tone : 'graphite',
+    color_mode: d.colorMode === 'auto' ? 'auto' : 'preset', tone: d.tone in PRESETS ? d.tone : isHex(d.tone) ? nearestPreset(d.tone) : 'graphite',
     categories: d.cats.filter((c) => CATS.some(([k]) => k === c)),
     keywords, status, publish_at: publishAt,
     published_at: status === 'published' ? prev?.published_at || new Date().toISOString() : prev?.published_at || null,

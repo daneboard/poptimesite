@@ -53,16 +53,52 @@ export function toneFromColor(bg: string): Tone {
   return contrast(bg, INK) >= contrast(bg, '#FFFFFF') ? dk(bg) : lt(bg);
 }
 
+/** Cor livre escolhida no seletor do Studio (além dos presets). */
+export const isHex = (v: unknown): v is string => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
+export const isToneValue = (v: unknown): v is string => isHex(v) || (typeof v === 'string' && v in PRESETS);
+
+/** Preset ("lilac") ou cor livre ("#7B2CBF") → cores do bloco (texto pelo contraste). */
+export function toneOf(v: unknown, fallback: Tone = PRESETS.graphite): Tone {
+  if (typeof v === 'string' && v in PRESETS) return PRESETS[v as ToneKey];
+  if (isHex(v)) return toneFromColor(v.toUpperCase());
+  return fallback;
+}
+
+/** Preset mais próximo de uma cor (a coluna `tone` do banco só aceita presets). */
+export function nearestPreset(hex: string): ToneKey {
+  const a = parse(hex);
+  let best: ToneKey = 'graphite', d = Infinity;
+  for (const [k, t] of Object.entries(PRESETS) as [ToneKey, Tone][]) {
+    const b = parse(t.bg);
+    const x = (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+    if (x < d) { d = x; best = k; }
+  }
+  return best;
+}
+
+/** Mais cores do seletor do Studio, por família. */
+export const EXTRA_COLORS: string[] = [
+  '#FF21ED', '#FF4D6D', '#E0245E', '#C9184A', '#FFB3C6',
+  '#FF9F1C', '#F25C05', '#FFD6A5', '#FFD60A', '#FFF3B0',
+  '#9ACD32', '#2DC653', '#0B6E4F', '#B7E4C7', '#14B8A6',
+  '#00B4D8', '#CAF0F8', '#A9C7FF', '#1D4ED8', '#0A1F44',
+  '#E0AAFF', '#7B2CBF', '#3C096C', '#D4A373', '#8B5E34',
+  '#F5F5F0', '#9CA3AF', '#4B5563', '#121014',
+];
+
 /**
- * Cor automática pela imagem nas páginas do guide: cada página com foto própria
- * ganha a cor da foto; a capa sem foto usa a cor do card; as demais mantêm o preset.
+ * Cor das páginas do guide. Toda página com foto própria pega a cor da foto, a não ser que
+ * tenha cor fixa (`toneAuto: false`); sem foto, fica a cor escolhida na página. A capa segue
+ * o card. Páginas antigas (sem `toneAuto`) seguem o modo do card.
+ * Espera `tone` já convertido (objeto Tone) ou preset/cor livre.
  */
-export function autoPageTones<P extends { type?: unknown; tone?: unknown; media?: unknown }>(pages: P[], cardTone: Tone): P[] {
+export function autoPageTones<P extends { type?: unknown; tone?: unknown; media?: unknown; toneAuto?: unknown }>(pages: P[], cardTone: Tone, cardAuto = true): P[] {
   return pages.map((p) => {
     const c = (p.media as { color?: string } | null | undefined)?.color;
-    if (c) return { ...p, tone: toneFromColor(c) };
-    if (p.type === 'cover') return { ...p, tone: cardTone };
-    return p;
+    if (p.type === 'cover') return { ...p, tone: cardAuto && c ? toneFromColor(c) : cardTone };
+    const auto = p.toneAuto === undefined ? cardAuto : p.toneAuto !== false;
+    if (auto && c) return { ...p, tone: toneFromColor(c) };
+    return typeof p.tone === 'string' ? { ...p, tone: toneOf(p.tone) } : p;
   });
 }
 

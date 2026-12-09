@@ -1,6 +1,6 @@
 import 'server-only';
 import { db } from '@/lib/supabase/server';
-import { PRESETS, autoPageTones, toneFromColor, type Tone, type ToneKey } from '@/lib/color';
+import { PRESETS, autoPageTones, isHex, isToneValue, toneFromColor, toneOf, type Tone, type ToneKey } from '@/lib/color';
 import { assembleFeed, orderFeed } from './feed';
 import { SEED_FEED } from './seed';
 import {
@@ -50,7 +50,7 @@ function resolve(v: unknown, media: Map<string, MediaRow>, counts: Map<string, n
   if (typeof o.$media === 'string') return toMedia(media.get(o.$media), { label: (o.label as string) || '' });
   const out: Record<string, unknown> = {};
   for (const [k, x] of Object.entries(o)) {
-    if (k === 'tone' && typeof x === 'string' && x in PRESETS) out[k] = PRESETS[x as ToneKey];
+    if (k === 'tone' && isToneValue(x)) out[k] = toneOf(x);
     else out[k] = resolve(x, media, counts);
   }
   if (typeof o.key === 'string' && counts.has(o.key)) out.counts = counts.get(o.key);
@@ -120,12 +120,15 @@ export async function loadFeedFromDb(opts: { slug?: string } = {}): Promise<Feed
   const media = new Map(((mediaQ.data || []) as MediaRow[]).map((m) => [m.id, m]));
   const counts = new Map(((resultsQ.data || []) as { key: string; counts: number[] }[]).map((r) => [r.key, r.counts.map(Number)]));
 
-  const toneOf = (r: ContentRow): Tone => {
+  const cardTone = (r: ContentRow): Tone => {
     const override = slots.get(r.id)?.tone_override as ToneKey | undefined;
     if (override) return PRESETS[override];
-    if (settings.colorMode === 'preset' || r.color_mode === 'preset') return PRESETS[r.tone || 'graphite'];
+    // cor escolhida no Studio: preset ou cor livre (guardada no JSON)
+    const hex = (r.data as { toneHex?: unknown } | null)?.toneHex;
+    const own = isHex(hex) ? toneOf(hex) : PRESETS[r.tone || 'graphite'];
+    if (settings.colorMode === 'preset' || r.color_mode === 'preset') return own;
     const c = r.cover_id ? media.get(r.cover_id)?.dominant_color : null;
-    return c ? toneFromColor(c) : PRESETS[r.tone || 'graphite'];
+    return c ? toneFromColor(c) : own;
   };
 
   let cards: ContentCard[] = rows
@@ -136,9 +139,16 @@ export async function loadFeedFromDb(opts: { slug?: string } = {}): Promise<Feed
         .map((ca) => ({ id: ca.authors.id, slug: ca.authors.slug, name: ca.authors.name, avatar: ca.authors.avatar_id ? toMedia(media.get(ca.authors.avatar_id)) : undefined }));
       const cover = r.cover_id ? toMedia(media.get(r.cover_id)) : undefined;
       const data = resolve(r.data, media, counts) as Record<string, unknown>;
-      const tone = toneOf(r);
-      const auto = !slots.get(r.id)?.tone_override && settings.colorMode !== 'preset' && r.color_mode !== 'preset';
-      if (auto && r.format === 'guide' && Array.isArray(data.pages)) data.pages = autoPageTones(data.pages as { type: string }[], tone);
+      delete data.toneHex;
+      const tone = cardTone(r);
+      // páginas do guide: cada uma com foto pega a cor da foto (a não ser que tenha cor fixa);
+      // cor trocada na Home e feed ou modo "Presets" global: a foto não manda
+      const photos = !slots.get(r.id)?.tone_override && settings.colorMode !== 'preset';
+      if (r.format === 'guide' && Array.isArray(data.pages)) {
+        data.pages = photos
+          ? autoPageTones(data.pages as { type: string }[], tone, r.color_mode !== 'preset')
+          : (data.pages as { type: string; tone?: unknown }[]).map((p) => (p.type === 'cover' ? { ...p, tone } : p));
+      }
       return {
         id: r.id, slug: r.slug, format: r.format, title: r.title, kicker: r.kicker, tone, toneKey: r.tone || undefined,
         cats: r.categories, keywords: r.keywords, authors, publishedAt: r.published_at, updatedAt: r.updated_at,
