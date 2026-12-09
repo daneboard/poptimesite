@@ -8,7 +8,7 @@ import type { FeedData, MateriaCard } from '@/lib/content/types';
 import { env } from '@/lib/env';
 
 /** Página do feed (servidor): cards em HTML puro + ilhas interativas. */
-export function FeedPage({ data, openId }: { data: FeedData; openId?: string }) {
+export function FeedPage({ data, openId, initialCat }: { data: FeedData; openId?: string; initialCat?: string }) {
   const meta: SlotMeta[] = data.items.map((it) => ({
     id: it.id,
     slug: it.format === 'ad' ? undefined : it.slug,
@@ -38,6 +38,7 @@ export function FeedPage({ data, openId }: { data: FeedData; openId?: string }) 
       sideAd={data.ads.desktopSide}
       articles={articles}
       initialOpen={openId}
+      initialCat={initialCat}
       siteUrl={env.siteUrl}
     >
       <h1 className="u-hidden-label">POPTime: cultura pop em cards</h1>

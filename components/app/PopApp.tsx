@@ -33,6 +33,8 @@ interface Props {
   children: ReactNode;
   articles: Record<string, { tone: Tone; node: ReactNode; slug: string }>;
   initialOpen?: string;
+  /** Editoria que já começa selecionada (link compartilhado segue na categoria do post). */
+  initialCat?: string;
   siteUrl: string;
 }
 
@@ -43,14 +45,17 @@ const SEARCH_ICON = (
   </svg>
 );
 
-export function PopApp({ meta, settings, popular, pinned, sideAd, children, articles, initialOpen, siteUrl }: Props) {
+export function PopApp({ meta, settings, popular, pinned, sideAd, children, articles, initialOpen, initialCat, siteUrl }: Props) {
   const feedRef = useRef<HTMLDivElement>(null);
   const lastTop = useRef(0);
   const idleT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const toastT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const raf = useRef(0);
 
-  const [chip, setChip] = useState(0);
+  const [chip, setChip] = useState(() => {
+    const i = initialCat ? settings.pills.filter((p) => p.visible).findIndex((p) => p.key === initialCat) : -1;
+    return i > 0 ? i : 0;
+  });
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const [dir, setDir] = useState<'fwd' | 'back'>('fwd');

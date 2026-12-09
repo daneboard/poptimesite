@@ -38,7 +38,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-/** Permalink: o mesmo app, começando por este card (matéria já aberta). */
+/** Permalink: o mesmo app, começando por este card (matéria já aberta) e
+ *  seguindo na editoria do post — quem abre um link compartilhado continua
+ *  arrastando dentro da mesma categoria. */
 export default async function ContentPage({ params }: Params) {
   const { slug } = await params;
   if (isAdminKey(slug)) redirect(painelHref(slug, 'inicio')); // /{ADMIN_PATH} abre o painel
@@ -46,10 +48,12 @@ export default async function ContentPage({ params }: Params) {
   if (!r) notFound();
   const { data, item } = r;
   const items = [item, ...data.items.filter((i) => i.id !== item.id)];
+  const pills = data.settings.pills.filter((p) => p.visible && p.key !== 'all').map((p) => p.key as string);
+  const cat = item.cats.find((c) => c !== 'alta' && pills.includes(c)) || item.cats.find((c) => pills.includes(c));
   return (
     <>
       <JsonLd data={contentJsonLd(item)} />
-      <FeedPage data={{ ...data, items }} openId={item.format === 'materia' ? item.id : undefined} />
+      <FeedPage data={{ ...data, items }} openId={item.format === 'materia' ? item.id : undefined} initialCat={cat} />
     </>
   );
 }
