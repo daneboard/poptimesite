@@ -46,7 +46,16 @@ export function FeedPage({ data, openId, initialCat, shared }: {
       shared={shared}
       siteUrl={env.siteUrl}
     >
-      <h1 className="u-hidden-label">POPTime: cultura pop em cards</h1>
+      {/* no link de um conteúdo, o h1 é o título dele (na matéria) ou o do card; aqui vira texto comum */}
+      {!shared ? <h1 className="u-hidden-label">POPTime: cultura pop em cards</h1>
+        : openId ? <p className="u-hidden-label">POPTime: cultura pop em cards</p>
+        : <h1 className="u-hidden-label">{(data.items.find((i) => i.id === shared.id) as { title?: string } | undefined)?.title || 'POPTime'}</h1>}
+      {/* lista de links para buscadores, IAs e leitores de tela: os cards abrem por toque, sem link */}
+      <nav className="u-hidden-label" aria-label="Todos os conteúdos">
+        <ul>
+          {data.items.map((it) => (it.format === 'ad' ? null : <li key={it.id}><a href={'/' + it.slug}>{it.title}</a></li>))}
+        </ul>
+      </nav>
       {data.items.map((it, i) => (
         <Slot key={it.id} id={it.id}>
           <Block it={it} priority={i === 0} />

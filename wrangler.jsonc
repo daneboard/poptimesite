@@ -23,7 +23,12 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
   "ratelimits": [
+    // por aparelho (cookie anônimo): 20 votos/min
     { "name": "RL_VOTE", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } },
+    // por IP, folgado: operadoras móveis põem milhares de pessoas atrás do mesmo IP (CGNAT)
+    { "name": "RL_IP", "namespace_id": "1003", "simple": { "limit": 600, "period": 60 } },
+    // primeiro voto de um aparelho (sem cookie ainda), por IP: freia robô que apaga o cookie
+    { "name": "RL_NEW", "namespace_id": "1004", "simple": { "limit": 120, "period": 60 } },
     { "name": "RL_LOGIN", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }
   ],
   "triggers": { "crons": ["* * * * *", "*/10 * * * *", "17 4 * * *"] },

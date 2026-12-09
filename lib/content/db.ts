@@ -5,7 +5,7 @@ import { assembleFeed, orderFeed } from './feed';
 import { SEED_FEED } from './seed';
 import {
   FORMAT_LABEL, type AdCreative, type AppSettings, type Author, type ContentCard, type FeedData,
-  type Format, type Media, type PopularItem,
+  type Format, type IndexItem, type Media, type PopularItem,
 } from './types';
 
 interface MediaRow {
@@ -16,7 +16,7 @@ interface ContentRow {
   id: string; format: Format; slug: string; title: string; kicker: string; dek: string | null;
   seo_title: string | null; seo_description: string | null; cover_id: string | null;
   color_mode: 'auto' | 'preset'; tone: ToneKey | null; categories: string[]; keywords: string[];
-  published_at: string; read_minutes: number | null; data: Record<string, unknown>;
+  published_at: string; updated_at?: string; read_minutes: number | null; data: Record<string, unknown>;
   content_authors: { position: number; authors: { id: string; slug: string; name: string; avatar_id: string | null } }[];
 }
 interface CampaignRow {
@@ -81,7 +81,7 @@ export async function loadFeedFromDb(opts: { slug?: string } = {}): Promise<Feed
     s.from('feed_slots').select('content_id,position,hidden,tone_override'),
     (() => {
       const q = s.from('contents')
-        .select('id,format,slug,title,kicker,dek,seo_title,seo_description,cover_id,color_mode,tone,categories,keywords,published_at,read_minutes,data,content_authors(position,authors(id,slug,name,avatar_id))')
+        .select('id,format,slug,title,kicker,dek,seo_title,seo_description,cover_id,color_mode,tone,categories,keywords,published_at,updated_at,read_minutes,data,content_authors(position,authors(id,slug,name,avatar_id))')
         .eq('status', 'published').lte('published_at', nowIso);
       return opts.slug ? q.eq('slug', opts.slug).limit(1) : q.order('published_at', { ascending: false }).limit(40);
     })(),
@@ -141,7 +141,7 @@ export async function loadFeedFromDb(opts: { slug?: string } = {}): Promise<Feed
       if (auto && r.format === 'guide' && Array.isArray(data.pages)) data.pages = autoPageTones(data.pages as { type: string }[], tone);
       return {
         id: r.id, slug: r.slug, format: r.format, title: r.title, kicker: r.kicker, tone, toneKey: r.tone || undefined,
-        cats: r.categories, keywords: r.keywords, authors, publishedAt: r.published_at,
+        cats: r.categories, keywords: r.keywords, authors, publishedAt: r.published_at, updatedAt: r.updated_at,
         seoTitle: r.seo_title || undefined, seoDescription: r.seo_description || r.dek || undefined,
         dek: r.dek || '', readMin: r.read_minutes || 3,
         media: cover, hero: cover,
@@ -194,12 +194,23 @@ function pop(c: ContentCard): PopularItem {
   return { id: c.id, formatLabel: FORMAT_LABEL[c.format], title: c.title, media: { ...m, label: '', audio: undefined, video: undefined, src: m.video ? m.poster || m.src : m.src } };
 }
 
-/** Todos os publicados (sitemap): slug e data, mais novos primeiro. */
-export async function listPublishedFromDb(): Promise<{ slug: string; publishedAt: string }[]> {
-  const { data, error } = await db().from('contents').select('slug,published_at')
+/** Todos os publicados (sitemap, RSS, llms.txt): mais novos primeiro, com resumo e capa. */
+export async function listPublishedFromDb(): Promise<IndexItem[]> {
+  const { data, error } = await db().from('contents')
+    .select('slug,format,title,kicker,dek,seo_description,published_at,updated_at,media:cover_id(kind,variants)')
     .eq('status', 'published').lte('published_at', new Date().toISOString()).order('published_at', { ascending: false }).limit(5000);
   if (error) throw new Error('Supabase: ' + error.message);
-  return (data || []).map((r) => ({ slug: r.slug as string, publishedAt: r.published_at as string }));
+  type Row = { slug: string; format: Format; title: string; kicker: string; dek: string | null; seo_description: string | null; published_at: string; updated_at: string; media: { kind: string; variants: Record<string, string> } | null };
+  return ((data || []) as unknown as Row[]).map((r) => {
+    const v = r.media?.variants;
+    // GIF/vídeo: a imagem parada (pôster) serve de capa nos buscadores
+    const image = v ? (r.media!.kind === 'gif' || v.video || v.youtube ? v.poster || v.src : v.src) : undefined;
+    return {
+      slug: r.slug, format: r.format, title: r.title, kicker: r.kicker,
+      description: (r.seo_description || r.dek || '').trim() || undefined,
+      publishedAt: r.published_at, updatedAt: r.updated_at, image,
+    };
+  });
 }
 
 /** Endereço atual de um conteúdo publicado que já teve `slug` como endereço (301). */

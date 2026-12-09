@@ -1,6 +1,10 @@
 import type { NextConfig } from 'next';
 import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 
+const siteHost = (() => {
+  try { return process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL).host : null; } catch { return null; }
+})();
+
 const securityHeaders = [
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -53,6 +57,13 @@ const config: NextConfig = {
           { key: 'Cache-Control', value: 'no-store' },
         ],
       },
+      // endereços de prévia de versões (…-poptime.….workers.dev) e qualquer outro host: fora do Google,
+      // senão o mesmo conteúdo aparece em vários endereços
+      ...(siteHost ? [{
+        source: '/:path*',
+        missing: [{ type: 'host' as const, value: siteHost }],
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      }] : []),
       {
         source: '/:file(logo-poptime-branco.png|icon-.*\\.png)',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],

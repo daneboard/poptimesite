@@ -4,7 +4,8 @@ import { connection } from 'next/server';
 import { publicFromDb } from '@/lib/env';
 import { assembleFeed } from './feed';
 import { SEED_FEED, SEED_FEED_AD, SEED_ITEMS } from './seed';
-import type { ContentCard, FeedData } from './types';
+import type { ContentCard, FeedData, IndexItem } from './types';
+import { coverOf, describe } from '@/lib/seo';
 import { listPublishedFromDb, loadFeedFromDb, redirectFromDb } from './db';
 
 /**
@@ -48,12 +49,16 @@ export const getRedirectSlug = (slug: string) =>
   )();
 
 /** Endereços de todos os conteúdos publicados (sitemap). */
-export const getPublishedSlugs = unstable_cache(
-  async (): Promise<{ slug: string; publishedAt?: string }[]> => {
+/** Publicados para os índices (sitemap, RSS, llms.txt), mais novos primeiro. */
+export const getIndexItems = unstable_cache(
+  async (): Promise<IndexItem[]> => {
     if (publicFromDb()) return listPublishedFromDb();
-    return SEED_ITEMS.filter((i) => i.format !== 'ad').map((i) => ({ slug: (i as ContentCard).slug, publishedAt: (i as ContentCard).publishedAt }));
+    return SEED_ITEMS.filter((i) => i.format !== 'ad').map((i) => {
+      const c = i as ContentCard;
+      return { slug: c.slug, format: c.format, title: c.title, kicker: c.kicker, description: describe(c), publishedAt: c.publishedAt, image: coverOf(c) };
+    });
   },
-  ['slugs-v1'],
+  ['index-v1'],
   { tags: ['feed'], revalidate: 3600 },
 );
 

@@ -33,7 +33,7 @@ const GV: RichKind[] = ['gif', 'video'];
 const GVY: RichKind[] = ['gif', 'video', 'youtube'];
 
 export const SLOTS: Record<SlotKey, SlotSpec> = {
-  cover: { where: 'Card no feed e abertura da matéria', ratio: [4, 5], widths: [720, 1080], rich: ['gif', 'video', 'audio', 'youtube'], view: { mobile: 0.86, desktop: 0.79 } },
+  cover: { where: 'Card no feed e abertura da matéria', ratio: [4, 5], widths: [720, 1080, 1440], rich: ['gif', 'video', 'audio', 'youtube'], view: { mobile: 0.86, desktop: 0.79 } },
   album: { where: 'Capa do álbum no card', ratio: [5, 7], widths: [720, 1000], rich: ['audio'], view: { mobile: 0.71, desktop: 0.69 } },
   versus: { where: 'Lado do versus (foto alta)', ratio: [2, 5], widths: [480], rich: GV, view: { mobile: 0.38, desktop: 0.36 } },
   quiz: { where: 'Imagem da pergunta do quiz', ratio: [2, 1], widths: [720, 1080], rich: GVY, view: { mobile: 2.13, desktop: 2.66 } },

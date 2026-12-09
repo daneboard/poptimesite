@@ -76,6 +76,8 @@ interface CardBase {
   keywords: string[];
   authors: Author[];
   publishedAt: string;
+  /** última edição (buscadores: dateModified) */
+  updatedAt?: string;
   seoTitle?: string;
   seoDescription?: string;
 }
@@ -94,6 +96,12 @@ export type GuidePage =
   | { type: 'embed'; tone: Tone; label: string; title: string; embed: Embed };
 
 export type MediaSize = 'full' | 'medium' | 'small';
+
+/** Conteúdo publicado para índices (sitemap, RSS, llms.txt). */
+export interface IndexItem {
+  slug: string; format: Format; title: string; kicker: string;
+  description?: string; publishedAt: string; updatedAt?: string; image?: string;
+}
 
 export type ArticleBlock =
   | { type: 'p'; text: string }

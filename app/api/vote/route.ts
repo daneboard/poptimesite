@@ -18,11 +18,15 @@ export async function POST(req: NextRequest) {
   if (!key || option === undefined) return NextResponse.json({ error: 'input' }, { status: 400 });
 
   const ip = clientIp(req);
-  if (!(await rateLimit('RL_VOTE', ip || 'unknown'))) return NextResponse.json({ error: 'rate' }, { status: 429 });
-
   let device = req.cookies.get(DEVICE_COOKIE)?.value;
   const fresh = !isUuid(device);
   if (fresh) device = newDeviceId();
+  // limite por aparelho (20/min) + teto folgado por IP: no celular, muita gente divide o mesmo IP (CGNAT)
+  const [okDevice, okIp] = await Promise.all([
+    fresh ? rateLimit('RL_NEW', 'n:' + (ip || 'unknown')) : rateLimit('RL_VOTE', 'd:' + device),
+    rateLimit('RL_IP', 'v:' + (ip || 'unknown')),
+  ]);
+  if (!okDevice || !okIp) return NextResponse.json({ error: 'rate' }, { status: 429 });
   const deviceHash = await hmac('d:' + device);
 
   let counts: number[] | null = null;
