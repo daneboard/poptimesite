@@ -6,6 +6,8 @@ interface __BaseEnv_CloudflareEnv {
 	MEDIA: R2Bucket;
 	NEXT_TAG_CACHE_D1: D1Database;
 	RL_VOTE: RateLimit;
+	RL_IP: RateLimit;
+	RL_NEW: RateLimit;
 	RL_LOGIN: RateLimit;
 	ASSETS: Fetcher;
 	NEXT_PUBLIC_SITE_URL: "https://poptime.ayrtondanielcontato.workers.dev";

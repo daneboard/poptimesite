@@ -122,6 +122,23 @@ export async function exportCrop(img: CanvasImageSource, r: Rect, widths: number
   return { files, width: big.width, height: big.height, color: dominant(big), thumb: t.toDataURL('image/jpeg', 0.6) };
 }
 
+/** Lado maior do original guardado para recortar de novo. */
+export const ORIG_MAX = 2400;
+
+/**
+ * Original reduzido (até 2400 px no lado maior) para guardar junto com o recorte: com ele,
+ * "Recortar de novo" parte da foto inteira, não do recorte anterior. `scale` = original ÷ fonte.
+ */
+export async function exportOrig(img: HTMLImageElement): Promise<{ blob: Blob; scale: number }> {
+  const w0 = img.naturalWidth, h0 = img.naturalHeight;
+  const scale = Math.min(1, ORIG_MAX / Math.max(w0, h0));
+  const w = Math.max(1, Math.round(w0 * scale)), h = Math.max(1, Math.round(h0 * scale));
+  const type = (await webpSupported()) ? 'image/webp' : 'image/jpeg';
+  const b = await toBlob(draw(img, { sx: 0, sy: 0, sw: w0, sh: h0 }, w, h), type, 0.86);
+  if (!b) throw new Error('Não foi possível gerar a imagem.');
+  return { blob: b, scale: w / w0 };
+}
+
 /** Primeiro quadro de um GIF ou vídeo (para gerar a capa/pôster), com as medidas originais. */
 export async function firstFrame(file: File, kind: 'gif' | 'video'): Promise<{ frame: CanvasImageSource; w: number; h: number; url: string }> {
   const url = URL.createObjectURL(file);

@@ -188,3 +188,23 @@ img,video{-webkit-touch-callout:none;-webkit-user-drag:none}
 .emb-gate a{font-size:12px;font-weight:600;opacity:.75;color:inherit}
 .emb figcaption{font-size:12px;opacity:.7;text-align:center}
 .emb-ph{padding:18px;border-radius:20px;background:rgba(255,255,255,.08);font-size:13px;text-align:center;opacity:.8}
+
+/* ---------- mídia no corpo da matéria: tamanho e carrossel ---------- */
+.amedia{margin:0;display:flex;flex-direction:column;gap:6px;align-self:center;width:100%}
+.amedia.medium{width:78%}.amedia.small{width:56%}
+.amedia>figcaption{font-size:11px;font-weight:600;opacity:.7;text-align:right}
+.crsl{margin:0;display:flex;flex-direction:column;gap:8px;align-self:center;width:100%}
+.crsl.medium{width:78%}.crsl.small{width:56%}
+.crsl-box{position:relative}
+.crsl-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;border-radius:20px;outline-offset:3px}
+.crsl-slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex}
+.crsl-count{position:absolute;top:12px;right:12px;z-index:6;font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;background:rgba(18,16,20,.55);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.crsl-arrow{position:absolute;top:50%;z-index:6;width:38px;height:38px;margin-top:-19px;border-radius:50%;border:0;display:none;align-items:center;justify-content:center;font-size:26px;line-height:1;padding-bottom:3px;cursor:pointer;background:rgba(255,255,255,.88);color:#121014;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.crsl-arrow.prev{left:10px}.crsl-arrow.next{right:10px}
+@media (hover:hover) and (pointer:fine){.crsl-box:hover .crsl-arrow,.crsl-arrow:focus-visible{display:flex}}
+.crsl-dots{display:flex;justify-content:center;gap:6px}
+.crsl-dots>button{width:6px;height:6px;padding:0;border:0;border-radius:99px;background:currentColor;opacity:.3;cursor:pointer;transition:width .2s,opacity .2s}
+.crsl-dots>button.on{width:18px;opacity:.9}
+.crsl-cap{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:1.4}
+.crsl-cap>span:first-child{opacity:.85}
+.crsl-credit{font-size:11px;font-weight:600;opacity:.7;margin-left:auto;text-align:right;flex:none;max-width:50%}

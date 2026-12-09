@@ -75,8 +75,8 @@ function Strings({ label, list, onChange, min, max, add = '+ opção', placehold
   );
 }
 
-const Media_ = ({ slot, value, onChange, label, compact }: { slot: SlotKey; value: unknown; onChange: (v: MediaPick | Media) => void; label?: string; compact?: boolean }) => (
-  <MediaField slot={slot} label={label} compact={compact} value={value as Media}
+const Media_ = ({ slot, value, onChange, label, compact, ratio }: { slot: SlotKey; value: unknown; onChange: (v: MediaPick | Media) => void; label?: string; compact?: boolean; ratio?: [number, number] }) => (
+  <MediaField slot={slot} label={label} compact={compact} ratio={ratio} value={value as Media}
     onChange={(v) => onChange(v || ph('photo', ((value as Media)?.label) || ''))} />
 );
 
@@ -259,6 +259,57 @@ function EmbedFields({ v, base, set }: { v: Rec; base: Path; set: SetFn }) {
 
 const BLOCK_LABEL = Object.fromEntries(MATERIA_BLOCKS) as Record<BlockType, string>;
 
+const SIZE_OPTS = [['full', 'Largura inteira'], ['medium', 'Média'], ['small', 'Pequena']] as const;
+const CAROUSEL_RATIOS: [string, [number, number], string][] = [['4:5', [4, 5], 'Vertical 4:5'], ['1:1', [1, 1], 'Quadrada'], ['3:2', [3, 2], 'Horizontal 3:2'], ['16:9', [16, 9], 'Larga 16:9']];
+const CAROUSEL_MAX = 12;
+
+function SizeChips({ v, on }: { v: unknown; on: (x: string) => void }) {
+  const cur = typeof v === 'string' ? v : 'full';
+  return (
+    <div className="fl">
+      <span className="lbl">Tamanho no texto</span>
+      <div className="chips">
+        {SIZE_OPTS.map(([k, l]) => <button key={k} type="button" className={`chip${cur === k ? ' on' : ''}`} onClick={() => on(k)}>{l}</button>)}
+      </div>
+    </div>
+  );
+}
+
+/** Carrossel: proporção única para todas as fotos, tamanho, e a lista (até 12) com legenda. */
+function GalleryFields({ b, i, set }: { b: Rec; i: number; set: SetFn }) {
+  const items = arr(b.items);
+  const ratio = CAROUSEL_RATIOS.find((r) => r[0] === b.ratio) || CAROUSEL_RATIOS[0];
+  const base: Path = ['body', i];
+  return (
+    <>
+      <div className="fl">
+        <span className="lbl">Formato das fotos (todas iguais)</span>
+        <div className="chips">
+          {CAROUSEL_RATIOS.map(([k, , l]) => <button key={k} type="button" className={`chip${ratio[0] === k ? ' on' : ''}`} onClick={() => set([...base, 'ratio'], k)}>{l}</button>)}
+        </div>
+        {items.some((x) => (x.media as Media | undefined)?.src) && <span className="muted note">Fotos já enviadas em outro formato aparecem cortadas no centro; use “Recortar de novo” para ajustar.</span>}
+      </div>
+      <SizeChips v={b.size} on={(x) => set([...base, 'size'], x)} />
+      {items.map((it, j) => (
+        <div key={j} className="sub">
+          <div className="subhead">
+            <span className="lbl">Foto {j + 1}</span>
+            <Tools i={j} n={items.length} min={1} onMove={(to) => set([...base, 'items'], move(items, j, to))} onDel={() => set([...base, 'items'], without(items, j))} />
+          </div>
+          <Media_ slot="carousel" ratio={ratio[1]} value={it.media} onChange={(m) => set([...base, 'items', j, 'media'], m)} compact />
+          <Txt label="Legenda (opcional)" value={s(it.caption)} onChange={(x) => set([...base, 'items', j, 'caption'], x)} max={200} />
+        </div>
+      ))}
+      {items.length < CAROUSEL_MAX && (
+        <button type="button" className="btn" style={{ height: 34, alignSelf: 'flex-start' }}
+          onClick={() => set([...base, 'items'], [...items, { media: { kind: 'photo', label: `Foto ${items.length + 1}` }, caption: '' }])}>
+          + foto ({items.length}/{CAROUSEL_MAX})
+        </button>
+      )}
+    </>
+  );
+}
+
 function Materia({ d, set }: P) {
   const body = arr(d.data.body);
   return (
@@ -272,7 +323,13 @@ function Materia({ d, set }: P) {
           </div>
           {b.type === 'p' && <Txt label="Texto" value={s(b.text)} onChange={(x) => set(['body', i, 'text'], x)} area rows={4} />}
           {b.type === 'quote' && <Txt label="Citação" value={s(b.text)} onChange={(x) => set(['body', i, 'text'], x)} area rows={2} placeholder="“A frase que resume a matéria.”" />}
-          {b.type === 'media' && <Media_ slot="article" value={b.media} onChange={(m) => set(['body', i, 'media'], m)} />}
+          {b.type === 'media' && (
+            <>
+              <Media_ slot="article" value={b.media} onChange={(m) => set(['body', i, 'media'], m)} />
+              <SizeChips v={b.size} on={(x) => set(['body', i, 'size'], x)} />
+            </>
+          )}
+          {b.type === 'gallery' && <GalleryFields b={b} i={i} set={set} />}
           {b.type === 'embed' && <EmbedFields v={(b.embed as Rec) || {}} base={['body', i, 'embed']} set={set} />}
           {b.type === 'termometro' && (
             <div className="two3">

@@ -9,7 +9,7 @@ export function cfEnv(): Record<string, unknown> {
 }
 
 /** Limite de taxa por chave (IP). Sem binding (dev/teste): sempre libera. */
-export async function rateLimit(binding: 'RL_VOTE' | 'RL_LOGIN', key: string): Promise<boolean> {
+export async function rateLimit(binding: 'RL_VOTE' | 'RL_IP' | 'RL_NEW' | 'RL_LOGIN', key: string): Promise<boolean> {
   const rl = cfEnv()[binding] as RateLimiter | undefined;
   if (!rl) return true;
   try { return (await rl.limit({ key })).success; } catch { return true; }

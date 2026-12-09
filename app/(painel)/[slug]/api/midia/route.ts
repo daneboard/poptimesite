@@ -7,6 +7,9 @@ import { toneFromColor } from '@/lib/color';
 import { VIDEO_KEY_RE, VIDEO_MAX, type VideoUpload } from '@/lib/studio/video-upload';
 
 const MAX_FILE = 4 * 1024 * 1024;
+/** original guardado para recortar de novo (até 2400 px no lado maior) */
+const MAX_ORIG = 8 * 1024 * 1024;
+const RECT_RE = /^\d{1,5}(\.\d{1,2})?(,\d{1,5}(\.\d{1,2})?){3}$/;
 const THUMB_RE = /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/=]{1,6000}$/;
 const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
 
@@ -46,7 +49,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
 
   let form: FormData;
   try { form = await req.formData(); } catch { return NextResponse.json({ error: 'Envio inválido.' }, { status: 400 }); }
-  let meta: { width?: unknown; height?: unknown; color?: unknown; thumb?: unknown; alt?: unknown; credit?: unknown; kind?: unknown; upload?: unknown; youtube?: unknown };
+  let meta: { width?: unknown; height?: unknown; color?: unknown; thumb?: unknown; alt?: unknown; credit?: unknown; kind?: unknown; upload?: unknown; youtube?: unknown; rect?: unknown };
   try { meta = JSON.parse(String(form.get('meta') || '{}')); } catch { return NextResponse.json({ error: 'Envio inválido.' }, { status: 400 }); }
 
   const width = Number(meta.width), height = Number(meta.height);
@@ -95,6 +98,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     files.push({ w, ext, bytes });
   }
   if (!files.length) return NextResponse.json({ error: 'Nenhum arquivo.' }, { status: 400 });
+
+  // foto: o original (reduzido no navegador) + a área recortada, para "Recortar de novo"
+  let orig: { ext: 'webp' | 'jpg'; bytes: Uint8Array } | null = null;
+  const of = kind === 'photo' || kind === 'audio' ? form.get('orig') : null;
+  if (of && typeof of !== 'string' && of.size <= MAX_ORIG) {
+    const bytes = new Uint8Array(await of.arrayBuffer());
+    const ext = isWebp(bytes) ? 'webp' : isJpeg(bytes) ? 'jpg' : null;
+    if (ext) orig = { ext, bytes };
+  }
+  const rect = orig && typeof meta.rect === 'string' && RECT_RE.test(meta.rect) ? meta.rect : null;
   files.sort((a, b) => a.w - b.w);
   if (files[files.length - 1].w !== width) return NextResponse.json({ error: 'Tamanho inválido.' }, { status: 400 });
 
@@ -114,6 +127,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     const variants: Record<string, string> = { src: mediaUrl(largest) };
     if (webps.length > 1) variants.webp = webps.join(', ');
     if (youtube) { variants.youtube = youtube; variants.poster = variants.src; }
+    if (orig) {
+      const key = `${base}-orig.${orig.ext}`;
+      await bucket.put(key, orig.bytes, { httpMetadata: { contentType: orig.ext === 'webp' ? 'image/webp' : 'image/jpeg' } });
+      put.push(key);
+      variants.orig = mediaUrl(key);
+      if (rect) variants.rect = rect;
+    }
     if (video) {
       const obj = await bucket.resumeMultipartUpload(video.key, video.uploadId).complete(video.parts);
       put.push(video.key);
@@ -133,7 +153,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
       if (kind === 'audio') variants.audio = url;
     }
     variants.files = put.join(',');
-    const bytes = files.reduce((a, f) => a + f.bytes.length, 0) + (main?.bytes.length || 0) + videoBytes;
+    const bytes = files.reduce((a, f) => a + f.bytes.length, 0) + (main?.bytes.length || 0) + (orig?.bytes.length || 0) + videoBytes;
     const textColor = color ? toneFromColor(color).fg : null;
     const { error } = await t.sb.from('media').insert({
       id, kind, r2_key: base, variants, width, height, dominant_color: color, text_color: textColor,
@@ -141,7 +161,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     });
     if (error) throw new Error(error.message);
     const pick: MediaPick = {
-      $media: id, kind, src: variants.src, webp: variants.webp, video: variants.video, poster: variants.poster, audio: variants.audio, youtube: variants.youtube, w: width, h: height,
+      $media: id, kind, src: variants.src, webp: variants.webp, video: variants.video, poster: variants.poster, audio: variants.audio, youtube: variants.youtube, orig: variants.orig, rect: variants.rect, w: width, h: height,
       color: color || undefined, thumb: thumb || undefined, alt, credit: credit || undefined,
     };
     return NextResponse.json(pick);

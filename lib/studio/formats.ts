@@ -91,13 +91,14 @@ export function guidePage(id: string, type: GuidePageType, tone: ToneKey = 'grap
   }
 }
 
-export type BlockType = 'p' | 'media' | 'embed' | 'quote' | 'termometro' | 'ad';
-export const MATERIA_BLOCKS: [BlockType, string][] = [['p', 'Texto'], ['media', 'Mídia'], ['embed', 'Post de rede social'], ['quote', 'Citação'], ['termometro', 'Termômetro POP'], ['ad', 'Publicidade']];
+export type BlockType = 'p' | 'media' | 'gallery' | 'embed' | 'quote' | 'termometro' | 'ad';
+export const MATERIA_BLOCKS: [BlockType, string][] = [['p', 'Texto'], ['media', 'Mídia'], ['gallery', 'Carrossel de fotos'], ['embed', 'Post de rede social'], ['quote', 'Citação'], ['termometro', 'Termômetro POP'], ['ad', 'Publicidade']];
 
 export function materiaBlock(id: string, type: BlockType): Record<string, unknown> {
   switch (type) {
     case 'p': return { type, text: '' };
-    case 'media': return { type, media: ph('photo', 'Mídia no meio do texto') };
+    case 'media': return { type, media: ph('photo', 'Mídia no meio do texto'), size: 'full' };
+    case 'gallery': return { type, ratio: '4:5', size: 'full', items: [{ media: ph('photo', 'Foto 1'), caption: '' }, { media: ph('photo', 'Foto 2'), caption: '' }] };
     case 'embed': return { type, embed: { url: '', caption: '' } };
     case 'quote': return { type, text: '' };
     case 'termometro': return { type, poll: { key: pollKey(id), labels: TERMO_LABELS } };

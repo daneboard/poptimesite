@@ -3,8 +3,8 @@ import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { isAdminKey, painelHref } from '@/lib/painel/key';
 import { FeedPage } from '@/components/app/FeedPage';
 import { getContentBySlug, getFeedData, getRedirectSlug } from '@/lib/content/repo';
-import { contentJsonLd, JsonLd } from '@/lib/seo';
-import type { ContentCard, FeedData, Media } from '@/lib/content/types';
+import { contentJsonLd, coverOf, describe, JsonLd } from '@/lib/seo';
+import type { ContentCard, FeedData } from '@/lib/content/types';
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -24,17 +24,21 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const r = await find(slug);
   if (!r) return { title: 'Não encontrado', robots: { index: false } };
   const { item } = r;
-  const media = (item as { media?: Media }).media;
-  const img = media?.src || media?.poster;
+  const img = coverOf(item);
+  const description = describe(item);
+  const images = img ? [{ url: img, alt: item.title }] : [{ url: '/icon-512.png', width: 512, height: 512, alt: 'POPTime' }];
   return {
     title: { absolute: item.seoTitle || `${item.title} | POPTime` },
-    description: item.seoDescription,
-    alternates: { canonical: '/' + item.slug },
+    description,
+    keywords: item.keywords.length ? item.keywords : undefined,
+    alternates: { canonical: '/' + item.slug, types: { 'application/rss+xml': [{ url: '/feed.xml', title: 'POPTime' }] } },
     openGraph: {
-      type: 'article', title: item.title, description: item.seoDescription, url: '/' + item.slug,
-      publishedTime: item.publishedAt, authors: item.authors.map((a) => a.name),
-      images: img ? [{ url: img }] : [{ url: '/icon-512.png', width: 512, height: 512 }],
+      type: 'article', title: item.title, description, url: '/' + item.slug,
+      publishedTime: item.publishedAt, modifiedTime: item.updatedAt || item.publishedAt,
+      authors: item.authors.map((a) => a.name), section: item.kicker || undefined, tags: item.keywords,
+      images,
     },
+    twitter: { card: 'summary_large_image', title: item.title, description, images: images.map((i) => i.url) },
   };
 }
 

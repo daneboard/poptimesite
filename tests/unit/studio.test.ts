@@ -8,7 +8,7 @@ const pick = (id: string, credit?: string) => ({ $media: id, kind: 'photo' as co
 
 describe('Studio', () => {
   it('recomenda o tamanho do upload pela proporção do espaço', () => {
-    expect(recommendedSize(SLOTS.cover)).toBe('1080×1350 px');
+    expect(recommendedSize(SLOTS.cover)).toBe('1440×1800 px');
     expect(recommendedSize(SLOTS.versus)).toBe('480×1200 px');
     expect(recommendedSize(SLOTS.article, null)).toBe('1080 px de largura');
   });

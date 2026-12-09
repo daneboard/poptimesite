@@ -14,7 +14,8 @@ export async function POST(req: NextRequest) {
   if (!b.id || !UUID.test(b.id) || !PLACEMENTS.has(b.placement || '') || (b.type !== 'imp' && b.type !== 'click')) {
     return new Response(null, { status: 204 });
   }
-  if (!(await rateLimit('RL_VOTE', 'ad:' + (clientIp(req) || '')))) return new Response(null, { status: 204 });
+  // teto folgado por IP: no celular, muita gente divide o mesmo IP (CGNAT)
+  if (!(await rateLimit('RL_IP', 'ad:' + (clientIp(req) || '')))) return new Response(null, { status: 204 });
   if (publicFromDb()) await db().rpc('track_ad', { p_campaign: b.id, p_placement: b.placement, p_type: b.type });
   return new Response(null, { status: 204 });
 }

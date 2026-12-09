@@ -76,6 +76,8 @@ interface CardBase {
   keywords: string[];
   authors: Author[];
   publishedAt: string;
+  /** última edição (buscadores: dateModified) */
+  updatedAt?: string;
   seoTitle?: string;
   seoDescription?: string;
 }
@@ -93,9 +95,20 @@ export type GuidePage =
   | { type: 'truefalse'; tone: Tone; media: Media; label: string; title: string; poll: PollRef; answer?: 0 | 1 | null; explain?: string }
   | { type: 'embed'; tone: Tone; label: string; title: string; embed: Embed };
 
+export type MediaSize = 'full' | 'medium' | 'small';
+
+/** Conteúdo publicado para índices (sitemap, RSS, llms.txt). */
+export interface IndexItem {
+  slug: string; format: Format; title: string; kicker: string;
+  description?: string; publishedAt: string; updatedAt?: string; image?: string;
+}
+
 export type ArticleBlock =
   | { type: 'p'; text: string }
-  | { type: 'media'; media: Media; height?: number }
+  /** `size`: largura no texto (inteira, média, pequena); a altura segue o recorte */
+  | { type: 'media'; media: Media; height?: number; size?: MediaSize }
+  /** carrossel de fotos: todas na mesma proporção (`ratio` "4:5", "1:1", "3:2" ou "16:9") */
+  | { type: 'gallery'; items: { media: Media; caption?: string }[]; ratio?: string; size?: MediaSize }
   | { type: 'quote'; text: string }
   | { type: 'termometro'; poll: PollRef }
   | { type: 'embed'; embed: Embed }

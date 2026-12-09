@@ -98,3 +98,24 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f restore.sql
 4. **Search Console** (manual): verificar a propriedade por DNS e enviar `https://<domínio>/sitemap.xml`.
 5. Opcional: Zaraz no lugar do gtag (as chamadas `track()` não mudam), Cloudflare Access no painel,
    `media.<domínio>` para o R2 (e incluir na CSP em `next.config.ts`).
+6. **IAs**: zonas novas na Cloudflare vêm com "Block AI bots" / robots.txt gerenciado ligados. Em
+   Security → Bots (AI Crawl Control), deixar liberados pelo menos os robôs de busca das IAs
+   (OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot/Claude-User, Google-Extended se quiser
+   aparecer no Gemini). Senão o site some das respostas das IAs.
+7. Domínio novo = endereço novo para o Google: manter o workers.dev respondendo 301 para o domínio
+   (rota no Worker) por pelo menos 6 meses.
+
+## Capacidade (picos de acesso)
+
+Medido em dez/2026 (análise do Workers): CPU por pedido p50 8 ms, p90 92 ms, p99 258 ms; a home
+em cache gasta 9–19 ms com a instância aquecida e ~160 ms na primeira carga de cada instância.
+
+- **Plano Workers Paid obrigatório para pico.** No gratuito: 100 mil pedidos/dia e 10 ms de CPU por
+  pedido (pedidos acima disso caem com erro 1102; já aconteceu 75 vezes num dia normal). Cada visita
+  gera vários pedidos (página, dados, cada imagem em `/m/`), então 20 mil pessoas estouram o dia em minutos.
+- **workers.dev não tem CDN na frente.** Toda imagem passa pelo Worker e o `s-maxage` não vale. Com
+  domínio próprio: `media.<domínio>` direto no R2 (sai do Worker) e cache do CDN nas páginas.
+- **Votos**: contagens com cache de 3 s por instância (`lib/server/microcache.ts`); limite de 20 votos/min
+  por aparelho e teto de 600/min por IP (CGNAT das operadoras), 120/min por IP para aparelhos novos.
+- **Supabase Free**: aguenta algumas centenas de votos/s; para eventos grandes (BBB, premiações),
+  subir para o Pro (sem pausa, mais CPU e conexões) uns dias antes.
