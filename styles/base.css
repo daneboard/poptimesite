@@ -160,3 +160,25 @@ body{overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-a
   background:linear-gradient(to bottom,#45414C,#2E2B34);color:#FFFFFF;font-size:11px;font-weight:700;letter-spacing:.3px;line-height:1;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(0,0,0,.25),0 2px 0 #141217,0 3px 8px rgba(0,0,0,.35);transform:translateY(-1px)}
 .kbd.wide{min-width:44px;text-transform:lowercase}
+
+/* ---------- verdadeiro ou falso (guide) ---------- */
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tf-btn{min-height:58px;border:0;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:700;background:var(--soft);color:inherit}
+.tf-btn:disabled{opacity:.6}
+.tf-out{display:flex;flex-direction:column;gap:8px}
+.tf-verdict{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800}
+.tf-verdict>svg{width:28px;height:28px;padding:5px;border-radius:14px;background:var(--fg);color:var(--tone)}
+.tf-why{margin:0;font-size:14px;line-height:1.5;opacity:.85}
+
+/* ---------- post de rede social por link ---------- */
+.emb{margin:0 auto;width:100%;display:flex;flex-direction:column;gap:6px}
+.emb-box{position:relative;width:100%;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.08)}
+.emb-box.on{background:transparent}
+.emb-box>iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;color-scheme:normal}
+.emb-gate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center;font-size:13px;line-height:1.4}
+.emb-gate b{font-size:16px}
+.emb-gate span{opacity:.75;max-width:280px}
+.emb-gate .btn{height:40px;padding:0 18px;background:var(--fg);color:var(--tone)}
+.emb-gate a{font-size:12px;font-weight:600;opacity:.75;color:inherit}
+.emb figcaption{font-size:12px;opacity:.7;text-align:center}
+.emb-ph{padding:18px;border-radius:20px;background:rgba(255,255,255,.08);font-size:13px;text-align:center;opacity:.8}

@@ -31,3 +31,11 @@
 .snd:active{transform:translate(-50%,-50%) scale(.97)!important}
 /* com degradê a mídia não tem borda própria (o contorno do card já existe): sem linha reta na base */
 :is(.fade:not(.round),.blend .fade)::after{display:none}
+
+/* YouTube dentro da mídia: miniatura + "Assistir"; no toque, o player cobre a mídia (sem degradê) */
+.yt-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;height:44px;padding:0 18px 0 6px;border:0;border-radius:22px;display:inline-flex;align-items:center;gap:8px;
+  background:rgba(11,11,11,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);color:#FFFFFF;font-size:14px;font-weight:700;cursor:pointer}
+.yt-play:active{transform:translate(-50%,-50%) scale(.97)!important}
+.yt-ic{width:32px;height:32px;border-radius:16px;background:#FF0033;display:flex;align-items:center;justify-content:center}
+.yt-frame{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:7;background:#000}
+.media[data-yt]::before,.media[data-yt]>.badge,.media[data-yt]>.credit{display:none}

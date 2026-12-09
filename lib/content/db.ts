@@ -29,7 +29,7 @@ const toMedia = (r: MediaRow | undefined, fallback?: Partial<Media>): Media =>
     ? {
         kind: r.kind, alt: r.alt, credit: r.credit || undefined, w: r.width || undefined, h: r.height || undefined,
         avif: r.variants.avif, webp: r.variants.webp, src: r.variants.src, video: r.variants.video,
-        poster: r.variants.poster, audio: r.variants.audio, color: r.dominant_color || undefined, thumb: r.thumb || undefined,
+        poster: r.variants.poster, audio: r.variants.audio, youtube: r.variants.youtube, color: r.dominant_color || undefined, thumb: r.thumb || undefined,
       }
     : { kind: 'photo', label: '', ...fallback };
 

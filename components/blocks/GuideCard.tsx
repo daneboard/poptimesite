@@ -5,6 +5,8 @@ import { PollOptions } from './PollOptions';
 import { Reactions } from './Reactions';
 import { AdSlot } from './AdSlot';
 import { ShareButton } from './Islands';
+import { TrueFalse } from './TrueFalse';
+import { EmbedFrame } from './EmbedFrame';
 
 const col = (gap: number) => ({ display: 'flex', flexDirection: 'column', gap }) as const;
 
@@ -67,6 +69,31 @@ function Page({ p, it, first, priority }: { p: GuidePage; it: GuideCard; first: 
             <span className="kick" style={{ opacity: 0.7 }}>{p.label}</span>
             <h3 className="H" style={{ fontSize: 30 }}>{p.title}</h3>
             <PollOptions poll={p.poll} />
+          </div>
+        </section>
+      );
+    case 'truefalse':
+      return (
+        <section className="page" style={{ gap: 10 }}>
+          <MediaBox media={p.media} className="round fade" style={{ flex: 1, minHeight: 140 }} />
+          <div className="sb" style={{ padding: '0 6px', overflowY: 'auto', minHeight: 0, flex: 'none', maxHeight: '62%', ...col(10) }}>
+            <span className="kick" style={{ opacity: 0.7 }}>{p.label || 'Verdadeiro ou falso?'}</span>
+            <h3 className="H" style={{ fontSize: 30 }}>{p.title}</h3>
+            <TrueFalse poll={p.poll} answer={p.answer} explain={p.explain} />
+          </div>
+        </section>
+      );
+    case 'embed':
+      return (
+        <section className="page" style={{ gap: 10 }}>
+          {(p.label || p.title) && (
+            <div style={{ padding: '0 6px', ...col(6) }}>
+              {p.label && <span className="kick" style={{ opacity: 0.7 }}>{p.label}</span>}
+              {p.title && <h3 className="H" style={{ fontSize: 28 }}>{p.title}</h3>}
+            </div>
+          )}
+          <div className="sb" style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+            <EmbedFrame embed={p.embed} preview={it.id.startsWith('previa-')} />
           </div>
         </section>
       );
