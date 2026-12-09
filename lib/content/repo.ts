@@ -5,7 +5,7 @@ import { publicFromDb } from '@/lib/env';
 import { assembleFeed } from './feed';
 import { SEED_FEED, SEED_FEED_AD, SEED_ITEMS } from './seed';
 import type { ContentCard, FeedData } from './types';
-import { loadFeedFromDb } from './db';
+import { listPublishedFromDb, loadFeedFromDb } from './db';
 
 /**
  * Edição atual do feed. Com Supabase: lê do banco (em cache, invalidado pelas tags
@@ -22,6 +22,31 @@ export const getFeedData = unstable_cache(
   },
   ['feed-v2'], // troque ao mudar o formato ou a fonte dos dados (o cache do R2 sobrevive ao deploy)
   { tags: ['feed', 'settings'], revalidate: 3600 },
+);
+
+/**
+ * Um conteúdo publicado pelo slug, quando ele não está na edição atual (oculto da home
+ * ou mais antigo que os 40 da edição). Mesmo cache e mesmas tags do feed.
+ */
+export const getContentBySlug = (slug: string) =>
+  unstable_cache(
+    async (): Promise<ContentCard | null> => {
+      if (!publicFromDb() || !/^[a-z0-9-]{1,90}$/.test(slug)) return null;
+      const d = await loadFeedFromDb({ slug });
+      return (d.items.find((i) => i.format !== 'ad') as ContentCard | undefined) || null;
+    },
+    ['content-v1', slug],
+    { tags: ['feed', 'settings'], revalidate: 3600 },
+  )();
+
+/** Endereços de todos os conteúdos publicados (sitemap). */
+export const getPublishedSlugs = unstable_cache(
+  async (): Promise<{ slug: string; publishedAt?: string }[]> => {
+    if (publicFromDb()) return listPublishedFromDb();
+    return SEED_ITEMS.filter((i) => i.format !== 'ad').map((i) => ({ slug: (i as ContentCard).slug, publishedAt: (i as ContentCard).publishedAt }));
+  },
+  ['slugs-v1'],
+  { tags: ['feed'], revalidate: 3600 },
 );
 
 /**

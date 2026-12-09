@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { isAdminKey, painelHref } from '@/lib/painel/key';
 import { FeedPage } from '@/components/app/FeedPage';
-import { getFeedData } from '@/lib/content/repo';
+import { getContentBySlug, getFeedData } from '@/lib/content/repo';
 import { contentJsonLd, JsonLd } from '@/lib/seo';
 import type { ContentCard, FeedData, Media } from '@/lib/content/types';
 
@@ -15,7 +15,7 @@ type Params = { params: Promise<{ slug: string }> };
 
 async function find(slug: string): Promise<{ data: FeedData; item: ContentCard } | null> {
   const data = await getFeedData();
-  const item = data.items.find((i) => i.format !== 'ad' && i.slug === slug) as ContentCard | undefined;
+  const item = (data.items.find((i) => i.format !== 'ad' && i.slug === slug) as ContentCard | undefined) || (await getContentBySlug(slug));
   return item ? { data, item } : null;
 }
 
