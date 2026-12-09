@@ -16,6 +16,7 @@ export function FeedPage({ data, openId, initialCat, shared }: {
   const meta: SlotMeta[] = data.items.map((it) => ({
     id: it.id,
     slug: it.format === 'ad' ? undefined : it.slug,
+    title: it.format === 'ad' ? undefined : it.title,
     format: it.format,
     cats: it.format === 'ad' ? [] : it.cats,
     text: searchText(it),

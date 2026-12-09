@@ -5,7 +5,8 @@ import { stageColors, PRESETS, type Tone } from '@/lib/color';
 import { expandQuery, matches } from '@/lib/search';
 import type { AdCreative, AppSettings, PollRef, PopularItem } from '@/lib/content/types';
 import { initStore, refreshVoted, setConsent, useStore } from '@/lib/client/store';
-import { enableAnalytics, track } from '@/lib/client/analytics';
+import { denyAnalytics, enableAnalytics, track } from '@/lib/client/analytics';
+import { addDwell, countView } from '@/lib/client/views';
 import { MediaBox } from '@/components/base/Media';
 import { PollOptions } from '@/components/blocks/PollOptions';
 import { AdSlot } from '@/components/blocks/AdSlot';
@@ -16,6 +17,8 @@ import { onFeedWheel } from '@/lib/client/wheel';
 export interface SlotMeta {
   id: string;
   slug?: string;
+  /** título (pageview do conteúdo) */
+  title?: string;
   format: string;
   cats: string[];
   /** texto pesquisável (palavras-chave + título) */
@@ -177,7 +180,55 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
     refreshVoted(meta.flatMap((m) => m.pollKeys).concat(pinned ? [pinned.poll.key] : []));
   }, [ready, meta, pinned]);
 
-  useEffect(() => { if (consent === 'all') enableAnalytics(); }, [consent]);
+  useEffect(() => { if (consent === 'all') enableAnalytics(); else if (consent) denyAnalytics(); }, [consent]);
+
+  // ---------- pageviews: cada card é uma página ----------
+  // conta quando o card fica ≥50% na tela por 1 s (1 vez por sessão); soma o tempo na tela
+  const viewCtx = useRef({ visible, list: 'home', open: !!openId });
+  viewCtx.current = { visible, list: terms.length ? 'busca' : pills[chip]?.key || 'all', open: !!openId };
+  const byId = useMemo(() => new Map(meta.map((m) => [m.id, m])), [meta]);
+  const view = useCallback((id: string) => {
+    const m = byId.get(id);
+    if (!m || m.isAd || !m.slug) return;
+    const i = viewCtx.current.visible.indexOf(id);
+    countView({ id, slug: m.slug, title: m.title || '', format: m.format, position: i >= 0 ? i + 1 : undefined, list: viewCtx.current.list });
+  }, [byId]);
+  useEffect(() => {
+    const root = feedRef.current;
+    if (!root || !ready || openId) return;
+    const inView = new Set<string>();
+    const since = new Map<string, number>();
+    const timers = new Map<string, ReturnType<typeof setTimeout>>();
+    const start = (id: string) => {
+      if (since.has(id) || document.visibilityState !== 'visible') return;
+      since.set(id, performance.now());
+      timers.set(id, setTimeout(() => view(id), 1000));
+    };
+    const stop = (id: string) => {
+      const t0 = since.get(id);
+      if (t0 === undefined) return;
+      since.delete(id); clearTimeout(timers.get(id)); timers.delete(id);
+      addDwell(id, performance.now() - t0);
+    };
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const id = (e.target as HTMLElement).dataset.id;
+        if (!id || byId.get(id)?.isAd) continue;
+        if (e.isIntersecting && e.intersectionRatio >= 0.5) { inView.add(id); start(id); } else { inView.delete(id); stop(id); }
+      }
+    }, { root, threshold: [0, 0.5, 1] });
+    root.querySelectorAll<HTMLElement>('.slot[data-id]').forEach((el) => io.observe(el));
+    const onVis = () => { if (document.visibilityState === 'visible') inView.forEach(start); else [...since.keys()].forEach(stop); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { io.disconnect(); document.removeEventListener('visibilitychange', onVis); [...since.keys()].forEach(stop); };
+  }, [ready, openId, byId, view]);
+  // matéria aberta (pelo card, pela busca, pelos populares ou por link direto): mesma página do card
+  useEffect(() => {
+    if (!ready || !openId) return;
+    view(openId);
+    const t0 = performance.now();
+    return () => addDwell(openId, performance.now() - t0);
+  }, [ready, openId, view]);
 
   // ---------- rolagem do feed ----------
   const onScroll = useCallback(() => {
@@ -192,7 +243,6 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
       if (i > 0) knows.current = true;
       setDir(d);
       setActive((prev) => {
-        if (prev !== i) track('card_view', { position: i + 1, format: meta.find((m) => m.id === visible[i])?.format });
         return i;
       });
       setIdle(false);

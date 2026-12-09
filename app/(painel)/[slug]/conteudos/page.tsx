@@ -45,6 +45,20 @@ export default async function Conteudos({ params, searchParams }: {
   const { data, error } = await query;
   const rows = (data || []) as unknown as Row[];
 
+  // pageviews (cada card visto = 1, por sessão do leitor): 7 dias, total e tempo médio na tela
+  const week = new Date(Date.now() - 6 * 86_400_000).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const ids = rows.filter((r) => r.published_at).map((r) => r.id);
+  const pvQ = ids.length ? await sb.from('content_views').select('content_id,day,views,ms').in('content_id', ids) : { data: [], error: null };
+  const pv = new Map<string, { d7: number; all: number; ms: number }>();
+  for (const x of (pvQ.data || []) as { content_id: string; day: string; views: number; ms: number }[]) {
+    const o = pv.get(x.content_id) || { d7: 0, all: 0, ms: 0 };
+    o.all += Number(x.views); o.ms += Number(x.ms);
+    if (x.day >= week) o.d7 += Number(x.views);
+    pv.set(x.content_id, o);
+  }
+  const num = (n: number) => n.toLocaleString('pt-BR');
+  const secs = (o?: { all: number; ms: number }) => (o && o.all ? `${Math.round(o.ms / o.all / 1000)} s` : '—');
+
   const href = (o: { f?: string; s?: string }) => {
     const p = new URLSearchParams();
     const nf = o.f ?? f, ns = o.s ?? st;
@@ -82,7 +96,7 @@ export default async function Conteudos({ params, searchParams }: {
         {error && <div className="err" role="alert">Não foi possível carregar os conteúdos.</div>}
         <div style={{ overflowX: 'auto' }}>
           <table className="tbl">
-            <thead><tr><th>Título</th><th>Formato</th><th>Autor</th><th>Status</th><th>Atualizado</th><th /></tr></thead>
+            <thead><tr><th>Título</th><th>Formato</th><th>Autor</th><th>Status</th><th title="Cada card visto (50% da tela por 1 s) conta 1, uma vez por sessão do leitor">Pageviews · 7 dias</th><th>Total</th><th title="Tempo médio na tela por pageview (card + matéria aberta)">Tempo médio</th><th>Atualizado</th><th /></tr></thead>
             <tbody>
               {rows.map((r) => {
                 const s = ST[r.status] || ST.draft;
@@ -93,20 +107,23 @@ export default async function Conteudos({ params, searchParams }: {
                     <td><span className="tag" style={{ background: '#ECE9E6', color: '#121014' }}>{FORMAT[r.format]?.label || r.format}</span></td>
                     <td>{authors || <span className="muted">—</span>}</td>
                     <td><span className="tag" style={{ background: s[1], color: s[2] }}>{s[0]}</span></td>
+                    <td style={{ fontVariantNumeric: 'tabular-nums' }}>{pvQ.error || !r.published_at ? <span className="muted">—</span> : num(pv.get(r.id)?.d7 || 0)}</td>
+                    <td style={{ fontVariantNumeric: 'tabular-nums' }} className="muted">{pvQ.error || !r.published_at ? '—' : num(pv.get(r.id)?.all || 0)}</td>
+                    <td className="muted">{pvQ.error ? '—' : secs(pv.get(r.id))}</td>
                     <td className="muted">{r.status === 'scheduled' ? 'para ' + when(r.publish_at) : when(r.updated_at)}</td>
                     <td style={{ textAlign: 'right' }}><Link href={painelHref(k, `studio/${r.id}`)} className="btn soft" style={{ height: 32, fontSize: 12 }}>Editar</Link></td>
                   </tr>
                 );
               })}
               {!rows.length && !error && (
-                <tr><td colSpan={6} className="muted" style={{ textAlign: 'center', padding: '28px 10px' }}>
+                <tr><td colSpan={9} className="muted" style={{ textAlign: 'center', padding: '28px 10px' }}>
                   {q || f || st ? 'Nada encontrado com esses filtros.' : 'Nenhum conteúdo ainda. Comece em “+ Novo conteúdo”.'}
                 </td></tr>
               )}
             </tbody>
           </table>
         </div>
-        <p className="muted" style={{ margin: 0, fontSize: 12 }}>Cada formato abre no Studio com o mesmo modelo de blocos (card de feed, guide ou matéria).</p>
+        <p className="muted" style={{ margin: 0, fontSize: 12 }}>Pageview: cada card visto (50% da tela por 1 s) conta 1, uma vez por sessão do leitor; abrir a matéria do card não conta de novo. Conta todos os leitores, sem cookie. Cada formato abre no Studio com o mesmo modelo de blocos (card de feed, guide ou matéria).</p>
       </section>
     </Shell>
   );
