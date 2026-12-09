@@ -36,6 +36,8 @@ interface Props {
   placeholder?: ReactNode;
   /** vídeo de capa: controle de som ("toque para ativar o som") */
   sound?: boolean;
+  /** miniatura parada (ex.: populares): só a imagem, sem vídeo, play, áudio ou YouTube */
+  still?: boolean;
 }
 
 /**
@@ -45,12 +47,12 @@ interface Props {
  */
 export function MediaBox({
   media, className = '', style, badge = true, badgeStyle, play, credit = true,
-  sizes = '(min-width: 1150px) 480px, 100vw', priority = false, placeholder, sound,
+  sizes = '(min-width: 1150px) 480px, 100vw', priority = false, placeholder, sound, still,
 }: Props) {
   const kind = media?.kind || 'photo';
   const b = badge && BADGE[kind];
-  const showPlay = play ?? kind === 'video';
-  const hasVideo = !!media?.video;
+  const showPlay = !still && (play ?? kind === 'video');
+  const hasVideo = !still && !!media?.video;
   const hasImage = !!(media?.src || media?.avif || media?.webp);
   const bg = media?.thumb ? { backgroundImage: `url(${media.thumb})`, backgroundSize: 'cover' } : null;
   return (
@@ -62,7 +64,7 @@ export function MediaBox({
           {media!.avif && <source type="image/avif" srcSet={media!.avif} sizes={sizes} />}
           {media!.webp && <source type="image/webp" srcSet={media!.webp} sizes={sizes} />}
           <img
-            src={media!.src}
+            src={still && media!.poster ? media!.poster : media!.src}
             alt={media!.alt || ''}
             width={media!.w}
             height={media!.h}
@@ -80,7 +82,7 @@ export function MediaBox({
       {b && (
         <span className={'badge ' + b[0]} role="img" aria-label={typeof badge === 'string' ? badge : b[1]} style={badgeStyle} />
       )}
-      {media?.youtube ? <YouTubePlay id={media.youtube} label={media.alt || ''} />
+      {still ? null : media?.youtube ? <YouTubePlay id={media.youtube} label={media.alt || ''} />
         : media?.audio ? <AudioPlay src={media.audio} label={media.alt || 'a prévia em áudio'} /> : showPlay && <PlayIcon />}
       {credit && media?.credit ? <span className="credit">{media.credit}</span> : null}
       {!hasVideo && !hasImage ? (placeholder ?? media?.label ?? null) : null}

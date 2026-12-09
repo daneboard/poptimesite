@@ -262,7 +262,16 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
     );
   }, [siteUrl, say]);
 
+  // matéria fechada (depois de a capa gravar o ponto do vídeo): o card retoma
+  const wasOpen = useRef(!!openId);
+  useEffect(() => {
+    if (wasOpen.current && !openId) window.dispatchEvent(new CustomEvent('poptime-article', { detail: false }));
+    wasOpen.current = !!openId;
+  }, [openId]);
+
   const openArticle = useCallback((id: string) => {
+    // antes de montar a matéria: o vídeo do card pausa e guarda o ponto/som (AutoVideo)
+    window.dispatchEvent(new CustomEvent('poptime-article', { detail: true }));
     setOpenId(id); setIdle(false);
     track('article_open', { id });
     const a = articles[id];
@@ -440,7 +449,7 @@ export function PopApp({ meta, settings, popular, pinned, sideAd, children, arti
                 {popular.map((p, i) => (
                   <button key={p.id} type="button" onClick={() => go(p.id)} className="poprow">
                     <span className="H" style={{ fontSize: 28, width: 20, opacity: 0.6 }}>{i + 1}</span>
-                    <MediaBox media={p.media} badge={false} credit={false} sizes="52px" placeholder="" style={{ width: 52, height: 52, borderRadius: 12, fontSize: 8 }} />
+                    <MediaBox media={p.media} still badge={false} credit={false} sizes="52px" placeholder="" style={{ width: 52, height: 52, borderRadius: 12, fontSize: 8 }} />
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <span style={{ display: 'block', fontSize: 11, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase', opacity: 0.6 }}>{p.formatLabel}</span>
                       <span style={{ display: 'block', fontSize: 14, fontWeight: 600, lineHeight: 1.3 }}>{p.title}</span>

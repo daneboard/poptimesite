@@ -15,6 +15,13 @@ const SPEAKER_ON = (
  * Com `sound` (vídeo de capa): "Toque para ativar o som" no centro; depois, tocar no
  * vídeo liga/desliga o som. Só um vídeo com som por vez.
  */
+/**
+ * O mesmo vídeo no card da home e na capa da matéria aberta: ao abrir, o do card pausa e o
+ * da matéria segue do mesmo ponto, com o mesmo som; ao fechar, o card retoma de onde parou.
+ */
+const sync = new Map<string, { t: number; sound: boolean; at: number }>();
+const fresh = (src: string) => { const s = sync.get(src); return s && Date.now() - s.at < 30 * 60_000 ? s : undefined; };
+
 export function AutoVideo({ src, poster, label, sound, blur }: { src: string; poster?: string; label: string; sound?: boolean; blur?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -25,23 +32,60 @@ export function AutoVideo({ src, poster, label, sound, blur }: { src: string; po
     const v = ref.current;
     if (!v) return;
     const box = v.parentElement;
+    const inArticle = !!v.closest('[data-article]');
+    let seen = false; // está na tela
+    let held = false; // card da home com a matéria aberta por cima
+    const save = () => { if (v.currentTime > 0) sync.set(src, { t: v.currentTime, sound: !v.muted, at: Date.now() }); };
+    const start = () => {
+      if (held || !seen) return;
+      v.play().then(() => box?.setAttribute('data-playing', '')).catch(() => {
+        // som sem gesto recente: o navegador recusa; segue mudo
+        if (!v.muted) { v.muted = true; setMuted(true); v.play().then(() => box?.setAttribute('data-playing', '')).catch(() => {}); }
+      });
+    };
+    // retoma o ponto e o som do outro lado (card ↔ matéria)
+    const adopt = () => {
+      const s = fresh(src);
+      if (!s) return;
+      const seek = () => { try { v.currentTime = s.t; } catch { /* */ } };
+      if (v.readyState >= 1) seek(); else v.addEventListener('loadedmetadata', seek, { once: true });
+      if (s.sound) { v.muted = false; setMuted(false); setFlash(Date.now()); window.dispatchEvent(new CustomEvent('poptime-sound', { detail: v })); }
+    };
+    if (inArticle) adopt();
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting && e.intersectionRatio >= 0.6) {
-          v.play().then(() => box?.setAttribute('data-playing', '')).catch(() => {});
-        } else {
-          v.pause();
-          box?.removeAttribute('data-playing');
-        }
+        seen = e.isIntersecting && e.intersectionRatio >= 0.6;
+        if (seen) start();
+        else { v.pause(); box?.removeAttribute('data-playing'); }
       },
       { threshold: [0, 0.6, 1] },
     );
     io.observe(v);
+    const article = (e: Event) => {
+      if (inArticle) return;
+      if ((e as CustomEvent<boolean>).detail) {
+        if (held) return;
+        held = true;
+        save();
+        v.pause();
+        box?.removeAttribute('data-playing');
+      } else if (held) {
+        held = false;
+        // a capa da matéria grava ao sair; espera o quadro seguinte
+        requestAnimationFrame(() => { adopt(); start(); });
+      }
+    };
+    window.addEventListener('poptime-article', article);
+    if (inArticle) v.addEventListener('timeupdate', save);
     // outro vídeo ganhou o som: este volta a ficar mudo
     const other = (e: Event) => { if ((e as CustomEvent).detail !== v) { v.muted = true; setMuted(true); setFlash(0); } };
     window.addEventListener('poptime-sound', other);
-    return () => { io.disconnect(); box?.removeAttribute('data-playing'); window.removeEventListener('poptime-sound', other); };
-  }, []);
+    return () => {
+      if (inArticle) { save(); v.removeEventListener('timeupdate', save); }
+      io.disconnect(); box?.removeAttribute('data-playing');
+      window.removeEventListener('poptime-sound', other); window.removeEventListener('poptime-article', article);
+    };
+  }, [src]);
 
   // desfoque da base (degradê): o vídeo é copiado, pequeno, num canvas desfocado com máscara.
   // (backdrop-filter com máscara vira um retângulo cortado no Safari)
