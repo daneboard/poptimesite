@@ -9,6 +9,7 @@ import { exportCrop, firstFrame, loadImage, type Rect } from './crop';
 import { youtubeId } from '@/lib/embed';
 import { Gallery } from './Gallery';
 import { usePainel } from './ctx';
+import { actionFailed } from '../stale';
 import { VIDEO_MAX, type VideoUpload } from '@/lib/studio/video-upload';
 
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/avif';
@@ -207,7 +208,7 @@ export function MediaField({ slot, value, onChange, label, compact, ratio }: {
     onChange(next);
     return next;
   };
-  const persist = (next?: MediaPick) => { if (next) atualizarMidia(k, next.$media, next.alt || '', next.credit || '').then((r) => r.error && setError(r.error)); };
+  const persist = (next?: MediaPick) => { if (next) atualizarMidia(k, next.$media, next.alt || '', next.credit || '').then((r) => r.error && setError(r.error), () => setError(actionFailed())); };
 
   const ar = ratio ? `${ratio[0]} / ${ratio[1]}` : slot === 'article' && pick?.w && pick?.h ? `${pick.w} / ${pick.h}` : spec.ratio ? `${spec.ratio[0]} / ${spec.ratio[1]}` : pick?.w && pick?.h ? `${pick.w} / ${pick.h}` : '16 / 9';
   const formats = ['JPG, PNG ou WebP', rich.includes('gif') ? `GIF (até ${LIMIT.gif} MB)` : '', rich.includes('video') ? `vídeo MP4/WebM (até ${LIMIT.video} MB)` : '', rich.includes('audio') ? 'áudio com capa' : '', rich.includes('youtube') ? 'link do YouTube' : ''].filter(Boolean).join(' · ');

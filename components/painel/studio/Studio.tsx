@@ -8,6 +8,7 @@ import {
 } from '@/lib/studio/formats';
 import { MediaField } from '@/components/painel/media/MediaField';
 import { usePainel } from '@/components/painel/media/ctx';
+import { actionFailed, STALE_EVENT } from '@/components/painel/stale';
 import { criarAutor, salvarConteudo } from '@/app/(painel)/[slug]/studio/actions';
 import { FormatEditor, structure, Txt, type SetFn } from './editors';
 
@@ -85,15 +86,24 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
 
   // cópia automática no navegador enquanto há alteração não salva
   const savedOnce = useRef(false);
+  const writeNow = useRef<() => void>(() => {});
   const [recover, setRecover] = useState<LocalCopy | null>(null);
   useEffect(() => {
     // enquanto a pessoa não decide recuperar/descartar, a cópia antiga não é sobrescrita
-    if (!dirty || recover?.d.id === d.id) return;
+    if (!dirty || recover?.d.id === d.id) { writeNow.current = () => {}; return; }
     const write = () => { try { localStorage.setItem(LS + d.id, JSON.stringify({ d, at: Date.now(), isNew: isNew && !savedOnce.current })); } catch { /* sem espaço/privado */ } };
+    writeNow.current = write;
     const t = setTimeout(write, 500);
     window.addEventListener('pagehide', write);
     return () => { clearTimeout(t); window.removeEventListener('pagehide', write); };
   }, [d, dirty, isNew, recover]);
+  // grava na hora (sem esperar os 500 ms) se uma ação falhar ou se a tela sair/quebrar:
+  // assim nem a última alteração se perde
+  useEffect(() => {
+    const flush = () => writeNow.current();
+    window.addEventListener(STALE_EVENT, flush);
+    return () => { window.removeEventListener(STALE_EVENT, flush); flush(); };
+  }, []);
   useEffect(() => {
     try {
       let found: LocalCopy | null = null;
@@ -187,7 +197,8 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
 
   async function addAuthor() {
     if (!newAuthor?.trim()) { setNewAuthor(null); return; }
-    const r = await criarAutor(k, newAuthor);
+    let r: Awaited<ReturnType<typeof criarAutor>>;
+    try { r = await criarAutor(k, newAuthor); } catch { say(actionFailed()); return; }
     if (r.error || !r.author) { say(r.error || 'Erro'); return; }
     setAuthors((a) => [...a, r.author!].sort((x, y) => x.name.localeCompare(y.name)));
     patch({ authors: [...d.authors, r.author.id] });
