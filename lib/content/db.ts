@@ -1,7 +1,7 @@
 import 'server-only';
 import { db } from '@/lib/supabase/server';
 import { PRESETS, toneFromColor, type Tone, type ToneKey } from '@/lib/color';
-import { assembleFeed } from './feed';
+import { assembleFeed, orderFeed } from './feed';
 import { SEED_FEED } from './seed';
 import {
   FORMAT_LABEL, type AdCreative, type AppSettings, type Author, type ContentCard, type FeedData,
@@ -139,21 +139,10 @@ export async function loadFeedFromDb(): Promise<FeedData> {
       } as unknown as ContentCard;
     });
 
-  // ordem: posições manuais primeiro; guide do dia no topo; evita dois formatos iguais seguidos
-  const pos = (id: string) => (slots.get(id)?.position ?? Number.MAX_SAFE_INTEGER);
-  cards.sort((a, b) => pos(a.id) - pos(b.id));
-  if (sd.pinGuide !== false) {
-    const g = cards.findIndex((c) => c.format === 'guide' && pos(c.id) === Number.MAX_SAFE_INTEGER);
-    if (g > 0 && !cards.some((c) => pos(c.id) === 0)) cards = [cards[g], ...cards.slice(0, g), ...cards.slice(g + 1)];
-  }
-  if (sd.mixFormats !== false) {
-    for (let i = 1; i < cards.length - 1; i++) {
-      if (cards[i].format === cards[i - 1].format && pos(cards[i].id) === Number.MAX_SAFE_INTEGER) {
-        const j = cards.findIndex((c, k) => k > i && c.format !== cards[i - 1].format && pos(c.id) === Number.MAX_SAFE_INTEGER);
-        if (j > 0) [cards[i], cards[j]] = [cards[j], cards[i]];
-      }
-    }
-  }
+  // ordem: posições fixadas no admin + regras do feed (guide do dia no topo, alternar formatos)
+  const fixed = new Map<string, number>();
+  for (const [id, sl] of slots) if (typeof sl.position === 'number') fixed.set(id, sl.position as number);
+  cards = orderFeed(cards, fixed, { pinGuide: sd.pinGuide !== false, mixFormats: sd.mixFormats !== false });
 
   // publicidade
   const placement = new Map((placementsQ.data || []).map((p) => [p.key as string, p]));

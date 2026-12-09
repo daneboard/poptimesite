@@ -2,18 +2,19 @@ import Link from 'next/link';
 import { painelHref } from '@/lib/painel/key';
 import type { Member } from '@/lib/painel/session';
 import { sair } from '@/app/(painel)/[slug]/actions';
+import { Toaster } from './admin/ui';
 
 /** Seções do admin (admin.dc.html, sem a Central BBB, que está pausada). `ready` = já funciona. */
 const SECTIONS: { id: string; label: string; ready?: boolean }[] = [
   { id: 'inicio', label: 'Visão geral', ready: true },
   { id: 'conteudos', label: 'Conteúdos', ready: true },
-  { id: 'feed', label: 'Home e feed' },
-  { id: 'enquetes', label: 'Enquetes e votos' },
-  { id: 'publicidade', label: 'Publicidade' },
-  { id: 'comunidade', label: 'Comunidade' },
-  { id: 'equipe', label: 'Autores e equipe' },
-  { id: 'seo', label: 'Busca e SEO' },
-  { id: 'configuracoes', label: 'Configurações' },
+  { id: 'feed', label: 'Home e feed', ready: true },
+  { id: 'enquetes', label: 'Enquetes e votos', ready: true },
+  { id: 'publicidade', label: 'Publicidade', ready: true },
+  { id: 'comunidade', label: 'Comunidade', ready: true },
+  { id: 'equipe', label: 'Autores e equipe', ready: true },
+  { id: 'seo', label: 'Busca e SEO', ready: true },
+  { id: 'configuracoes', label: 'Configurações', ready: true },
 ];
 
 const ROLE: Record<Member['role'], string> = { admin: 'Editor · admin', editor: 'Editor', colunista: 'Colunista' };
@@ -68,6 +69,7 @@ export function Shell({ k, member, current, crumb, title, actions, children }: {
           {actions}
         </div>
         {children}
+        <Toaster />
       </main>
     </div>
   );

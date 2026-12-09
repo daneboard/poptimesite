@@ -5,7 +5,8 @@
  */
 export type SlotKey =
   | 'cover' | 'album' | 'versus' | 'quiz' | 'quizResult' | 'thumb' | 'paredao' | 'radar'
-  | 'guideCover' | 'guideWide' | 'guideData' | 'guideTall' | 'article' | 'avatar';
+  | 'guideCover' | 'guideWide' | 'guideData' | 'guideTall' | 'article' | 'avatar'
+  | 'adFeed' | 'adMid' | 'adEnd' | 'adSide';
 
 export interface SlotSpec {
   /** onde aparece (texto para a equipe) */
@@ -33,6 +34,10 @@ export const SLOTS: Record<SlotKey, SlotSpec> = {
   guideTall: { where: 'Enquete/opinião do guide', ratio: [3, 5], widths: [720, 960] },
   article: { where: 'Mídia no meio da matéria', ratio: [16, 9], widths: [720, 1080], alt: [[16, 9], [4, 5], [1, 1], null] },
   avatar: { where: 'Foto do autor', ratio: [1, 1], widths: [160] },
+  adFeed: { where: 'Anúncio em tela cheia (feed e entre capítulos do guide)', ratio: [9, 16], widths: [720, 1080] },
+  adMid: { where: 'Anúncio no meio da matéria', ratio: [8, 3], widths: [720] },
+  adEnd: { where: 'Anúncio no fim da matéria', ratio: [4, 1], widths: [720] },
+  adSide: { where: 'Anúncio lateral do desktop', ratio: [6, 5], widths: [600] },
 };
 
 export const ratioText = (r: [number, number] | null) => (r ? `${r[0]}:${r[1]}` : 'livre');

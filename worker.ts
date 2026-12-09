@@ -35,6 +35,7 @@ export default {
         }
       } else if (controller.cron === '*/10 * * * *') {
         await rpc(env, 'detect_vote_spikes');
+        await rpc(env, 'refresh_popular');
       } else {
         await rpc(env, 'poll_results', { p_keys: [] }); // keepalive
       }
