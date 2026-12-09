@@ -1,6 +1,6 @@
 import { type NextRequest } from 'next/server';
 import { db } from '@/lib/supabase/server';
-import { hasSupabase } from '@/lib/env';
+import { publicFromDb } from '@/lib/env';
 import { clientIp, rateLimit, sameOrigin } from '@/lib/server/cf';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -15,6 +15,6 @@ export async function POST(req: NextRequest) {
     return new Response(null, { status: 204 });
   }
   if (!(await rateLimit('RL_VOTE', 'ad:' + (clientIp(req) || '')))) return new Response(null, { status: 204 });
-  if (hasSupabase()) await db().rpc('track_ad', { p_campaign: b.id, p_placement: b.placement, p_type: b.type });
+  if (publicFromDb()) await db().rpc('track_ad', { p_campaign: b.id, p_placement: b.placement, p_type: b.type });
   return new Response(null, { status: 204 });
 }

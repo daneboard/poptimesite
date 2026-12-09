@@ -459,4 +459,5 @@ Cada fase termina com um deploy no staging e uma verificação sua antes de segu
 | 6 Desktop | ✅ |
 | 7 Banco e API de votos | ✅ migrações aplicadas no Supabase (poptimesite-sp, São Paulo) + 34 testes de comportamento/RLS (`npm run test:db`). Auth: cadastro público desligado, senha ≥ 12, TOTP ligado |
 | Infra Cloudflare | ✅ R2 `poptime-cache` e `poptime-media`, D1 `poptime-tags` (tabela de tags criada). Site: `https://poptime.ayrtondanielcontato.workers.dev` |
-| 8+ Mídia, Studio, Admin | ⏳ (o Worker roda com os dados de exemplo até o Studio existir; aí entram os secrets `SUPABASE_*`) |
+| 9 Auth do painel | ✅ URL secreta (`/{ADMIN_PATH}`, 404 igual ao do site para qualquer outro valor), login com Turnstile + limite por IP, convite → senha (≥ 12) → Google Authenticator obrigatório, código nos logins seguintes, "sem acesso" para quem não está na equipe, sessão em cookie HttpOnly/Strict só no caminho do painel. Testado de ponta a ponta contra o Supabase |
+| 8, 10, 11 Mídia, Studio, seções do Admin | ⏳ O site público segue com os dados de exemplo (`CONTENT_SOURCE=seed`) até o Studio publicar; aí vira `db` |
