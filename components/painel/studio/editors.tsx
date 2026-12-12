@@ -411,13 +411,7 @@ function GuidePageFields({ p, i, set, id, rx }: { p: Rec; i: number; set: SetFn;
     case 'data': return (
       <>
         {labelTitle}
-        <div className="two3">
-          {arr<{ h: number; op: number }>(p.bars).map((bar, j) => (
-            <label key={j} className="fl"><span className="lbl">Barra {j + 1} · %</span>
-              <input className="in" type="number" min={0} max={100} value={bar.h} onChange={(e) => set([...b, 'bars', j, 'h'], Math.max(0, Math.min(100, Number(e.target.value) || 0)))} />
-            </label>
-          ))}
-        </div>
+        <DataBarsField bars={arr<Rec>(p.bars)} base={[...b, 'bars']} set={set} />
         <Txt label="Fonte" value={s(p.source)} onChange={(x) => set([...b, 'source'], x)} placeholder="Gráfico ilustrativo · fonte: …" />
         {media('guideData')}
       </>
@@ -570,4 +564,36 @@ export function structure(d: Draft): { t: string; items: { label: string; note?:
   if (d.format === 'guide') return { t: 'Páginas do guide', items: arr(d.data.pages).map((p, i) => ({ label: GUIDE_LABEL[p.type as GuidePageType], note: i === 0 ? 'destaque' : p.type === 'ad' ? 'automática' : '' })) };
   if (d.format === 'materia') return { t: 'Blocos da matéria', items: [{ label: 'Abertura com mídia', note: 'destaque' }, ...arr(d.data.body).map((b) => ({ label: BLOCK_LABEL[b.type as BlockType], note: b.type === 'ad' ? 'automática' : '' }))] };
   return { t: 'Estrutura', items: [{ label: 'Card único no feed', note: 'tudo em uma tela' }] };
+}
+
+const BARS_MAX = 8;
+/** Barras do capítulo de dados: nome, valor de 0 a 100 (%) e, se quiser, o texto que aparece no lugar do %. */
+function DataBarsField({ bars, base, set }: { bars: Rec[]; base: Path; set: SetFn }) {
+  // capítulo antigo (só colunas, sem nome): vira lista com nome ao editar
+  const list = bars.map((x) => ({ label: s(x.label), h: typeof x.h === 'number' ? x.h : 0, value: s(x.value) }));
+  const put = (l: typeof list) => set(base, l);
+  const num = (v: string) => { const n = Number(v.replace(',', '.')); return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n * 10) / 10)) : 0; };
+  return (
+    <div className="fl">
+      <span className="lbl">Barras · de 1 a {BARS_MAX} · valor de 0 a 100%</span>
+      {list.map((bar, j) => (
+        <div key={j} className="sub" style={{ gap: 8 }}>
+          <div className="subhead">
+            <span className="lbl">Barra {j + 1}</span>
+            <Tools i={j} n={list.length} min={1} onMove={(to) => put(move(list, j, to))} onDel={() => put(without(list, j))} />
+          </div>
+          <Txt label="Nome" value={bar.label} onChange={(x) => put(list.map((y, k) => (k === j ? { ...y, label: x } : y)))} placeholder="Meias felpudas (US$ 9,99 de US$ 20,99)" />
+          <div className="two">
+            <label className="fl"><span className="lbl">Valor · %</span>
+              <input className="in" inputMode="decimal" value={String(bar.h).replace('.', ',')} onChange={(e) => put(list.map((y, k) => (k === j ? { ...y, h: num(e.target.value) } : y)))} />
+            </label>
+            <Txt label="Texto do valor (opcional)" value={bar.value} onChange={(x) => put(list.map((y, k) => (k === j ? { ...y, value: x.slice(0, 16) } : y)))} placeholder={`${String(bar.h).replace('.', ',')}%`} />
+          </div>
+        </div>
+      ))}
+      {list.length < BARS_MAX && (
+        <button type="button" className="btn" style={{ alignSelf: 'flex-start', height: 34 }} onClick={() => put([...list, { label: '', h: 0, value: '' }])}>+ barra</button>
+      )}
+    </div>
+  );
 }

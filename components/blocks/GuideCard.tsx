@@ -42,6 +42,7 @@ function Page({ p, it, first, priority }: { p: GuidePage; it: GuideCard; first: 
         </section>
       );
     case 'data':
+      if (p.bars.some((b) => typeof b.label === 'string')) return <DataBars p={p} />;
       return (
         <section className="page">
           <MediaBox media={p.media} className="round fade" style={{ height: 190 }} />
@@ -140,5 +141,34 @@ export function GuideCardView({ it, priority }: { it: GuideCard; priority?: bool
     <GuideShell id={it.id} tones={it.pages.map((p) => p.tone)}>
       {it.pages.map((p, i) => <Page key={i} p={p} it={it} first={i === 0} priority={priority} />)}
     </GuideShell>
+  );
+}
+
+const pct = (h: number) => `${String(Math.round(h * 10) / 10).replace('.', ',')}%`;
+
+/** Capítulo de dados com barras nomeadas: lista horizontal (nome + valor + barra), cabe texto longo. */
+function DataBars({ p }: { p: Extract<GuidePage, { type: 'data' }> }) {
+  const bars = p.bars.filter((b) => b.label?.trim() || b.h > 0).slice(0, 8);
+  const max = Math.max(1, ...bars.map((b) => b.h));
+  const hasMedia = !!(p.media?.src || p.media?.video || p.media?.youtube);
+  return (
+    <section className="page">
+      {hasMedia && <MediaBox media={p.media} className="round fade" style={{ height: bars.length > 4 ? 110 : 150, flex: 'none' }} />}
+      <div className="sb" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '0 6px', ...col(10) }}>
+        <span className="kick" style={{ opacity: 0.7 }}>{p.label}</span>
+        <h3 className="H" style={{ fontSize: p.title.length > 44 ? 24 : p.title.length > 28 ? 28 : 32 }}>{p.title}</h3>
+        <ul className="gbars">
+          {bars.map((b, i) => (
+            <li key={i} className="gbar">
+              <div className="gbar-t"><span>{b.label}</span><b>{b.value?.trim() || pct(b.h)}</b></div>
+              <div className="gbar-track" role="img" aria-label={`${b.label}: ${b.value?.trim() || pct(b.h)}`}>
+                <i style={{ width: Math.max(0, Math.min(100, b.h)) + '%', opacity: 0.45 + 0.55 * (b.h / max) }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+        {p.source && <span style={{ fontSize: 11, lineHeight: 1.35, opacity: 0.7 }}>{p.source}</span>}
+      </div>
+    </section>
   );
 }

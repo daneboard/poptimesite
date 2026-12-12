@@ -91,7 +91,7 @@ export function guidePage(id: string, type: GuidePageType, tone: ToneKey = 'grap
   switch (type) {
     case 'cover': return { type, tone, media: ph('photo', 'Foto de capa'), chaptersLabel: '' };
     case 'text': return { type, tone, media: ph('photo', 'Foto do capítulo'), label: '', title: '', text: '', reactions: { key: pollKey(id), labels: [...rx] } };
-    case 'data': return { type, tone, media: ph('photo', 'Imagem do gráfico'), label: '', title: '', bars: [{ h: 30, op: 0.25 }, { h: 48, op: 0.45 }, { h: 72, op: 0.7 }, { h: 96, op: 1 }], source: '' };
+    case 'data': return { type, tone, media: ph('photo', 'Imagem do gráfico'), label: '', title: '', bars: [{ label: '', h: 0, value: '' }, { label: '', h: 0, value: '' }, { label: '', h: 0, value: '' }], source: '' };
     case 'ad': return { type, tone: 'graphite' };
     case 'poll': return { type, tone, media: ph('photo', 'Foto da enquete'), label: '', title: '', poll: { key: pollKey(id), labels: ['', ''] } };
     case 'truefalse': return { type, tone, media: ph('photo', 'Foto da afirmação'), label: '', title: '', poll: { key: pollKey(id), labels: TF_LABELS }, answer: null, explain: '' };

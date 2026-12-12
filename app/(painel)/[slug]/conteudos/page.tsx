@@ -4,6 +4,7 @@ import { requireStage } from '@/lib/painel/session';
 import { authClient } from '@/lib/painel/supabase';
 import { painelHref } from '@/lib/painel/key';
 import { FORMAT, FORMATS, isFormat } from '@/lib/studio/formats';
+import { LinkButtons } from '@/components/painel/LinkButtons';
 
 const ST: Record<string, [string, string, string]> = {
   published: ['Publicado', '#DCF2E6', '#0E5232'], scheduled: ['Agendado', '#121014', '#FFFFFF'],
@@ -20,7 +21,7 @@ function when(iso: string | null) {
 }
 
 interface Row {
-  id: string; title: string; format: keyof typeof FORMAT; status: string; updated_at: string; publish_at: string | null; published_at: string | null;
+  id: string; title: string; format: keyof typeof FORMAT; status: string; slug: string; updated_at: string; publish_at: string | null; published_at: string | null;
   content_authors: { position: number; authors: { name: string } | null }[];
 }
 
@@ -37,7 +38,7 @@ export default async function Conteudos({ params, searchParams }: {
 
   const sb = await authClient(k);
   let query = sb.from('contents')
-    .select('id,title,format,status,updated_at,publish_at,published_at,content_authors(position,authors(name))')
+    .select('id,title,format,status,slug,updated_at,publish_at,published_at,content_authors(position,authors(name))')
     .order('updated_at', { ascending: false }).limit(100);
   if (f) query = query.eq('format', f);
   if (st) query = query.eq('status', st);
@@ -111,7 +112,12 @@ export default async function Conteudos({ params, searchParams }: {
                     <td style={{ fontVariantNumeric: 'tabular-nums' }} className="muted">{pvQ.error || !r.published_at ? '—' : num(pv.get(r.id)?.all || 0)}</td>
                     <td className="muted">{pvQ.error ? '—' : secs(pv.get(r.id))}</td>
                     <td className="muted">{r.status === 'scheduled' ? 'para ' + when(r.publish_at) : when(r.updated_at)}</td>
-                    <td style={{ textAlign: 'right' }}><Link href={painelHref(k, `studio/${r.id}`)} className="btn soft" style={{ height: 32, fontSize: 12 }}>Editar</Link></td>
+                    <td style={{ textAlign: 'right' }}>
+                      <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+                        {r.status === 'published' && r.slug && <LinkButtons slug={r.slug} compact />}
+                        <Link href={painelHref(k, `studio/${r.id}`)} className="btn soft" style={{ height: 32, fontSize: 12 }}>Editar</Link>
+                      </span>
+                    </td>
                   </tr>
                 );
               })}
