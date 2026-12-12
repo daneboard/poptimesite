@@ -13,6 +13,7 @@ import { criarAutor, salvarConteudo } from '@/app/(painel)/[slug]/studio/actions
 import { FormatEditor, structure, Txt, type SetFn } from './editors';
 import { TonePicker } from './TonePicker';
 import { DEFAULT_PILLS } from '@/lib/painel/admin-shared';
+import { LinkButtons } from '@/components/painel/LinkButtons';
 
 type Rec = Record<string, unknown>;
 
@@ -257,6 +258,7 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
         </div>
         <div style={{ flex: 1 }} />
         <span className="muted" style={{ fontSize: 12 }} role="status">{dirty ? 'Alterações não salvas' : saved}</span>
+        {published && d.slug && <LinkButtons slug={d.slug} />}
         {/* no ar: um botão só, Atualizar (as mudanças entram no site); fora do ar: rascunho, agendar, publicar */}
         {!published && <button type="button" className="btn" onClick={() => save('draft')} disabled={busy}>Salvar rascunho</button>}
         {canPublish && !published && <button type="button" className="btn" disabled={busy} onClick={() => (tab === 'publish' && slot !== 'agora' ? save('schedule') : (setTab('publish'), say('Escolha o horário e toque em Agendar')))}>Agendar</button>}

@@ -1,6 +1,9 @@
 import type { RichNode } from '@/lib/rich';
 import type { Tone, ToneKey } from '@/lib/color';
 
+/** Barra do capítulo de dados: `h` = 0–100 (%); `label` = o que é; `value` = texto no lugar do % (ex.: "US$ 9,99"). */
+export interface DataBar { h: number; op?: number; label?: string; value?: string }
+
 export type Format =
   | 'guide' | 'enquete' | 'materia' | 'flash' | 'versus' | 'quiz' | 'ranking' | 'album' | 'paredao' | 'radar';
 /** Chave da editoria (pílula cadastrada em Home e feed). */
@@ -87,7 +90,8 @@ interface CardBase {
 export type GuidePage =
   | { type: 'cover'; tone: Tone; media: Media; chaptersLabel: string }
   | { type: 'text'; tone: Tone; media: Media; label: string; title: string; text: string; rich?: RichNode; reactions?: ReactionsRef }
-  | { type: 'data'; tone: Tone; media: Media; label: string; title: string; bars: { h: number; op: number }[]; source: string }
+  /** Capítulo de dados: barras com nome e valor (0–100%) viram lista horizontal; sem nome, colunas (antigo). */
+  | { type: 'data'; tone: Tone; media: Media; label: string; title: string; bars: DataBar[]; source: string }
   | { type: 'ad'; tone: Tone; creative?: AdCreative }
   | { type: 'poll'; tone: Tone; media: Media; label: string; title: string; poll: PollRef }
   | { type: 'versus'; tone: Tone; label: string; title: string; a: Side; b: Side; poll: PollRef }
