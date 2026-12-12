@@ -217,3 +217,16 @@ img,video{-webkit-touch-callout:none;-webkit-user-drag:none}
 .crsl-cap{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:1.4}
 .crsl-cap>span:first-child{opacity:.85}
 .crsl-credit{font-size:11px;font-weight:600;opacity:.7;margin-left:auto;text-align:right;flex:none;max-width:50%}
+
+/* ---------- texto rico do Studio (lib/rich.ts): parágrafos, intertítulos, listas, marcas ---------- */
+.rich{display:flex;flex-direction:column;gap:.85em}
+.rich>p,.rich li>p{margin:0}
+.rich h2,.rich h3{margin:.35em 0 0;font-family:'Thunder',var(--font-title),'Barlow Condensed',system-ui,sans-serif;font-weight:800;line-height:.95;text-transform:uppercase}
+.rich h2{font-size:1.75em}.rich h3{font-size:1.35em}
+.rich ul,.rich ol{margin:0;padding-left:1.35em;display:flex;flex-direction:column;gap:.4em}
+.rich ul{list-style:disc}.rich ol{list-style:decimal}
+.rich li::marker{font-weight:700}
+.rich li>ul,.rich li>ol{margin-top:.4em}
+.rich strong{font-weight:800}
+.rich mark{color:inherit;background:color-mix(in srgb,currentColor 20%,transparent);padding:0 .18em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.rich a{color:inherit;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:2px}

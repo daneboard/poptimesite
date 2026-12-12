@@ -62,7 +62,6 @@ export const FORMATS: [Format, FormatDef][] = [
 export const FORMAT: Record<Format, FormatDef> = Object.fromEntries(FORMATS) as Record<Format, FormatDef>;
 export const isFormat = (f: unknown): f is Format => typeof f === 'string' && f in FORMAT;
 
-export const CATS: [Category, string][] = [['alta', 'Em alta'], ['musica', 'Música'], ['realities', 'Realities'], ['cinema', 'Cinema'], ['internet', 'Internet']];
 export const REACTION_LABELS = ['Real demais', 'Hmm', 'Discordo'];
 /** Sugestões rápidas de reação (o editor pode escrever qualquer outra). */
 export const RX_SUGGEST = ['Real demais', 'Hmm', 'Discordo', 'Concordo', 'Amei', 'Hino', 'Flop', 'Ranço', 'Chorei', 'Socorro', '🔥', '😭', '💀', '👏'];
@@ -123,7 +122,8 @@ export function blank(id: string, format: Format, rx?: string[]): Record<string,
   const poll = (labels: string[]) => ({ key: pollKey(id), labels });
   switch (format) {
     case 'enquete': return { poll: poll(['', '', '']) };
-    case 'materia': return { body: [materiaBlock(id, 'p'), materiaBlock(id, 'media'), materiaBlock(id, 'p'), materiaBlock(id, 'ad'), materiaBlock(id, 'termometro')] };
+    // tela limpa: só uma caixa de texto; mídia, termômetro, anúncio etc. entram por "Adicionar bloco"
+    case 'materia': return { body: [materiaBlock(id, 'p')] };
     case 'flash': return { bullets: ['', '', ''] };
     case 'versus': return { a: { name: '', line: '', media: ph('photo', 'Foto A') }, b: { name: '', line: '', media: ph('photo', 'Foto B') }, poll: poll(['', '']) };
     case 'quiz': return {
@@ -135,7 +135,8 @@ export function blank(id: string, format: Format, rx?: string[]): Record<string,
     case 'album': return { scoreLabel: '', rating: { key: pollKey(id), rating: true } };
     case 'paredao': return { options: [0, 1, 2].map((i) => ({ name: '', media: ph('photo', 'Foto ' + 'ABC'[i]) })), poll: poll(['', '', '']), note: 'Toque na foto. Opinião de quem votou na POPTime, não o voto oficial.' };
     case 'radar': return { items: ['01 · Para ouvir', '02 · Para maratonar', '03 · A internet não esquece'].map((label) => ({ label, title: '', media: ph('photo', 'Capa') })) };
-    case 'guide': return { pages: [guidePage(id, 'cover', 'lilac', rx), guidePage(id, 'text', 'lemon', rx), guidePage(id, 'poll', 'coral', rx), guidePage(id, 'ad'), guidePage(id, 'community', 'sand', rx)] };
+    // tela limpa: capa + um capítulo de texto; enquete, público, anúncio etc. entram por "Adicionar página"
+    case 'guide': return { pages: [guidePage(id, 'cover', 'lilac', rx), guidePage(id, 'text', 'lemon', rx)] };
   }
 }
 

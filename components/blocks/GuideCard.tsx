@@ -7,6 +7,7 @@ import { AdSlot } from './AdSlot';
 import { ShareButton } from './Islands';
 import { TrueFalse } from './TrueFalse';
 import { EmbedFrame } from './EmbedFrame';
+import { RichText } from '@/components/base/RichText';
 
 const col = (gap: number) => ({ display: 'flex', flexDirection: 'column', gap }) as const;
 
@@ -35,7 +36,7 @@ function Page({ p, it, first, priority }: { p: GuidePage; it: GuideCard; first: 
           <div className="sb" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '0 6px', ...col(10) }}>
             <span className="kick" style={{ opacity: 0.7 }}>{p.label}</span>
             <h3 className="H" style={{ fontSize: 34 }}>{p.title}</h3>
-            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, opacity: 0.85 }}>{p.text}</p>
+            <RichText rich={p.rich} text={p.text} style={{ margin: 0, fontSize: 14, lineHeight: 1.55, opacity: 0.85 }} />
             {p.reactions && <Reactions r={p.reactions} />}
           </div>
         </section>

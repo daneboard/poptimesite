@@ -11,6 +11,7 @@ import {
 import { MediaField } from '@/components/painel/media/MediaField';
 import { parseEmbed } from '@/lib/embed';
 import { TonePicker } from './TonePicker';
+import { RichEditor } from './RichEditor';
 
 type Path = (string | number)[];
 export type SetFn = (path: Path, v: unknown) => void;
@@ -317,7 +318,10 @@ function Materia({ d, set }: P) {
             <span className="lbl">{i + 1} · {BLOCK_LABEL[b.type as BlockType]}</span>
             <Tools i={i} n={body.length} onMove={(to) => set(['body'], move(body, i, to))} onDel={() => set(['body'], without(body, i))} />
           </div>
-          {b.type === 'p' && <Txt label="Texto" value={s(b.text)} onChange={(x) => set(['body', i, 'text'], x)} area rows={4} />}
+          {b.type === 'p' && (
+            <RichEditor label="Texto" rich={b.rich} text={s(b.text)} minRows={5}
+              onChange={(r, t) => { set(['body', i, 'rich'], r); set(['body', i, 'text'], t); }} />
+          )}
           {b.type === 'quote' && <Txt label="Citação" value={s(b.text)} onChange={(x) => set(['body', i, 'text'], x)} area rows={2} placeholder="“A frase que resume a matéria.”" />}
           {b.type === 'media' && (
             <>
@@ -396,7 +400,14 @@ function GuidePageFields({ p, i, set, id, rx }: { p: Rec; i: number; set: SetFn;
   );
   switch (t) {
     case 'cover': return <>{media('guideCover', 'Capa do guide')}<p className="muted note">A contagem de capítulos aparece sozinha na capa.</p></>;
-    case 'text': return <>{labelTitle}<Txt label="Texto" value={s(p.text)} onChange={(x) => set([...b, 'text'], x)} area rows={3} />{media('guideWide')}{reactions}</>;
+    case 'text': return (
+      <>
+        {labelTitle}
+        <RichEditor label="Texto" rich={p.rich} text={s(p.text)} minRows={3}
+          onChange={(r, t) => { set([...b, 'rich'], r); set([...b, 'text'], t); }} />
+        {media('guideWide')}{reactions}
+      </>
+    );
     case 'data': return (
       <>
         {labelTitle}

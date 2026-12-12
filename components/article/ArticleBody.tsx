@@ -4,6 +4,7 @@ import { PollOptions } from '@/components/blocks/PollOptions';
 import { AdSlot } from '@/components/blocks/AdSlot';
 import { EmbedFrame } from '@/components/blocks/EmbedFrame';
 import { InlineVideo } from '@/components/base/InlineVideo';
+import { RichText } from '@/components/base/RichText';
 import { Carousel } from '@/components/blocks/Carousel';
 
 const RATIOS: Record<string, string> = { '4:5': '4 / 5', '1:1': '1 / 1', '3:2': '3 / 2', '16:9': '16 / 9' };
@@ -23,7 +24,7 @@ export function ArticleBody({ it, ads }: { it: MateriaCard; ads: { mid?: AdCreat
         <h1 className="H rise" style={{ fontSize: 50 }}>{it.title}</h1>
         {it.body.map((b, i) => {
           switch (b.type) {
-            case 'p': return <p key={i} className="p">{b.text}</p>;
+            case 'p': return <RichText key={i} className="p" rich={b.rich} text={b.text} />;
             case 'media': {
               const size = b.size || 'full';
               // YouTube no corpo: 16:9 com a miniatura; o player entra no toque

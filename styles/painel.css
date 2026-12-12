@@ -226,3 +226,30 @@
 .studio .tpick-custom input::-webkit-color-swatch-wrapper{padding:0}
 .studio .tpick-custom input::-webkit-color-swatch{border:0;border-radius:15px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
 .studio .tpick-note{margin:0;font-size:11px;line-height:1.4}
+
+/* editor de texto rico (Tiptap) */
+.studio .rte{background:#F4F3F1;border-radius:12px;overflow:visible;position:relative}
+.studio .sub .rte{background:#FFFFFF}
+.studio .rte:focus-within{box-shadow:inset 0 0 0 2px #121014}
+.studio .rte-bar{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:6px;border-bottom:1px solid rgba(18,16,20,.08);position:sticky;top:0;z-index:2;background:inherit;border-radius:12px 12px 0 0}
+.studio .rte-b{width:34px;height:34px;border:0;border-radius:9px;background:transparent;color:#121014;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.studio .rte-b:hover{background:rgba(18,16,20,.07)}
+.studio .rte-b.on{background:#121014;color:#FFFFFF}
+.studio .rte-t{font-family:'Thunder',var(--font-title),'Barlow Condensed',system-ui,sans-serif;font-size:21px;font-weight:800;line-height:1}
+.studio .rte-t.sm{font-size:15px}
+.studio .rte-sep{width:1px;height:20px;background:rgba(18,16,20,.14);margin:0 4px}
+.studio .rte-link{flex-basis:100%;display:flex;gap:6px;align-items:center;padding:6px 2px 2px}
+.studio .rte-link .in{height:36px;background:#F4F3F1;font-size:16px}
+.studio .rte-doc{min-height:var(--rte-min,120px);padding:12px 14px;font-size:16px;line-height:1.55;color:#121014;outline:none;display:flex;flex-direction:column;gap:.6em}
+.studio .rte-doc>*{margin:0}
+.studio .rte-doc p{margin:0}
+.studio .rte-doc h2,.studio .rte-doc h3{margin:.2em 0 0;font-family:'Thunder',var(--font-title),'Barlow Condensed',system-ui,sans-serif;font-weight:800;text-transform:uppercase;line-height:.95}
+.studio .rte-doc h2{font-size:28px}.studio .rte-doc h3{font-size:21px}
+.studio .rte-doc ul,.studio .rte-doc ol{margin:0;padding-left:1.4em}
+.studio .rte-doc ul{list-style:disc}.studio .rte-doc ol{list-style:decimal}
+.studio .rte-doc li+li{margin-top:.3em}
+.studio .rte-doc li>p{margin:0}
+.studio .rte-doc strong{font-weight:800}
+.studio .rte-doc mark{background:#FFE14D;color:inherit;padding:0 .15em;border-radius:3px}
+.studio .rte-doc a{color:#7A3BFF;text-decoration:underline}
+.studio .rte-doc p.is-editor-empty:first-child::before{content:attr(data-placeholder);float:left;height:0;pointer-events:none;color:rgba(18,16,20,.38)}

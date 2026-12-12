@@ -4,8 +4,7 @@ import { requireStage } from '@/lib/painel/session';
 import { authClient } from '@/lib/painel/supabase';
 import { can } from '@/lib/painel/admin';
 import { isHex, toneFromColor, type ToneKey } from '@/lib/color';
-import { pollInfo, type FeedSave, type PillCfg } from '@/lib/painel/admin-shared';
-import { SEED_FEED } from '@/lib/content/seed';
+import { pillsOf, pollInfo, type FeedSave } from '@/lib/painel/admin-shared';
 import type { Format } from '@/lib/content/types';
 
 /** Home e feed (admin.dc.html): ordem da edição, regras, cores, experiência do app, pílulas e coluna do desktop. */
@@ -56,7 +55,7 @@ export default async function Feed({ params }: { params: Promise<{ slug: string 
     colorMode: (['auto', 'preset', 'neutro'].includes(sd.colorMode as string) ? sd.colorMode : 'auto') as FeedSave['colorMode'],
     tintPercent: Number(sd.tintPercent ?? 30), hintSeconds: Number(sd.hintSeconds ?? 4),
     glass: sd.glass !== false, photoBlend: sd.photoBlend === true, toss: sd.toss !== false, desktopKeys: sd.desktopKeys !== false,
-    pills: (Array.isArray(sd.pills) ? sd.pills : SEED_FEED.settings.pills) as PillCfg[],
+    pills: pillsOf(sd),
     popularMode: sd.popularMode === 'manual' ? 'manual' : 'auto',
     popularManual: Array.isArray(sd.popularManual) ? (sd.popularManual as string[]) : [],
     pinnedPoll: pinned,
