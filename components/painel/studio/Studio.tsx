@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PRESETS, mix } from '@/lib/color';
 import type { Format } from '@/lib/content/types';
 import {
-  CATS, FORMAT, FORMATS, blank, checklist, draftToCard, draftTone, photoColor, slugify, type AuthorOpt, type Draft,
+  FORMAT, FORMATS, blank, checklist, draftToCard, draftTone, photoColor, slugify, type AuthorOpt, type Draft,
 } from '@/lib/studio/formats';
 import { MediaField } from '@/components/painel/media/MediaField';
 import { usePainel } from '@/components/painel/media/ctx';
@@ -12,6 +12,7 @@ import { actionFailed, STALE_EVENT } from '@/components/painel/stale';
 import { criarAutor, salvarConteudo } from '@/app/(painel)/[slug]/studio/actions';
 import { FormatEditor, structure, Txt, type SetFn } from './editors';
 import { TonePicker } from './TonePicker';
+import { DEFAULT_PILLS } from '@/lib/painel/admin-shared';
 
 type Rec = Record<string, unknown>;
 
@@ -39,7 +40,8 @@ const fmtAt = (t: number) => new Intl.DateTimeFormat('pt-BR', { timeZone: SP, da
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://poptime.com.br').replace(/^https?:\/\//, '');
 
 export function Studio({ initial, authors: initialAuthors, isNew }: { initial: Draft; authors: AuthorOpt[]; isNew: boolean }) {
-  const { k, role, reactions } = usePainel();
+  const { k, role, reactions, editorias: eds } = usePainel();
+  const editorias = eds || DEFAULT_PILLS.filter((p) => p.key !== 'all');
   const [d, setD] = useState<Draft>(initial);
   const [authors, setAuthors] = useState(initialAuthors);
   const [tab, setTab] = useState<'editor' | 'publish'>('editor');
@@ -228,11 +230,15 @@ export function Studio({ initial, authors: initialAuthors, isNew }: { initial: D
     <section className="panel">
       <span className="lbl">Editorias · pílulas e busca</span>
       <div className="chips">
-        {CATS.map(([c, l]) => {
+        {editorias.map(({ key: c, label: l, visible }) => {
           const on = d.cats.includes(c);
-          return <button key={c} type="button" aria-pressed={on} className={`chip${on ? ' on' : ''}`} onClick={() => patch({ cats: on ? d.cats.filter((x) => x !== c) : [...d.cats, c] })}>{l}</button>;
+          return (
+            <button key={c} type="button" aria-pressed={on} className={`chip${on ? ' on' : ''}`} title={visible ? undefined : 'Pílula escondida no site'}
+              onClick={() => patch({ cats: on ? d.cats.filter((x) => x !== c) : [...d.cats, c] })}>{l}{visible ? '' : ' · oculta'}</button>
+          );
         })}
       </div>
+      {!editorias.length && <p className="muted note">Nenhuma editoria cadastrada. Crie em Home e feed → Editorias.</p>}
       <Txt label="Palavras para a busca · separe por vírgula" value={d.keywords} onChange={(v) => patch({ keywords: v })} placeholder="divas, pop, opinião" />
     </section>
   );

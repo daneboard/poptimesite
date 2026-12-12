@@ -32,7 +32,7 @@ describe('Studio', () => {
     const v = derive('versus', { a: { name: 'Daniel' }, b: { name: '' }, poll: { key: ID + ':a', labels: ['', ''] } });
     expect((v.poll as { labels: string[] }).labels).toEqual(['Daniel', 'Lado B']);
     const g = derive('guide', newDraft(ID, 'guide').data);
-    expect(((g.pages as { chaptersLabel?: string }[])[0]).chaptersLabel).toBe('4 capítulos');
+    expect(((g.pages as { chaptersLabel?: string }[])[0]).chaptersLabel).toBe('2 capítulos');
   });
 
   it('prévia não mistura votos com os reais', () => {

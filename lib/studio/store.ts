@@ -2,9 +2,11 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { PRESETS, isHex, isToneValue, nearestPreset, type ToneKey } from '@/lib/color';
 import type { Category, Format } from '@/lib/content/types';
-import { CATS, FORMAT, derive, firstPick, isFormat, newDraft, readMinutes, slugify, type AuthorOpt, type Draft, type Status } from './formats';
+import { FORMAT, derive, firstPick, isFormat, newDraft, readMinutes, slugify, type AuthorOpt, type Draft, type Status } from './formats';
 import { isPick, type MediaPick } from './media-types';
 import { isAdminKey } from '@/lib/painel/key';
+import { cleanRich, richToText } from '@/lib/rich';
+import { editoriasOf } from '@/lib/painel/admin-shared';
 
 /** Endereços que já são páginas/rotas do site: um post com esse slug ficaria inacessível. */
 const RESERVED_SLUGS = new Set(['privacidade', 'api', 'm', 'sitemap', 'robots', 'manifest', 'icon', 'favicon']);
@@ -82,7 +84,7 @@ export async function loadDraft(sb: SupabaseClient, id: string): Promise<Draft |
 /** Limpa o JSON do formato: mídia vira {"$media": id}, textos e listas com limite, chaves de votação deste conteúdo. */
 function clean(v: unknown, id: string, depth = 0): unknown {
   if (depth > 8) return null;
-  if (typeof v === 'string') return v.slice(0, 4000);
+  if (typeof v === 'string') return v.slice(0, 4000); // o texto puro de um bloco rico vem de richToText (até 30 mil)
   if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
   if (typeof v === 'boolean' || v === null) return v;
   if (Array.isArray(v)) return v.slice(0, 40).map((x) => clean(x, id, depth + 1));
@@ -94,7 +96,13 @@ function clean(v: unknown, id: string, depth = 0): unknown {
     if (k === 'tone') { out.tone = isToneValue(x) ? x : 'graphite'; continue; }
     if (k === 'key') { out.key = typeof x === 'string' && x.startsWith(id + ':') && /^[\w.:-]{1,120}$/.test(x) ? x : null; continue; }
     if (k === 'counts') continue;
+    if (k === 'rich') continue; // tratado abaixo
     out[k] = clean(x, id, depth + 1);
+  }
+  // texto rico do editor: só o subconjunto aceito; o texto puro ao lado sai dele (busca, SEO)
+  if ('rich' in (v as Record<string, unknown>)) {
+    const rich = cleanRich((v as Record<string, unknown>).rich);
+    if (rich) { out.rich = rich; out.text = richToText(rich); }
   }
   return out;
 }
@@ -125,6 +133,9 @@ export async function saveDraft(sb: SupabaseClient, userId: string, role: string
   if (!title) return { error: 'Dê um título antes de salvar.' };
   if (mode !== 'draft' && role === 'colunista') return { error: 'Só editores publicam ou agendam. Salve o rascunho e avise a edição.' };
 
+  // editorias válidas = as pílulas cadastradas agora (removidas saem do conteúdo ao salvar)
+  const { data: st } = await sb.from('settings').select('data').eq('id', 1).maybeSingle();
+  const keys = new Set(editoriasOf((st?.data || {}) as Record<string, unknown>).map((p) => p.key));
   const { data: prev } = await sb.from('contents').select('id,status,slug,published_at').eq('id', d.id).maybeSingle();
 
   // endereço: o pedido, ou do título; único no site
@@ -157,7 +168,7 @@ export async function saveDraft(sb: SupabaseClient, userId: string, role: string
     seo_title: trim(d.seoTitle, 70) || null, seo_description: trim(d.seoDescription, 170) || null,
     cover_id: cover && isUuid(cover.$media) ? cover.$media : null,
     color_mode: d.colorMode === 'auto' ? 'auto' : 'preset', tone: d.tone in PRESETS ? d.tone : isHex(d.tone) ? nearestPreset(d.tone) : 'graphite',
-    categories: d.cats.filter((c) => CATS.some(([k]) => k === c)),
+    categories: [...new Set(d.cats)].filter((c) => keys.has(c)).slice(0, 12),
     keywords, status, publish_at: publishAt,
     published_at: status === 'published' ? prev?.published_at || new Date().toISOString() : prev?.published_at || null,
     read_minutes: d.format === 'materia' ? readMinutes(d) : null,

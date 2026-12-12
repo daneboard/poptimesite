@@ -1,8 +1,10 @@
+import type { RichNode } from '@/lib/rich';
 import type { Tone, ToneKey } from '@/lib/color';
 
 export type Format =
   | 'guide' | 'enquete' | 'materia' | 'flash' | 'versus' | 'quiz' | 'ranking' | 'album' | 'paredao' | 'radar';
-export type Category = 'alta' | 'musica' | 'realities' | 'cinema' | 'internet';
+/** Chave da editoria (pílula cadastrada em Home e feed). */
+export type Category = string;
 export type MediaKind = 'photo' | 'gif' | 'video' | 'audio' | 'archive' | 'file';
 
 /** Mídia já processada pelo pipeline do Studio (R2). Sem arquivo = placeholder do design. */
@@ -84,7 +86,7 @@ interface CardBase {
 
 export type GuidePage =
   | { type: 'cover'; tone: Tone; media: Media; chaptersLabel: string }
-  | { type: 'text'; tone: Tone; media: Media; label: string; title: string; text: string; reactions?: ReactionsRef }
+  | { type: 'text'; tone: Tone; media: Media; label: string; title: string; text: string; rich?: RichNode; reactions?: ReactionsRef }
   | { type: 'data'; tone: Tone; media: Media; label: string; title: string; bars: { h: number; op: number }[]; source: string }
   | { type: 'ad'; tone: Tone; creative?: AdCreative }
   | { type: 'poll'; tone: Tone; media: Media; label: string; title: string; poll: PollRef }
@@ -104,7 +106,7 @@ export interface IndexItem {
 }
 
 export type ArticleBlock =
-  | { type: 'p'; text: string }
+  | { type: 'p'; text: string; rich?: RichNode }
   /** `size`: largura no texto (inteira, média, pequena); a altura segue o recorte */
   | { type: 'media'; media: Media; height?: number; size?: MediaSize }
   /** carrossel de fotos: todas na mesma proporção (`ratio` "4:5", "1:1", "3:2" ou "16:9") */
@@ -176,7 +178,7 @@ export type FeedItem = ContentCard | AdCard;
 
 export type ColorMode = 'auto' | 'preset' | 'neutro';
 
-export interface Pill { key: Category | 'all'; label: string; visible: boolean }
+export interface Pill { key: string; label: string; visible: boolean }
 
 export interface AppSettings {
   tintPercent: number;

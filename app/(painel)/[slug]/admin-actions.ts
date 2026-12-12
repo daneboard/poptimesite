@@ -1,12 +1,12 @@
 'use server';
 import { headers } from 'next/headers';
 import { db } from '@/lib/supabase/server';
-import { need, patchSettings, refreshSite } from '@/lib/painel/admin';
+import { need, patchSettings, readSettings, refreshSite } from '@/lib/painel/admin';
 import { isUuid } from '@/lib/studio/store';
 import { cleanReactions, slugify } from '@/lib/studio/formats';
 import { adminKey } from '@/lib/painel/key';
 import {
-  AD_KINDS, PILL_KEYS, clamp, isPlacement, isTone, type Campaign, type FeedSave, type PlacementKey, type Result,
+  AD_KINDS, PILLS_MAX, clamp, isPillKey, pillsOf, isPlacement, isTone, type Campaign, type FeedSave, type PlacementKey, type Result,
 } from '@/lib/painel/admin-shared';
 import type { Role } from '@/lib/painel/roles';
 
@@ -48,11 +48,21 @@ export async function salvarFeed(k: string, p: FeedSave): Promise<Result> {
   }).eq('key', 'feed');
   if (pl.error) return fail('Não foi possível gravar a cadência de anúncios.');
 
-  // pílulas: as 6 editorias, cada uma uma vez
+  // pílulas = editorias (criadas e removidas aqui), cada uma uma vez; "Para você" sempre existe
   const seen = new Set<string>();
-  const pills = (p.pills || []).filter((x) => PILL_KEYS.includes(x?.key) && !seen.has(x.key) && seen.add(x.key))
+  const pills = (p.pills || []).filter((x) => isPillKey(x?.key) && !seen.has(x.key) && seen.add(x.key))
+    .slice(0, PILLS_MAX)
     .map((x) => ({ key: x.key, label: txt(x.label, 24) || x.key, visible: x.key === 'all' ? true : !!x.visible }));
-  for (const key of PILL_KEYS) if (!seen.has(key)) pills.push({ key, label: key, visible: false });
+  if (!seen.has('all')) pills.unshift({ key: 'all', label: 'Para você', visible: true });
+  // editoria removida: sai também dos conteúdos marcados com ela
+  const before = pillsOf(await readSettings(t.sb)).map((x) => x.key);
+  for (const gone of before.filter((x) => x !== 'all' && !seen.has(x))) {
+    const { data: tagged } = await t.sb.from('contents').select('id,categories').contains('categories', [gone]).limit(2000);
+    for (const c of (tagged || []) as { id: string; categories: string[] }[]) {
+      const up = await t.sb.from('contents').update({ categories: c.categories.filter((x) => x !== gone) }).eq('id', c.id);
+      if (up.error) return fail('Não foi possível tirar a editoria removida dos conteúdos: ' + up.error.message);
+    }
+  }
 
   let pinnedPoll: { key: string; title: string } | null = null;
   if (p.pinnedPoll?.key) {

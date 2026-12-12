@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { PRESETS, PRESET_NAMES, type ToneKey } from '@/lib/color';
 import { FORMAT_LABEL, type Format } from '@/lib/content/types';
 import { orderFeed } from '@/lib/content/feed';
-import { TONE_KEYS, type FeedSave } from '@/lib/painel/admin-shared';
+import { PILLS_MAX, TONE_KEYS, newPillKey, type FeedSave } from '@/lib/painel/admin-shared';
 import { salvarFeed } from '@/app/(painel)/[slug]/admin-actions';
 import { Down, Rule, Stepper, Up, useAct } from './ui';
 
@@ -74,6 +74,20 @@ export function FeedEditor({ k, rows, initial, polls, popularAuto, canEdit }: {
   const [newHint, setNewHint] = useState('');
   const pillCount = (key: string) => key === 'all' ? 'todos os cards' : `${rows.filter((r) => r.cats.includes(key)).length} cards`;
   const movePill = (i: number, d: -1 | 1) => { const a = s.pills.slice(); [a[i], a[i + d]] = [a[i + d], a[i]]; set('pills', a); };
+  const [newPill, setNewPill] = useState('');
+  const addPill = () => {
+    const label = newPill.trim().slice(0, 24);
+    const key = label && newPillKey(label, s.pills.map((p) => p.key));
+    if (!key) return;
+    set('pills', [...s.pills, { key, label, visible: true }]);
+    setNewPill('');
+  };
+  const removePill = (i: number) => {
+    const p = s.pills[i];
+    const n = rows.filter((r) => r.cats.includes(p.key)).length;
+    if (!confirm(`Remover a editoria “${p.label}”?` + (n ? `\n\n${n} card${n > 1 ? 's saem' : ' sai'} dessa pílula (o conteúdo continua no ar). Vale ao salvar.` : ''))) return;
+    set('pills', s.pills.filter((_, j) => j !== i));
+  };
   const pickedPoll = polls.find((p) => p.key === s.pinnedPoll?.key);
   const ro = !canEdit;
 
@@ -180,8 +194,8 @@ export function FeedEditor({ k, rows, initial, polls, popularAuto, canEdit }: {
           </section>
 
           <section className="panel" style={{ flex: '1 1 380px', minWidth: 0 }}>
-            <h2 className="d" style={{ margin: 0, fontSize: 24 }}>Pílulas de editoria</h2>
-            <p className="muted" style={{ margin: 0, fontSize: 12 }}>Aparecem acima da busca, na ordem abaixo. Escondidas não somem do conteúdo, só do atalho.</p>
+            <h2 className="d" style={{ margin: 0, fontSize: 24 }}>Editorias</h2>
+            <p className="muted" style={{ margin: 0, fontSize: 12 }}>Viram as pílulas acima da busca, na ordem abaixo, e aparecem no Studio para marcar cada conteúdo. Escondidas somem só do atalho; removidas saem também dos conteúdos marcados com elas.</p>
             {s.pills.map((c, i) => (
               <div key={c.key} className="frow" style={{ background: c.visible ? 'transparent' : '#F4F3F1' }}>
                 <input className="input" aria-label={`Nome da pílula ${c.label}`} value={c.label} maxLength={24}
@@ -192,8 +206,20 @@ export function FeedEditor({ k, rows, initial, polls, popularAuto, canEdit }: {
                   onClick={() => set('pills', s.pills.map((x, j) => (j === i ? { ...x, visible: !x.visible } : x)))}>{c.visible ? 'Esconder' : 'Mostrar'}</button>
                 <button type="button" className="ic" aria-label="Subir" disabled={i === 0} onClick={() => movePill(i, -1)}><Up /></button>
                 <button type="button" className="ic" aria-label="Descer" disabled={i === s.pills.length - 1} onClick={() => movePill(i, 1)}><Down /></button>
+                <button type="button" className="ic" aria-label={`Remover a editoria ${c.label}`} title="Remover editoria" disabled={c.key === 'all' || ro} onClick={() => removePill(i)}
+                  style={{ visibility: c.key === 'all' ? 'hidden' : undefined }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></svg>
+                </button>
               </div>
             ))}
+            {!ro && s.pills.length < PILLS_MAX && (
+              <div className="frow">
+                <input className="input" aria-label="Nome da nova editoria" placeholder="Nova editoria (ex.: Moda)" value={newPill} maxLength={24}
+                  onChange={(e) => setNewPill(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addPill(); } }}
+                  style={{ flex: 1, height: 34, fontSize: 13, fontWeight: 600 }} />
+                <button type="button" className="btn" style={{ height: 34, fontSize: 12, padding: '0 14px' }} disabled={!newPill.trim()} onClick={addPill}>+ Adicionar</button>
+              </div>
+            )}
 
             <div style={{ fontSize: 14, fontWeight: 700, marginTop: 6 }}>Desktop · coluna da direita</div>
             <div className="hrow" style={{ justifyContent: 'space-between' }}>

@@ -8,9 +8,36 @@ export const TONE_KEYS = Object.keys(PRESETS) as ToneKey[];
 export const isTone = (v: unknown): v is ToneKey => typeof v === 'string' && v in PRESETS;
 
 export type ColorMode = 'auto' | 'preset' | 'neutro';
-export const PILL_KEYS = ['all', 'alta', 'musica', 'realities', 'cinema', 'internet'] as const;
-export type PillKey = (typeof PILL_KEYS)[number];
-export interface PillCfg { key: PillKey; label: string; visible: boolean }
+/**
+ * Editorias = pílulas do feed, cadastradas em Home e feed. "all" (Para você) é fixa; as outras
+ * a equipe cria e remove. A chave vai em contents.categories e não muda depois de criada.
+ */
+export interface PillCfg { key: string; label: string; visible: boolean }
+export const PILLS_MAX = 16;
+export const isPillKey = (v: unknown): v is string => typeof v === 'string' && /^[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?$/.test(v);
+export const DEFAULT_PILLS: PillCfg[] = [
+  { key: 'all', label: 'Para você', visible: true },
+  { key: 'alta', label: 'Em alta', visible: true },
+  { key: 'musica', label: 'Música', visible: true },
+  { key: 'realities', label: 'Realities', visible: true },
+  { key: 'cinema', label: 'Cinema', visible: true },
+  { key: 'internet', label: 'Internet', visible: true },
+];
+/** Pílulas gravadas nas configurações (ou as de fábrica). */
+export function pillsOf(settings: Record<string, unknown>): PillCfg[] {
+  const raw = Array.isArray(settings.pills) ? (settings.pills as PillCfg[]) : DEFAULT_PILLS;
+  return raw.filter((p) => isPillKey(p?.key) && typeof p.label === 'string');
+}
+/** Editorias que um conteúdo pode ter: todas menos "Para você". */
+export const editoriasOf = (settings: Record<string, unknown>) => pillsOf(settings).filter((p) => p.key !== 'all');
+/** Chave nova a partir do nome: sem acento, minúscula, com hífen; única. */
+export function newPillKey(label: string, taken: string[]): string | null {
+  const base = label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 20).replace(/-$/, '');
+  if (!base) return null;
+  let k = base, n = 2;
+  while (taken.includes(k) || k === 'all') k = `${base}-${n++}`;
+  return isPillKey(k) ? k : null;
+}
 
 /** O que a tela "Home e feed" grava de uma vez. */
 export interface FeedSave {

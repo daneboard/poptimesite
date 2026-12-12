@@ -4,6 +4,7 @@ import { authClient } from '@/lib/painel/supabase';
 import { painelHref } from '@/lib/painel/key';
 import { REACTION_LABELS, cleanReactions, isFormat, newDraft } from '@/lib/studio/formats';
 import { readSettings } from '@/lib/painel/admin';
+import { editoriasOf } from '@/lib/painel/admin-shared';
 import { isUuid, listAuthors, loadDraft } from '@/lib/studio/store';
 import { PainelProvider } from '@/components/painel/media/ctx';
 import { Studio } from '@/components/painel/studio/Studio';
@@ -24,7 +25,7 @@ export default async function StudioPage({ params, searchParams }: {
   const reactions = cleanReactions(sd.guideReactions) || REACTION_LABELS;
   const draft = found || newDraft(id, isFormat(formato) ? formato : 'materia', reactions);
   return (
-    <PainelProvider k={k} role={member.role} reactions={reactions}>
+    <PainelProvider k={k} role={member.role} reactions={reactions} editorias={editoriasOf(sd)}>
       <Studio key={id} initial={draft} authors={authors} isNew={!found} />
     </PainelProvider>
   );
